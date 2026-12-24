@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Seat = {
   seatIndex: number;
@@ -143,27 +143,25 @@ export function CourtClient({
   return (
     <div className="lr-page">
       <div className="lr-container py-8">
-        <header className="lr-header">
-          <p className="lr-kicker">Republic of Terena</p>
-          <h1 className="lr-title mt-1">Constitutional Court</h1>
-          <p className="mt-2 max-w-3xl text-sm text-[var(--lr-ink-muted)]">
-            Nine Justices appointed by the President and confirmed by three fifths of the National
-            Assembly. They serve one non-renewable term and exercise the judicial-review power set
-            by the operative Constitution.
-          </p>
-          <p className="mt-2 text-xs text-[var(--lr-ink-muted)]">
-            Turn {turn} · {date} · {court.vacancies}{" "}
-            {court.vacancies === 1 ? "vacancy" : "vacancies"}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/assembly" className="lr-btn lr-btn-sm">
-              National Assembly
-            </Link>
-            <Link href="/constitution" className="lr-btn lr-btn-sm">
-              Constitution
-            </Link>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="Republic of Terena · Judiciary"
+          title="Constitutional Court"
+          lede="Nine Justices appointed by the President and confirmed by three fifths of the National Assembly. They serve one non-renewable term and exercise the judicial-review power set by the operative Constitution."
+          emblem="court"
+          tabs={[
+            { href: "/court", label: "Court overview", exact: true },
+            { href: "/constitution", label: "Constitution" },
+            { href: "/assembly/accountability", label: "Accountability" },
+            { href: "/assembly", label: "National Assembly" },
+          ]}
+          tabLabel="Court and constitutional sections"
+          stats={[
+            { label: "Turn", value: turn },
+            { label: "Date", value: date },
+            { label: "Vacancies", value: court.vacancies },
+            { label: "Cases", value: court.cases.length },
+          ]}
+        />
 
         {notice ? (
           <div

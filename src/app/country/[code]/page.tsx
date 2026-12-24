@@ -1,6 +1,6 @@
 import { sitePageTitle } from "@/lib/siteBrand";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCountryAccess } from "@/lib/countryAccess";
 import { resolveCountryAvailability } from "@/lib/countryAvailability";
 import { COUNTRY_CONFIGS, getCountryDisplayName, type CountryId } from "@/lib/constants/countries";
@@ -9,6 +9,7 @@ import { getGameState } from "@/lib/gameState";
 import { getDb } from "@/lib/mongodb";
 import type { Election } from "@/lib/db/types/election";
 import CountryOverviewClient from "./CountryOverviewClient";
+import { terenaConsolidatedRedirect } from "@/lib/countries/ter/consolidatedRoutes";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 
 interface Props {
@@ -37,6 +38,8 @@ export default async function CountryPage({ params }: Props) {
   const { code } = await params;
   const countryId = code.toUpperCase() as CountryId;
   if (!COUNTRY_CONFIGS[countryId]) notFound();
+  const consolidated = terenaConsolidatedRedirect(countryId, "overview");
+  if (consolidated) redirect(consolidated);
   const availability = resolveCountryAvailability(countryId, await getCountryAccess(countryId));
 
   // Resolved server-side and handed down, because the client cannot read runtime

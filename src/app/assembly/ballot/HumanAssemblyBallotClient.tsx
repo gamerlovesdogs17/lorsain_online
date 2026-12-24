@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 export interface AssemblyBallotCandidateView {
   id: string;
@@ -112,202 +112,198 @@ export function HumanAssemblyBallotClient({ data }: { data: AssemblyBallotPageDa
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
-      <header className="space-y-2">
-        <p className="text-sm">
-          <Link href="/assembly" className="lr-link">
-            National Assembly
-          </Link>
-        </p>
-        <h1 className="text-3xl font-bold">Assembly ballot</h1>
-        <p className="text-sm opacity-80">
-          Signed in as {data.characterName}
-          {data.provinceName ? `, ${data.provinceName}` : ""}. One ballot per character in each
-          election. A cast ballot cannot be changed.
-        </p>
-      </header>
+    <main className="lr-page">
+      <div className="lr-container space-y-6 pb-10 pt-6 md:pt-8">
+        <InstitutionalHeader
+          kicker="National Assembly of Terena · District contests"
+          title="Assembly ballot"
+          lede={`Signed in as ${data.characterName}${data.provinceName ? `, ${data.provinceName}` : ""}. One ballot per character in each election. A cast ballot cannot be changed.`}
+          emblem="elections"
+          tabs={ASSEMBLY_NAV}
+          tabLabel="Assembly sections"
+        />
 
-      {message ? (
-        <div role="status" aria-live="polite" className="lr-card lr-card-pad">
-          {message}
-        </div>
-      ) : null}
-      {error ? (
-        <div role="alert" className="lr-card lr-card-pad">
-          {error}
-        </div>
-      ) : null}
+        {message ? (
+          <div role="status" aria-live="polite" className="lr-card lr-card-pad">
+            {message}
+          </div>
+        ) : null}
+        {error ? (
+          <div role="alert" className="lr-card lr-card-pad">
+            {error}
+          </div>
+        ) : null}
 
-      {!data.isTerena ? (
-        <section className="lr-card lr-card-pad">
-          <p>Only Terenan residents can vote in National Assembly elections.</p>
-        </section>
-      ) : data.elections.length === 0 ? (
-        <section className="lr-card lr-card-pad">
-          <p>No Assembly elections are open for voting right now.</p>
-        </section>
-      ) : (
-        data.elections.map((election) => {
-          const castBallot = ballots[election.electionId] ?? election.castBallot;
-          const ranking = rankingFor(election.electionId);
-          const candidateById = new Map(
-            election.candidates.map((candidate) => [candidate.id, candidate])
-          );
-          const isBusy = busyElection === election.electionId;
-          return (
-            <section
-              key={election.electionId}
-              className="lr-card lr-card-pad space-y-4"
-              aria-labelledby={`election-${election.electionId}`}
-            >
-              <div className="space-y-1">
-                <h2 id={`election-${election.electionId}`} className="text-xl font-semibold">
-                  {election.districtName}
-                </h2>
-                <p className="text-sm opacity-80">
-                  {election.kind === "special"
-                    ? "Assembly by-election"
-                    : "National Assembly election"}{" "}
-                  in {election.provinceName}. {election.seats}{" "}
-                  {election.seats === 1 ? "seat" : "seats"}.
-                </p>
-              </div>
-
-              {castBallot ? (
-                <div className="space-y-2">
-                  <h3 className="font-semibold">Your recorded ballot</h3>
+        {!data.isTerena ? (
+          <section className="lr-card lr-card-pad">
+            <p>Only Terenan residents can vote in National Assembly elections.</p>
+          </section>
+        ) : data.elections.length === 0 ? (
+          <section className="lr-card lr-card-pad">
+            <p>No Assembly elections are open for voting right now.</p>
+          </section>
+        ) : (
+          data.elections.map((election) => {
+            const castBallot = ballots[election.electionId] ?? election.castBallot;
+            const ranking = rankingFor(election.electionId);
+            const candidateById = new Map(
+              election.candidates.map((candidate) => [candidate.id, candidate])
+            );
+            const isBusy = busyElection === election.electionId;
+            return (
+              <section
+                key={election.electionId}
+                className="lr-card lr-card-pad space-y-4"
+                aria-labelledby={`election-${election.electionId}`}
+              >
+                <div className="space-y-1">
+                  <h2 id={`election-${election.electionId}`} className="text-xl font-semibold">
+                    {election.districtName}
+                  </h2>
                   <p className="text-sm opacity-80">
-                    Recorded on turn {castBallot.castAtTurn}. Your ballot cannot be changed.
+                    {election.kind === "special"
+                      ? "Assembly by-election"
+                      : "National Assembly election"}{" "}
+                    in {election.provinceName}. {election.seats}{" "}
+                    {election.seats === 1 ? "seat" : "seats"}.
                   </p>
-                  <ol className="list-decimal space-y-1 pl-5">
-                    {castBallot.preferences.map((id) => {
-                      const candidate = candidateById.get(id);
-                      return (
-                        <li key={id}>
-                          {candidate
-                            ? `${candidate.name} (${candidate.partyName})`
-                            : "Candidate no longer on the ballot"}
-                        </li>
-                      );
-                    })}
-                  </ol>
                 </div>
-              ) : election.candidates.length === 0 ? (
-                <p>No candidates are on the ballot in this election yet.</p>
-              ) : (
-                <div className="space-y-4">
-                  <p className="text-sm opacity-80">
-                    Rank candidates in your order of preference. You may rank as many or as few
-                    candidates as you wish. Ranking more candidates lets your vote transfer if your
-                    first choice is eliminated.
-                  </p>
 
-                  <div>
-                    <h3 className="mb-2 font-semibold">Ranked choices</h3>
-                    {ranking.length === 0 ? (
-                      <p className="text-sm opacity-80">No candidates ranked yet.</p>
-                    ) : (
-                      <ol className="space-y-2">
-                        {ranking.map((id, index) => {
-                          const candidate = candidateById.get(id);
-                          if (!candidate) return null;
-                          return (
-                            <li
-                              key={id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--lr-card-border)] bg-[var(--lr-surface-subtle)] px-3 py-2"
-                            >
-                              <span>
-                                {index + 1}. {candidate.name} ({candidate.partyName})
-                              </span>
-                              <span className="flex gap-2">
-                                <button
-                                  type="button"
-                                  className="lr-btn lr-btn-sm"
-                                  onClick={() => moveCandidate(election.electionId, index, -1)}
-                                  disabled={index === 0 || isBusy}
-                                  aria-label={`Move ${candidate.name} up`}
-                                >
-                                  Move up
-                                </button>
-                                <button
-                                  type="button"
-                                  className="lr-btn lr-btn-sm"
-                                  onClick={() => moveCandidate(election.electionId, index, 1)}
-                                  disabled={index === ranking.length - 1 || isBusy}
-                                  aria-label={`Move ${candidate.name} down`}
-                                >
-                                  Move down
-                                </button>
-                                <button
-                                  type="button"
-                                  className="lr-btn lr-btn-sm"
-                                  onClick={() => removeCandidate(election.electionId, id)}
-                                  disabled={isBusy}
-                                  aria-label={`Remove ${candidate.name} from your ranking`}
-                                >
-                                  Remove
-                                </button>
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="mb-2 font-semibold">Candidates</h3>
-                    <ul className="space-y-2">
-                      {election.candidates.map((candidate) => {
-                        const position = ranking.indexOf(candidate.id);
+                {castBallot ? (
+                  <div className="space-y-2">
+                    <h3 className="font-semibold">Your recorded ballot</h3>
+                    <p className="text-sm opacity-80">
+                      Recorded on turn {castBallot.castAtTurn}. Your ballot cannot be changed.
+                    </p>
+                    <ol className="list-decimal space-y-1 pl-5">
+                      {castBallot.preferences.map((id) => {
+                        const candidate = candidateById.get(id);
                         return (
-                          <li
-                            key={candidate.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--lr-card-border)] px-3 py-2"
-                          >
-                            <span>
-                              <span className="font-medium">{candidate.name}</span>{" "}
-                              <span className="text-sm opacity-80">{candidate.partyName}</span>
-                            </span>
-                            {position >= 0 ? (
-                              <span className="text-sm opacity-80">Ranked {position + 1}</span>
-                            ) : (
-                              <button
-                                type="button"
-                                className="lr-btn lr-btn-sm"
-                                onClick={() => addCandidate(election.electionId, candidate.id)}
-                                disabled={isBusy}
-                                aria-label={`Add ${candidate.name} to your ranking`}
-                              >
-                                Add to ranking
-                              </button>
-                            )}
+                          <li key={id}>
+                            {candidate
+                              ? `${candidate.name} (${candidate.partyName})`
+                              : "Candidate no longer on the ballot"}
                           </li>
                         );
                       })}
-                    </ul>
+                    </ol>
                   </div>
+                ) : election.candidates.length === 0 ? (
+                  <p>No candidates are on the ballot in this election yet.</p>
+                ) : (
+                  <div className="space-y-4">
+                    <p className="text-sm opacity-80">
+                      Rank candidates in your order of preference. You may rank as many or as few
+                      candidates as you wish. Ranking more candidates lets your vote transfer if
+                      your first choice is eliminated.
+                    </p>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      className="lr-btn lr-btn-primary"
-                      onClick={() => submitBallot(election.electionId)}
-                      disabled={isBusy || ranking.length === 0}
-                    >
-                      {isBusy ? "Recording ballot..." : "Cast ranked ballot"}
-                    </button>
-                    <span className="text-sm opacity-80">
-                      Your ballot is final once you submit it.
-                    </span>
+                    <div>
+                      <h3 className="mb-2 font-semibold">Ranked choices</h3>
+                      {ranking.length === 0 ? (
+                        <p className="text-sm opacity-80">No candidates ranked yet.</p>
+                      ) : (
+                        <ol className="space-y-2">
+                          {ranking.map((id, index) => {
+                            const candidate = candidateById.get(id);
+                            if (!candidate) return null;
+                            return (
+                              <li
+                                key={id}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--lr-card-border)] bg-[var(--lr-surface-subtle)] px-3 py-2"
+                              >
+                                <span>
+                                  {index + 1}. {candidate.name} ({candidate.partyName})
+                                </span>
+                                <span className="flex gap-2">
+                                  <button
+                                    type="button"
+                                    className="lr-btn lr-btn-sm"
+                                    onClick={() => moveCandidate(election.electionId, index, -1)}
+                                    disabled={index === 0 || isBusy}
+                                    aria-label={`Move ${candidate.name} up`}
+                                  >
+                                    Move up
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="lr-btn lr-btn-sm"
+                                    onClick={() => moveCandidate(election.electionId, index, 1)}
+                                    disabled={index === ranking.length - 1 || isBusy}
+                                    aria-label={`Move ${candidate.name} down`}
+                                  >
+                                    Move down
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="lr-btn lr-btn-sm"
+                                    onClick={() => removeCandidate(election.electionId, id)}
+                                    disabled={isBusy}
+                                    aria-label={`Remove ${candidate.name} from your ranking`}
+                                  >
+                                    Remove
+                                  </button>
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="mb-2 font-semibold">Candidates</h3>
+                      <ul className="space-y-2">
+                        {election.candidates.map((candidate) => {
+                          const position = ranking.indexOf(candidate.id);
+                          return (
+                            <li
+                              key={candidate.id}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--lr-card-border)] px-3 py-2"
+                            >
+                              <span>
+                                <span className="font-medium">{candidate.name}</span>{" "}
+                                <span className="text-sm opacity-80">{candidate.partyName}</span>
+                              </span>
+                              {position >= 0 ? (
+                                <span className="text-sm opacity-80">Ranked {position + 1}</span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="lr-btn lr-btn-sm"
+                                  onClick={() => addCandidate(election.electionId, candidate.id)}
+                                  disabled={isBusy}
+                                  aria-label={`Add ${candidate.name} to your ranking`}
+                                >
+                                  Add to ranking
+                                </button>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        className="lr-btn lr-btn-primary"
+                        onClick={() => submitBallot(election.electionId)}
+                        disabled={isBusy || ranking.length === 0}
+                      >
+                        {isBusy ? "Recording ballot..." : "Cast ranked ballot"}
+                      </button>
+                      <span className="text-sm opacity-80">
+                        Your ballot is final once you submit it.
+                      </span>
+                    </div>
                   </div>
-                </div>
-              )}
-            </section>
-          );
-        })
-      )}
+                )}
+              </section>
+            );
+          })
+        )}
+      </div>
     </main>
   );
 }

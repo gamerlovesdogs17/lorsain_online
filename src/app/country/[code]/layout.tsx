@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { CountryCrisisNotice } from "@/components/crises/CountryCrisisNotice";
+import { showsCountryCrisisNotice } from "./lib/showsCountryCrisisNotice";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -47,8 +48,9 @@ export default async function CountryLayout({ params, children }: Props) {
   // Lorsain is a single-country world: Terena is the only active simulated country.
   if (!isActiveLorsainCountry(countryId)) redirect("/dashboard");
 
+  const pathname = (await headers()).get("x-pathname");
   // Canonical reference maps describe a scenario independently of the active world.
-  if (isReferenceAtlasRoute(countryId, (await headers()).get("x-pathname"))) return children;
+  if (isReferenceAtlasRoute(countryId, pathname)) return children;
 
   // Parallelize independent DB lookups
   const [access, user, gameState, war, tier] = await Promise.all([
@@ -97,11 +99,7 @@ export default async function CountryLayout({ params, children }: Props) {
 
   // Reference atlases need no live simulation; gameplay pages do.
   if (tier === "background") {
-    const route = backgroundCountryRoute(
-      (await headers()).get("x-pathname"),
-      countryId,
-      hasReferenceAtlas(countryId)
-    );
+    const route = backgroundCountryRoute(pathname, countryId, hasReferenceAtlas(countryId));
     if (route.kind === "redirect") redirect(route.to);
     if (route.kind === "subpage") {
       return (
@@ -135,11 +133,11 @@ export default async function CountryLayout({ params, children }: Props) {
     );
   }
 
-  const crisisNotice = (
+  const crisisNotice = showsCountryCrisisNotice(pathname, countryId) ? (
     <Suspense fallback={null}>
       <CountryCrisisNotice countryId={countryId} className="mx-4 mt-3 xl:mx-auto xl:max-w-7xl" />
     </Suspense>
-  );
+  ) : null;
 
   // Admins always see everything — just show a banner when the country is not
   // yet enabled for regular players.

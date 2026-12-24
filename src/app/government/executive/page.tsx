@@ -5,7 +5,8 @@ import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaExecutivePage } from "@/lib/countries/ter/executive/read";
-import { GOVERNMENT_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { GOVERNMENT_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { ExecutiveClient } from "./ExecutiveClient";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +33,21 @@ export default async function ExecutivePage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={GOVERNMENT_NAV} label="Executive sections" />
-        <ExecutiveClient initialModel={initialModel} />
+        <InstitutionalHeader
+          kicker="Terena Republic · Executive and Assembly review"
+          title="Executive powers"
+          lede="The President appoints and removes ministers, issues lawful regulations and proposes treaties. The National Assembly reviews regulations and votes on treaties according to the constitutional order in force."
+          emblem="government"
+          tabs={GOVERNMENT_NAV}
+          tabLabel="Executive sections"
+          stats={[
+            {
+              label: "Current turn",
+              value: initialModel?.currentTurn ?? gameState?.currentTurn ?? 0,
+            },
+          ]}
+        />
+        <ExecutiveClient initialModel={initialModel} embedded />
       </div>
     </div>
   );

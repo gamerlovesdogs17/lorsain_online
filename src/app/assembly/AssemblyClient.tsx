@@ -7,7 +7,8 @@ import { SeatHemicycle, type HemicycleParty } from "@/components/lorsain/SeatHem
 import type { TerenaAssemblyReadModel } from "@/lib/countries/ter/assemblyRead";
 import { AssemblyDirectory } from "./AssemblyDirectory";
 import { SpeakerElectionPanel } from "./SpeakerElectionPanel";
-import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Leader = {
   characterName?: string;
@@ -189,49 +190,20 @@ export function AssemblyClient({
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">National Assembly of Terena</p>
-              <h1 className="lr-title mt-1">The Chamber</h1>
-              <p className="lr-lede mt-2">
-                {filledSeats} of {totalSeats} seats filled · majority {majority} · {vacantSeats}{" "}
-                vacant · elected by single transferable vote across{" "}
-                {assembly?.constituencies.length ?? 48} districts.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/assembly/ballot" className="lr-btn lr-btn-sm">
-                Cast your ballot
-              </Link>
-              <Link href="/assembly/leadership" className="lr-btn lr-btn-sm">
-                Floor Leaders &amp; Whips
-              </Link>
-              <Link href="/assembly/committees" className="lr-btn lr-btn-sm">
-                Committees
-              </Link>
-              <Link href="/assembly/censure" className="lr-btn lr-btn-sm">
-                Ministerial censure
-              </Link>
-              <Link href="/assembly/accountability" className="lr-btn lr-btn-sm">
-                Presidential accountability
-              </Link>
-              <Link href="/government/executive" className="lr-btn lr-btn-sm">
-                Executive powers
-              </Link>
-              <Link href="/provinces/governors" className="lr-btn lr-btn-sm">
-                Provincial Governors
-              </Link>
-              <Link href="/country/ter/legislature" className="lr-btn lr-btn-sm">
-                Legislative record
-              </Link>
-              <Link href="/atlas?layer=constituencies" className="lr-btn lr-btn-sm">
-                District map
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="National Assembly of Terena"
+          title="The Chamber"
+          lede={`${filledSeats} of ${totalSeats} seats filled, majority ${majority}, ${vacantSeats} vacant. Members are elected by single transferable vote across ${assembly?.constituencies.length ?? 48} districts.`}
+          emblem="assembly"
+          tabs={ASSEMBLY_NAV}
+          tabLabel="Assembly sections"
+          stats={[
+            { label: "Seats filled", value: `${filledSeats} of ${totalSeats}` },
+            { label: "Majority", value: majority },
+            { label: "Vacant", value: vacantSeats },
+            { label: "Parties", value: hemicycleParties.filter((party) => party.seats > 0).length },
+          ]}
+        />
 
         <div className="lr-split">
           <div className="space-y-5">
@@ -311,9 +283,14 @@ export function AssemblyClient({
             <section className="lr-card lr-card-pad" aria-label="Current parliamentary business">
               <div className="lr-row">
                 <h2 className="lr-section-title">Legislation and voting record</h2>
-                <Link href="/country/ter/legislature" className="lr-link text-sm font-semibold">
-                  All bills
-                </Link>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link href="/assembly/code" className="lr-link text-sm font-semibold">
+                    Terena Code
+                  </Link>
+                  <Link href="/assembly/legislation" className="lr-link text-sm font-semibold">
+                    All bills
+                  </Link>
+                </div>
               </div>
               {bills.status === "loading" ? (
                 <div className="mt-4 space-y-2" aria-busy="true">

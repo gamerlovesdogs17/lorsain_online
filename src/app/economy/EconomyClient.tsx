@@ -9,7 +9,8 @@ import {
   formatLorsainNumber,
   formatLorsainPercent,
 } from "@/lib/currency/lorsainCurrency";
-import { ECONOMY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { ECONOMY_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type HistoryPoint = { turn: number; value?: number; rate?: number };
 type Sector = {
@@ -137,31 +138,22 @@ export function EconomyClient() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={ECONOMY_NAV} label="Economy sections" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">Republic of Terena · National accounts</p>
-              <h1 className="lr-title mt-1">The national economy</h1>
-              <p className="lr-lede mt-2">
-                Output, prices, employment, public finances and the markets of Terena. National
-                figures update as the simulation clock advances. All amounts are in Terenan marks
-                (Ŧ).
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/country/ter/economy" className="lr-btn lr-btn-sm">
-                Detailed outlook
-              </Link>
-              <Link href="/country/ter/budget" className="lr-btn lr-btn-sm">
-                Federal budget
-              </Link>
-              <Link href="/country/ter/central-bank" className="lr-btn lr-btn-sm">
-                Central Bank
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="Republic of Terena · National accounts"
+          title="The national economy"
+          lede="Output, prices, employment, public finances and the markets of Terena. National figures update as the simulation clock advances. All amounts are in Terenan marks (Ŧ)."
+          emblem="economy"
+          tabs={ECONOMY_NAV}
+          tabLabel="Economy sections"
+          stats={
+            pulse
+              ? [
+                  { label: "GDP", value: formatLorsainMillions(pulse.gdpMillions) },
+                  { label: "Status", value: status === "ready" ? "Current" : "Loading" },
+                ]
+              : undefined
+          }
+        />
 
         {status === "loading" ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">

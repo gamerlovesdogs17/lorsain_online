@@ -1,5 +1,5 @@
 import { sitePageTitle } from "@/lib/siteBrand";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
 import { getCountryState } from "@/lib/countryState";
@@ -13,6 +13,7 @@ import { resolveAppropriationsStartTurn } from "@/lib/appropriations/runtimeFlag
 import { ParliamentaryExecutiveHub } from "./ParliamentaryExecutiveHub";
 import { OnePartyExecutiveHub } from "./OnePartyExecutiveHub";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
+import { terenaConsolidatedRedirect } from "@/lib/countries/ter/consolidatedRoutes";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +58,8 @@ export default async function ExecutivePage({ params }: PageProps) {
   const countryId = code.toUpperCase() as CountryId;
   const config = COUNTRY_CONFIGS[countryId];
   if (!config) notFound();
+  const consolidated = terenaConsolidatedRedirect(countryId, "executive");
+  if (consolidated) redirect(consolidated);
 
   const db = await getDb();
   const [runtime, appropriationsStart] = await Promise.all([

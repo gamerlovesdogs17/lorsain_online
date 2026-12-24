@@ -299,7 +299,7 @@ function nationRows(input: DirectoryInput, config: CountryClientConfig): Directo
       ? [
           {
             label: "Cold War",
-            href: "/world/crises?view=conflicts",
+            href: "/situation-room",
             available: true,
             figure: defcon.figure,
             figureTone: defcon.tone,

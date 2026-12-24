@@ -6,6 +6,7 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> =
     title: "Politics",
     links: [
       ["/assembly", "National Assembly"],
+      ["/assembly/code", "Terena Code"],
       ["/government", "Government"],
       ["/parties", "Political parties"],
       ["/elections", "Elections"],
@@ -29,7 +30,7 @@ const FOOTER_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> =
     links: [
       ["/atlas", "Atlas"],
       ["/chronicle", "The Chronicle"],
-      ["/country/ter/politicians", "Political directory"],
+      ["/politicians", "Political directory"],
       ["/about", "About Lorsain"],
       ["/privacy", "Privacy"],
       ["/terms", "Terms"],

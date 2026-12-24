@@ -6,7 +6,8 @@ import { getAuthUserWithCharacter } from "@/lib/auth";
 import { getGameState } from "@/lib/gameState";
 import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { readTerenaAssemblyOffice } from "@/lib/countries/ter/legislature/officeRead";
-import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -33,33 +34,25 @@ export default async function AssemblyOfficePage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">National Assembly · Member workspace</p>
-              <h1 className="lr-title mt-1">My Assembly office</h1>
-              <p className="lr-lede mt-2">
-                Your mandate, leadership offices and committee service, with the actions open to
-                you.
-              </p>
-              <p className="mt-2 text-xs text-[var(--lr-muted)]">
-                Current turn {model.currentTurn}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/assembly/leadership/elections" className="lr-btn lr-btn-sm">
-                Leadership elections
-              </Link>
-              <Link href="/assembly/committees" className="lr-btn lr-btn-sm">
-                Committees
-              </Link>
+        <InstitutionalHeader
+          kicker="National Assembly of Terena · Member workspace"
+          title="My Assembly office"
+          lede="Your mandate, leadership offices and committee service, with the actions open to you."
+          emblem="assembly"
+          tabs={ASSEMBLY_NAV}
+          tabLabel="Assembly sections"
+          stats={[{ label: "Current turn", value: model.currentTurn }]}
+          actions={
+            <>
               <Link href="/assembly/ballot" className="lr-btn lr-btn-sm">
                 Assembly ballot
               </Link>
-            </div>
-          </div>
-        </header>
+              <Link href="/assembly/leadership/elections" className="lr-btn lr-btn-sm">
+                Leadership elections
+              </Link>
+            </>
+          }
+        />
 
         {!model.signedIn ? (
           <section className="lr-card lr-card-pad">

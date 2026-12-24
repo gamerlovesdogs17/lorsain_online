@@ -57,17 +57,9 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
       "/factions",
       "/politicians",
       "/approval",
-      "/country/ter/legislature",
-      "/country/ter/executive",
-      "/country/ter/parties",
-      "/country/ter/politicians",
-      "/country/ter/policy",
-      "/country/ter/referendums",
-      "/country/ter/provinces",
-      "/country/ter/assembly",
-      "/country/ter/government",
-      "/country/ter/court",
-      "/country/ter/constitution",
+      "/situation-room",
+      "/world/crises",
+      "/country/ter",
     ],
     columns: [
       {
@@ -84,6 +76,9 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
             "Floor Leaders, Whips and delegation elections",
             ["/assembly/leadership"]
           ),
+          link("/assembly/code", "Terena Code", "Enacted law, policy options and their effects", [
+            "/assembly/code",
+          ]),
           link(
             "/assembly/committees",
             "Assembly Committees",
@@ -104,7 +99,9 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
           link("/government", "Presidency", "The President, Cabinet and executive record", [
             "/government",
             "/whitehouse",
-            "/country/ter/executive",
+          ]),
+          link("/situation-room", "Situation Room", "Active crises and national response", [
+            "/situation-room",
           ]),
           link(
             "/government/executive",
@@ -183,10 +180,6 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
             ["/history"]
           ),
           link("/politicians", "Political careers", "Players and public figures in office"),
-          link("/assembly", "Assembly terms", "Current composition and legislative record", [
-            "/assembly",
-            "/congress",
-          ]),
         ],
       },
     ],
@@ -302,7 +295,7 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
     label: "World",
     href: "/atlas",
     tagline: "The land, regions and long record of the Republic of Terena.",
-    match: ["/atlas", "/map", "/world", "/international", "/history"],
+    match: ["/atlas", "/map", "/world", "/international", "/history", "/situation-room"],
     columns: [
       {
         heading: "Terena",
@@ -313,7 +306,6 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
             "/country/ter/map",
             "/country/ter/region",
           ]),
-          link("/country/ter", "National overview", "The Republic at a glance"),
           link("/chronicle", "The Chronicle", "News and developments from the simulation", [
             "/chronicle",
             "/news",
@@ -329,9 +321,6 @@ export const LORSAIN_NAV_GROUPS: LorsainNavGroup[] = [
             "Elections, governments, terms and civic milestones",
             ["/history"]
           ),
-          link("/history#elections", "Elections archive", "Past results and transitions", [
-            "/history",
-          ]),
           link("/constitution", "Constitutional record", "Amendments and operative text"),
         ],
       },

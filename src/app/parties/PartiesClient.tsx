@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
-import { PARTIES_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { PARTIES_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Party = {
   id: string;
@@ -100,28 +101,22 @@ export function PartiesClient() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={PARTIES_NAV} label="Parties and people" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">Politics · Party headquarters</p>
-              <h1 className="lr-title mt-1">Political parties</h1>
-              <p className="lr-lede mt-2">
-                Leadership, membership, Assembly strength, regional organisations and finances. Each
-                party headquarters connects to organising, internal elections and the national
-                agenda.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/country/ter/parties" className="lr-btn lr-btn-sm">
-                Party directory
-              </Link>
-              <Link href="/assembly" className="lr-btn lr-btn-sm">
-                Chamber arithmetic
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="Politics · Party headquarters"
+          title="Political parties"
+          lede="Leadership, membership, Assembly strength, regional organisations and finances. Each party headquarters connects to organising, internal elections and the national agenda."
+          emblem="parties"
+          tabs={PARTIES_NAV}
+          tabLabel="Parties and people"
+          stats={[
+            { label: "Parties", value: sorted.length },
+            {
+              label: "Assembly seats",
+              value: chamberState === "ready" ? `${represented} of 420` : "Unavailable",
+            },
+            { label: "Majority", value: 211 },
+          ]}
+        />
 
         <section className="lr-card lr-card-pad">
           <div className="lr-row">

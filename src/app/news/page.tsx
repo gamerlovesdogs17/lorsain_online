@@ -14,6 +14,7 @@ import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { isOnboardingDismissed } from "@/lib/onboarding/checklist";
 import { OnboardingStepTracker } from "@/components/onboarding/OnboardingStepTracker";
+import { recordReadWireVisit } from "@/lib/onboarding/trackVisit";
 import { withPublicNewsVisibility } from "@/lib/news/publicModeration";
 import type { NewsPost } from "@/lib/db/types/newsPost";
 import { newsPostsCollection } from "@/lib/db/repositories/newsPosts";
@@ -109,8 +110,22 @@ export default async function NewsPage({
   const { author, tab, feed, page } = await searchParams;
   // The Terena Chronicle is the canonical news-reading home. The news desk
   // remains for author filters, pagination, search and publishing actions.
-  if (feed === "wire" && !author && !page) redirect("/chronicle#wire");
-  if (!tab && !feed && !author && !page) redirect("/chronicle");
+  const wireRedirect = feed === "wire" && !author && !page;
+  const chronicleRedirect = !tab && !feed && !author && !page;
+  const user = await getAuthUser().catch(() => null);
+  if (wireRedirect || chronicleRedirect) {
+    // A redirect throws before the page can mount its client tracker, so the
+    // wire visit is stamped here for viewers who have not recorded it yet.
+    if (user?.userId) {
+      try {
+        await recordReadWireVisit(await getDb(), user.userId);
+      } catch {
+        // Best effort, matching the client tracker.
+      }
+    }
+    if (wireRedirect) redirect("/chronicle#wire");
+    if (chronicleRedirect) redirect("/chronicle");
+  }
   const authorId = author ?? null;
   const requestedFeed = tab ?? feed;
   const initialFeed: NewsTabFeed =
@@ -121,7 +136,6 @@ export default async function NewsPage({
         : "article";
 
   const db = await getDb();
-  const user = await getAuthUser();
   const [initialData, trackReadWire] = await Promise.all([
     getNewsFeed(db, {
       limit: 20,

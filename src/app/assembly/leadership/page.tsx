@@ -6,7 +6,8 @@ import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaAssemblyLeadership } from "@/lib/countries/ter/legislature/leadership/read";
-import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { LeadershipClient } from "./LeadershipClient";
 
 export const dynamic = "force-dynamic";
@@ -33,28 +34,19 @@ export default async function AssemblyLeadershipPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">National Assembly · Parliamentary leadership</p>
-              <h1 className="lr-title mt-1">Floor Leaders and Whips</h1>
-              <p className="lr-lede mt-2">
-                Each represented party elects a Floor Leader to coordinate its legislative strategy
-                and a Whip to assess support and issue voting recommendations. Both offices are
-                elected by the party&apos;s seated Assembly delegation.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/assembly" className="lr-btn lr-btn-sm">
-                National Assembly
-              </Link>
-              <Link href="/elections" className="lr-btn lr-btn-sm">
-                Elections
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="National Assembly of Terena · Parliamentary leadership"
+          title="Floor Leaders and Whips"
+          lede="Each represented party elects a Floor Leader to coordinate its legislative strategy and a Whip to assess support and issue voting recommendations. Both offices are elected by the party's seated Assembly delegation."
+          emblem="assembly"
+          tabs={ASSEMBLY_NAV}
+          tabLabel="Assembly sections"
+          actions={
+            <Link href="/assembly/leadership/elections" className="lr-btn lr-btn-sm">
+              Leadership elections
+            </Link>
+          }
+        />
 
         <p className="mb-4 text-sm text-[var(--lr-muted)]">
           Floor Leaders set sponsorship priorities and lead negotiations. Whips issue

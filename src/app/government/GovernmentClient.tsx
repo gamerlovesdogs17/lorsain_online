@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { GOVERNMENT_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { GOVERNMENT_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Holder = {
   characterId?: string;
@@ -133,27 +134,29 @@ export function GovernmentClient() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={GOVERNMENT_NAV} label="Executive sections" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">Office of the President · Republic of Terena</p>
-              <h1 className="lr-title mt-1">The Government</h1>
-              <p className="lr-lede mt-2">
-                The President is head of state and chief executive. Ministers lead the departments
-                of state and answer for their portfolios to the President and the National Assembly.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/country/ter/executive" className="lr-btn lr-btn-sm">
-                Executive office
-              </Link>
-              <Link href="/country/ter/budget" className="lr-btn lr-btn-sm">
-                Federal budget
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="Office of the President · Republic of Terena"
+          title="The Government"
+          lede="The President is head of state and chief executive. Ministers lead the departments of state and answer for their portfolios to the President and the National Assembly."
+          emblem="government"
+          tabs={GOVERNMENT_NAV}
+          tabLabel="Executive sections"
+          stats={[
+            {
+              label: "President",
+              value: exec?.president?.characterName ?? "Not recorded",
+            },
+            {
+              label: "Portfolios filled",
+              value: cabinet.status === "ready" ? `${filled} of ${positions.length}` : "Loading",
+            },
+          ]}
+          actions={
+            <Link href="/budget" className="lr-btn lr-btn-sm">
+              Federal budget
+            </Link>
+          }
+        />
 
         {executive.status === "error" ? (
           <div className="lr-alert lr-alert-error mb-5">
@@ -169,7 +172,7 @@ export function GovernmentClient() {
               href={
                 exec?.president?.characterId
                   ? `/character/${exec.president.characterId}`
-                  : "/country/ter/executive"
+                  : "/government"
               }
             />
             <p className="mt-4 border-t border-[var(--lr-divider)] pt-3 text-xs leading-relaxed text-[var(--lr-muted)]">

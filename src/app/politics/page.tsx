@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { Db } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { getAuthUser } from "@/lib/auth";
@@ -12,7 +11,9 @@ import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { formatLorsain, formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import { HemicycleWithLegend } from "@/components/lorsain/HemicycleWithLegend";
 import type { HemicycleParty } from "@/components/lorsain/SeatHemicycle";
-import { POLITICS_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { POLITICS_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { readTerenaPresidentName } from "@/lib/countries/ter/executive/presidentName";
 
 export const dynamic = "force-dynamic";
 
@@ -21,26 +22,6 @@ export const metadata: Metadata = {
   description:
     "The institutions of the Republic of Terena: the National Assembly, the Government, political parties, elections and the Constitution.",
 };
-
-async function readPresidentName(db: Db): Promise<{ name: string; party: string | null } | null> {
-  try {
-    const { handleExecutiveOverview } = await import("@/lib/country/executiveOverview");
-    const response = await handleExecutiveOverview(
-      new Request("http://localhost/api/country/ter/executive"),
-      {
-        params: Promise.resolve({ code: "ter" }),
-      }
-    );
-    if (!response.ok) return null;
-    const data = (await response.json()) as {
-      president?: { characterName?: string; partyName?: string | null } | null;
-    };
-    if (!data.president?.characterName) return null;
-    return { name: data.president.characterName, party: data.president.partyName ?? null };
-  } catch {
-    return null;
-  }
-}
 
 export default async function PoliticsPage() {
   const db = await getDb();
@@ -69,7 +50,7 @@ export default async function PoliticsPage() {
       )
       .catch(() => null),
     getTerenaConstitutionalReadModel(db).catch(() => null),
-    readPresidentName(db),
+    readTerenaPresidentName(),
     getAuthUser().catch(() => null),
   ]);
 
@@ -110,39 +91,81 @@ export default async function PoliticsPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={POLITICS_NAV} label="Politics sections" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">Republic of Terena</p>
-              <h1 className="lr-title mt-1">Politics</h1>
-              <p className="lr-lede mt-2">
-                The National Assembly, the Presidency, the parties and the Constitution. All figures
-                are read from the current world record.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {user ? (
-                <Link href="/player" className="lr-btn lr-btn-primary">
-                  My character
-                </Link>
-              ) : (
-                <Link href="/register" className="lr-btn lr-btn-primary">
-                  Register
-                </Link>
-              )}
-              <Link href="/constitution" className="lr-btn">
-                Read the Constitution
+        <InstitutionalHeader
+          kicker="Republic of Terena · Institutions"
+          title="Politics"
+          lede="The National Assembly, the Presidency, the provinces and the Constitution, with the parties and people who hold office."
+          emblem="government"
+          tabs={POLITICS_NAV}
+          tabLabel="Politics sections"
+          stats={[
+            { label: "Assembly", value: `${filledSeats} of ${totalSeats} seats` },
+            { label: "Parties", value: membershipParties.length },
+            { label: "President", value: president?.name ?? "Not recorded" },
+            { label: "Date", value: calendar?.label ?? (game ? game.currentYear : "Unavailable") },
+            {
+              label: "Status",
+              value: game ? (game.isActive ? "In session" : "Paused") : "Unavailable",
+            },
+          ]}
+          actions={
+            user ? (
+              <Link href="/player" className="lr-btn lr-btn-sm">
+                My character
               </Link>
-            </div>
+            ) : (
+              <Link href="/register" className="lr-btn lr-btn-sm">
+                Register
+              </Link>
+            )
+          }
+        />
+
+        <section className="lr-card lr-card-pad mb-5" aria-labelledby="politics-directory-heading">
+          <div className="lr-row">
+            <h2 id="politics-directory-heading" className="lr-section-title">
+              Institutions of the Republic
+            </h2>
+            <Link href="/assembly/code" className="lr-link text-sm font-semibold">
+              Terena Code
+            </Link>
           </div>
-          {game ? (
-            <p className="lr-meta mt-4">
-              {calendar?.label ?? game.currentYear} · Turn {game.currentTurn} ·{" "}
-              {game.isActive ? "In session" : "Paused"}
-            </p>
-          ) : null}
-        </header>
+          <div className="lr-directory-grid mt-3">
+            {[
+              [
+                "/assembly",
+                "National Assembly",
+                `${filledSeats} of ${totalSeats} seats filled · majority ${majority}`,
+              ],
+              [
+                "/government",
+                "Presidency",
+                president
+                  ? `${president.name} · ${president.party ?? "Independent"}`
+                  : "Office not recorded",
+              ],
+              ["/provinces", "Provinces and Governors", "21 provincial assemblies and governors"],
+              [
+                "/situation-room",
+                "Situation Room",
+                "Active crises, emergencies and national response",
+              ],
+              ["/court", "Constitutional Court", "Nine Justices and constitutional review"],
+              [
+                "/constitution",
+                "Constitution",
+                `${ratified.length} ratified amendments · ${activeProposals} proposals open`,
+              ],
+              ["/parties", "Political parties", `${membershipParties.length} membership parties`],
+              ["/elections", "Elections", "Assembly, presidential and party contests"],
+            ].map(([href, label, detail]) => (
+              <Link key={href} href={href} className="lr-directory-item">
+                <strong>{label}</strong>
+                <span>{detail}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className="lr-split">
           <div className="space-y-5">

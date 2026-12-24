@@ -43,17 +43,24 @@ describe("reference atlas outside an initialized world", () => {
     expect(gate.access).not.toHaveBeenCalled();
   });
 
-  it("retains live access checks for gameplay, unrelated maps and nested map paths", async () => {
+  it("retains live access checks for gameplay and nested map paths", async () => {
     for (const [code, pathname] of [
       ["ter", "/country/ter/legislature"],
       ["ter", "/country/ter/map/results"],
-      ["us", "/country/us/map"],
     ]) {
       gate.pathname = pathname;
       await expect(
         CountryLayout({ params: Promise.resolve({ code }), children: null })
       ).rejects.toThrow("Live country access unavailable");
     }
-    expect(gate.access).toHaveBeenCalledTimes(3);
+    expect(gate.access).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends other inherited countries back to the Terena dashboard before access checks", async () => {
+    gate.pathname = "/country/us/map";
+    await expect(
+      CountryLayout({ params: Promise.resolve({ code: "us" }), children: null })
+    ).rejects.toThrow("NEXT_REDIRECT");
+    expect(gate.access).not.toHaveBeenCalled();
   });
 });

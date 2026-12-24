@@ -8,17 +8,18 @@ const NO_STORE = { "Cache-Control": "no-store, no-transform" } as const;
 
 /**
  * GET /api/political-operations/me
- * Returns the authenticated US character's political-operations snapshot.
+ * Returns the authenticated character's political-operations snapshot.
  * Auth: requireAuthWithCharacter (handled inside loadPoliticalOperationsData)
- * Errors: 401 (no auth), 403 (non-US character)
+ * Errors: 401 (no auth), 403 (no character)
  */
 export async function GET() {
   try {
     const data = await loadPoliticalOperationsData();
     if (!data) {
-      return NextResponse.json(forbidden("Political Operations is a US-only feature").toJson(), {
-        status: 403,
-      });
+      return NextResponse.json(
+        forbidden("Sign in with a character to use Political Operations").toJson(),
+        { status: 403 }
+      );
     }
     return NextResponse.json(data, { headers: NO_STORE });
   } catch (error) {

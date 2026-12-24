@@ -158,7 +158,13 @@ function MotionCard({
   );
 }
 
-export function CensureClient({ initialModel }: { initialModel: TerenaCensureReadModel | null }) {
+export function CensureClient({
+  initialModel,
+  embedded = false,
+}: {
+  initialModel: TerenaCensureReadModel | null;
+  embedded?: boolean;
+}) {
   const [model, setModel] = useState<TerenaCensureReadModel | null>(initialModel);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -217,17 +223,20 @@ export function CensureClient({ initialModel }: { initialModel: TerenaCensureRea
   );
   return (
     <section className="space-y-6" aria-live="polite">
-      <header>
-        <p className="lr-kicker">National Assembly · Executive accountability</p>
-        <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Ministerial censure</h1>
-        <p className="lr-lede mt-2 max-w-3xl text-sm text-[var(--lr-muted)]">
-          The Assembly can remove an individual minister when a censure motion reaches 55 percent of
-          all seated Assembly seats. Any seated member with active duties may file a motion. After a
-          short debate, every member may vote; members who abstain or do not vote count against
-          removal. The seat becomes vacant after removal and the President appoints a replacement.
-        </p>
-        <p className="lr-meta mt-2">Current turn {model.currentTurn}</p>
-      </header>
+      {embedded ? null : (
+        <header>
+          <p className="lr-kicker">National Assembly · Executive accountability</p>
+          <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Ministerial censure</h1>
+          <p className="lr-lede mt-2 max-w-3xl text-sm text-[var(--lr-muted)]">
+            The Assembly can remove an individual minister when a censure motion reaches 55 percent
+            of all seated Assembly seats. Any seated member with active duties may file a motion.
+            After a short debate, every member may vote; members who abstain or do not vote count
+            against removal. The seat becomes vacant after removal and the President appoints a
+            replacement.
+          </p>
+          <p className="lr-meta mt-2">Current turn {model.currentTurn}</p>
+        </header>
+      )}
 
       {message ? <div className="lr-alert">{message}</div> : null}
       {error ? (

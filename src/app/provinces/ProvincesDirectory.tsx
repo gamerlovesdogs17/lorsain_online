@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
 import type { ProvincialDisplayData } from "@/lib/countries/ter/provincialAssemblyRead";
-import { PROVINCES_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { PROVINCES_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 function WeightBar({
   composition,
@@ -46,37 +47,22 @@ export function ProvincesDirectory({ data }: { data: ProvincialDisplayData }) {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={PROVINCES_NAV} label="Provincial institutions" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">Politics · Provincial institutions</p>
-              <h1 className="lr-title mt-1">Provincial Assemblies</h1>
-              <p className="lr-lede mt-2">
-                Terena&apos;s provinces each seat one delegate per registered provincial party
-                organization. Delegates vote with the weight of their organization&apos;s units,
-                voice priorities and petitions, elect a presiding officer and ratify constitutional
-                amendments.
-              </p>
-              <p className="mt-2 text-xs text-[var(--lr-muted)]">
-                Turn {data.turn} · {data.date} · {data.provinces.length} provincial assemblies ·{" "}
-                {totalSeats} seated delegates · {formatLorsainNumber(totalWeight)} total voting
-                weight · {openMotions} open motions
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/assembly" className="lr-btn lr-btn-sm">
-                National Assembly
-              </Link>
-              <Link href="/court" className="lr-btn lr-btn-sm">
-                Constitutional Court
-              </Link>
-              <Link href="/constitution" className="lr-btn lr-btn-sm">
-                Constitution
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="Politics · Provincial institutions"
+          title="Provincial Assemblies"
+          lede="Terena's provinces each seat one delegate per registered provincial party organization. Delegates vote with the weight of their organization's units, voice priorities and petitions, elect a presiding officer and ratify constitutional amendments."
+          emblem="provinces"
+          tabs={PROVINCES_NAV}
+          tabLabel="Provincial institutions"
+          stats={[
+            { label: "Turn", value: data.turn },
+            { label: "Date", value: data.date },
+            { label: "Assemblies", value: data.provinces.length },
+            { label: "Seated delegates", value: totalSeats },
+            { label: "Voting weight", value: formatLorsainNumber(totalWeight) },
+            { label: "Open motions", value: openMotions },
+          ]}
+        />
 
         {playerProvince ? (
           <div className="lr-alert mt-4 flex flex-wrap items-center justify-between gap-2">

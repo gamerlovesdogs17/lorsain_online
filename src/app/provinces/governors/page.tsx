@@ -6,7 +6,8 @@ import { getAuthUserWithCharacter } from "@/lib/auth";
 import { readTerenaGovernorDisplayData } from "@/lib/countries/ter/governorRead";
 import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { formatLorsainNumber } from "@/lib/currency/lorsainCurrency";
-import { PROVINCES_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { PROVINCES_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { GovernorActions } from "./GovernorActions";
 
 export const dynamic = "force-dynamic";
@@ -50,32 +51,20 @@ export default async function GovernorsPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={PROVINCES_NAV} label="Provincial institutions" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">Politics · Provincial institutions</p>
-              <h1 className="lr-title mt-1">Provincial Governors</h1>
-              <p className="lr-lede mt-2">
-                Each of Terena&apos;s 21 provinces elects a Governor. Governors direct provincial
-                administration, prepare provincial priorities within lawful resources and cooperate
-                with the Provincial Assembly.
-              </p>
-              <p className="mt-2 text-xs text-[var(--lr-muted)]">
-                Turn {data.turn} · {data.date} · {data.provinces.length} provinces · {openContests}{" "}
-                open contests
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/provinces" className="lr-btn lr-btn-sm">
-                Provincial Assemblies
-              </Link>
-              <Link href="/constitution" className="lr-btn lr-btn-sm">
-                Constitution
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="Politics · Provincial institutions"
+          title="Provincial Governors"
+          lede="Each of Terena's 21 provinces elects a Governor. Governors direct provincial administration, prepare provincial priorities within lawful resources and cooperate with the Provincial Assembly."
+          emblem="provinces"
+          tabs={PROVINCES_NAV}
+          tabLabel="Provincial institutions"
+          stats={[
+            { label: "Turn", value: data.turn },
+            { label: "Date", value: data.date },
+            { label: "Provinces", value: data.provinces.length },
+            { label: "Open contests", value: openContests },
+          ]}
+        />
 
         <GovernorActions
           signedIn={Boolean(isTerenaCharacter)}

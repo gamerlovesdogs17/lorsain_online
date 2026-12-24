@@ -6,7 +6,8 @@ import { getAuthUser } from "@/lib/auth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
 import { readTerenaAssemblyLeadership } from "@/lib/countries/ter/legislature/leadership/read";
-import { ASSEMBLY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { ASSEMBLY_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { LeadershipClient } from "../LeadershipClient";
 
 export const dynamic = "force-dynamic";
@@ -33,27 +34,19 @@ export default async function AssemblyLeadershipElectionsPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={ASSEMBLY_NAV} label="Assembly sections" />
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">National Assembly · Delegation contests</p>
-              <h1 className="lr-title mt-1">Leadership elections</h1>
-              <p className="lr-lede mt-2">
-                Seated members of each party elect their Floor Leader and Whip. Nominations and
-                ballots close at the turn shown on each contest.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/assembly/leadership" className="lr-btn lr-btn-sm">
-                Current leadership
-              </Link>
-              <Link href="/assembly/committees" className="lr-btn lr-btn-sm">
-                Committees
-              </Link>
-            </div>
-          </div>
-        </header>
+        <InstitutionalHeader
+          kicker="National Assembly of Terena · Delegation contests"
+          title="Leadership elections"
+          lede="Seated members of each party elect their Floor Leader and Whip. Nominations and ballots close at the turn shown on each contest."
+          emblem="assembly"
+          tabs={ASSEMBLY_NAV}
+          tabLabel="Assembly sections"
+          actions={
+            <Link href="/assembly/leadership" className="lr-btn lr-btn-sm">
+              Current leadership
+            </Link>
+          }
+        />
         <LeadershipClient model={model} electionsOnly />
       </div>
     </div>

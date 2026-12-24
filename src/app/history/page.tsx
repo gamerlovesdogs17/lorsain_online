@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getDb } from "@/lib/mongodb";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { readTerenaHistory, type HistoryParty } from "@/lib/countries/ter/historyRead";
-import { WORLD_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { WORLD_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { formatLorsainMillions, formatLorsainPercent } from "@/lib/currency/lorsainCurrency";
 
 export const dynamic = "force-dynamic";
@@ -142,24 +143,22 @@ export default async function HistoryPage() {
   return (
     <div className="lr-page">
       <div className="lr-container pb-12 pt-6 md:pt-8">
-        <header className="lr-masthead">
-          <p className="lr-eyebrow">Republic of Terena</p>
-          <h1 className="mt-1">History and archive</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--lr-muted)]">
-            The record of Terena&apos;s institutions, elections, laws and people. Founding history
-            sits beside the living record written by the simulation, so every change can be traced
-            to the turn and decision that produced it.
-          </p>
-          <div className="lr-edition-line mt-2">
-            <span>{formatCivilDate(history.civilDate)}</span>
-            <span aria-hidden="true">·</span>
-            <span>Turn {history.currentTurn}</span>
-          </div>
-        </header>
-
-        <div className="mt-4">
-          <SectionNav items={WORLD_NAV} label="World sections" />
-        </div>
+        <InstitutionalHeader
+          kicker="Republic of Terena · National record"
+          title="History and archive"
+          lede="The record of Terena's institutions, elections, laws and people. Founding history sits beside the living record written by the simulation, so every change can be traced to the turn and decision that produced it."
+          emblem="code"
+          tabs={WORLD_NAV}
+          tabLabel="World sections"
+          stats={[
+            { label: "Date", value: formatCivilDate(history.civilDate) },
+            { label: "Turn", value: history.currentTurn },
+            {
+              label: "Sitting Assembly",
+              value: `${history.sittingAssembly.filledSeats} of ${history.sittingAssembly.totalSeats}`,
+            },
+          ]}
+        />
 
         <nav aria-label="Archive sections" className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {ANCHORS.map((anchor) => (

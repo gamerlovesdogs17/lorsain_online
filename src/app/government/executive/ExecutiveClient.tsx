@@ -13,8 +13,10 @@ const KIND_LABELS: Record<string, string> = {
 
 export function ExecutiveClient({
   initialModel,
+  embedded = false,
 }: {
   initialModel: TerenaExecutivePageRead | null;
+  embedded?: boolean;
 }) {
   const [model, setModel] = useState<TerenaExecutivePageRead | null>(initialModel);
   const [busy, setBusy] = useState(false);
@@ -90,16 +92,18 @@ export function ExecutiveClient({
 
   return (
     <section className="space-y-6" aria-live="polite">
-      <header>
-        <p className="lr-kicker">Terena Republic · Executive and Assembly review</p>
-        <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Executive powers</h1>
-        <p className="lr-lede mt-2 max-w-3xl text-sm text-[var(--lr-muted)]">
-          The President appoints and removes ministers, issues lawful regulations and proposes
-          treaties. The National Assembly reviews regulations and votes on treaties according to the
-          constitutional order in force.
-        </p>
-        <p className="lr-meta mt-2">Current turn {model.currentTurn}</p>
-      </header>
+      {embedded ? null : (
+        <header>
+          <p className="lr-kicker">Terena Republic · Executive and Assembly review</p>
+          <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Executive powers</h1>
+          <p className="lr-lede mt-2 max-w-3xl text-sm text-[var(--lr-muted)]">
+            The President appoints and removes ministers, issues lawful regulations and proposes
+            treaties. The National Assembly reviews regulations and votes on treaties according to
+            the constitutional order in force.
+          </p>
+          <p className="lr-meta mt-2">Current turn {model.currentTurn}</p>
+        </header>
+      )}
 
       {message ? <div className="lr-alert">{message}</div> : null}
       {error ? (

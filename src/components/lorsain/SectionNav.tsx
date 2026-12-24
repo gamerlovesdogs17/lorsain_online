@@ -40,34 +40,42 @@ export const POLITICS_NAV: SectionNavItem[] = [
   { href: "/politics", label: "Overview", exact: true },
   { href: "/assembly", label: "National Assembly" },
   { href: "/government", label: "Presidency" },
-  { href: "/provinces", label: "Provincial Assemblies" },
-  { href: "/provinces/governors", label: "Provincial Governors" },
+  { href: "/situation-room", label: "Situation Room" },
+  { href: "/provinces", label: "Provinces" },
   { href: "/court", label: "Constitutional Court" },
   { href: "/constitution", label: "Constitution" },
-  { href: "/parties", label: "Political Parties" },
-  { href: "/factions", label: "Factions" },
+  { href: "/parties", label: "Parties" },
   { href: "/politicians", label: "Politicians" },
 ];
 
 /** Contextual navigation for the National Assembly page family. */
 export const ASSEMBLY_NAV: SectionNavItem[] = [
   { href: "/assembly", label: "Overview", exact: true },
-  { href: "/country/ter/legislature", label: "Legislation" },
+  {
+    href: "/assembly/legislation",
+    label: "Legislation",
+    match: ["/assembly/legislation", "/congress/bills"],
+  },
+  { href: "/assembly/code", label: "Terena Code", exact: true },
   { href: "/assembly/committees", label: "Committees", exact: true },
-  { href: "/assembly/leadership", label: "Leadership", exact: true },
-  { href: "/assembly/leadership/elections", label: "Leadership elections", exact: true },
+  { href: "/assembly/leadership", label: "Leadership", match: ["/assembly/leadership"] },
   { href: "/assembly/office", label: "My office", exact: true },
-  { href: "/assembly/ballot", label: "Ballot", exact: true },
-  { href: "/assembly/accountability", label: "Accountability", exact: true },
-  { href: "/assembly/censure", label: "Censure", exact: true },
+  {
+    href: "/assembly/accountability",
+    label: "Accountability",
+    match: ["/assembly/accountability", "/assembly/censure"],
+  },
 ];
 
 /** Contextual navigation for executive pages. */
 export const GOVERNMENT_NAV: SectionNavItem[] = [
   { href: "/government", label: "Presidency", exact: true },
   { href: "/government/executive", label: "Cabinet and ministries", exact: true },
-  { href: "/country/ter/executive", label: "Executive record", exact: true },
-  { href: "/assembly/censure", label: "Ministerial censure", exact: true },
+  {
+    href: "/assembly/accountability#censure",
+    label: "Ministerial censure",
+    match: ["/assembly/accountability"],
+  },
 ];
 
 /** Provincial institution navigation. */

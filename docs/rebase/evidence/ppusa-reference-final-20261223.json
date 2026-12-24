@@ -1,0 +1,5665 @@
+{
+  "checkedAt": "2026-12-23",
+  "method": "Playwright with Microsoft Edge channel, 1440x1000 desktop and 390x844 mobile, public pages without login. Computed CSS via getComputedStyle.",
+  "pages": [
+    {
+      "route": "/",
+      "requested": "/",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/",
+      "title": "Home | Power Play USA",
+      "h1": ["Power Play USA"],
+      "h2": [
+        "Your Rise To Power Starts Here From the statehouse to the White House",
+        "Run for office",
+        "Lead the party",
+        "Write the law",
+        "Sign or veto",
+        "Make payroll",
+        "Get it on record",
+        "The road to 270",
+        "On the floor",
+        "Pass the bill",
+        "Run the government",
+        "Build the company",
+        "Shape the coverage",
+        "Put your name on the sign."
+      ],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/chambers/2",
+      "requested": "/chambers/2",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/chambers/2",
+      "title": "United States House of Representatives | Power Play USA",
+      "h1": [],
+      "h2": ["United States House of Representatives", "Congressional Leadership"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/chambers/1",
+      "requested": "/chambers/1",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/chambers/1",
+      "title": "United States Senate | Power Play USA",
+      "h1": [],
+      "h2": ["United States Senate", "Congressional Leadership"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/executive",
+      "requested": "/executive",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/executive",
+      "title": "Oval Office | Power Play USA",
+      "h1": [],
+      "h2": ["The White House"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/executive/laws",
+      "requested": "/executive/laws",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/executive/laws",
+      "title": "United States Code | Power Play USA",
+      "h1": [],
+      "h2": ["United States Code"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/supreme-court",
+      "requested": "/supreme-court",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/supreme-court",
+      "title": "The Supreme Court | Power Play USA",
+      "h1": [],
+      "h2": ["The Supreme Court", "Supreme Court of the United States"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/media",
+      "requested": "/media",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/media",
+      "title": "Featured News | Power Play USA",
+      "h1": [],
+      "h2": ["The Front Page", "America Will Not Pay for Rigged Markets"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/elections/overview",
+      "requested": "/elections/overview",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/elections/overview",
+      "title": "TwoSeventy Election Forecast | Power Play USA",
+      "h1": [],
+      "h2": ["Democrats are expected to hold 25 governorships", "Ballot measures"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/presidential/overview",
+      "requested": "/presidential/overview",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/presidential/overview",
+      "title": "Presidential Elections | Power Play USA",
+      "h1": [],
+      "h2": ["Presidential Elections"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/national/parties",
+      "requested": "/national/parties",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/national/parties",
+      "title": "American Parties | Power Play USA",
+      "h1": [],
+      "h2": ["American Parties"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/national/politicians",
+      "requested": "/national/politicians",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/national/politicians",
+      "title": "American Politicians | Power Play USA",
+      "h1": [],
+      "h2": ["American Politicians"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/national/states",
+      "requested": "/national/states",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/national/states",
+      "title": "American States | Power Play USA",
+      "h1": [],
+      "h2": ["American States"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/economy/stock-market",
+      "requested": "/economy/stock-market",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/economy/stock-market",
+      "title": "Stock Market | Power Play USA",
+      "h1": ["Markets"],
+      "h2": [
+        "Most active",
+        "Top gainers",
+        "Top losers",
+        "Market map",
+        "Market listings",
+        "Recent trades"
+      ],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/history",
+      "requested": "/history",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/history",
+      "title": "National Archives | Power Play USA",
+      "h1": [],
+      "h2": ["National Archives"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/amendments",
+      "requested": "/amendments",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/amendments",
+      "title": "Constitutional Amendments | Power Play USA",
+      "h1": [],
+      "h2": ["Constitutional Amendments"],
+      "accessible": true,
+      "kind": "metrics"
+    },
+    {
+      "route": "/chambers/2/committees",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/chambers/2/committees",
+      "title": "House Committees | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2511,
+      "textExcerpt": " House Committees Overview Floor Calendar Committees Elections Member Requests Committee Chair Ranking Member Members House Committee on Administration Sunny Balwani Oscar Andrew 2 House Committee on Agriculture David Boies Kai Lincoln 5 House Committee on Appropriations Emma Degurechaff John Patsalos 7 House Committee on Armed Services Rodney Morash Jim Thorne 7 House Committee on Budget Elizabeth Holmes Vacant 4 House Committee on Education and the Workforce Celestia Kaviori John Patsalos 7 House Committee on Energy and Commerce Keisha Lance Bottoms Braxton Seifert 4 House Committee on Ethic",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 1953
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 108,
+            "y": 364,
+            "w": 1224,
+            "h": 1549
+          },
+          "cols": ["Committee", "Chair", "Ranking Member", "Members"],
+          "rows": 20
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/chambers/2/calendar",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/login",
+      "title": "Login | Power Play USA",
+      "accessible": false,
+      "kind": "dom",
+      "scrollHeight": 1434,
+      "textExcerpt": "An online multiplayer politics and election simulator. Create your character, campaign to victory, and reshape America's past, present, and future. Email Password Remember me Forgot password? Sign In Don't have an account? Register here",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "ppusa-register-image",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1000
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "card shadow-lg border-0 rounded-4 bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card-body p-4 p-lg-5 rounded bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "48px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/chambers/2/elections",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/chambers/2/elections",
+      "title": "House Elections | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 1602,
+      "textExcerpt": " Leadership Elections Overview Floor Calendar Committees Elections Member Requests Speaker December 27, 2026 at 5:00 AM (Week 12, 2037) The Speaker is elected when a new Congress is seated. Party leaders and whips, chosen six hours earlier, can whip their caucus behind a candidate. If the chair falls vacant between cycles, the leading candidate claims it once backed by a majority of the House. A sitting Speaker is removed only by a motion to vacate the chair, which any seated member may file and which passes by a floor majority. Candidate Player Votes Votes Celestia Kaviori (D-NY) (i) 20 220 J",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 1169
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 516,
+            "y": 380,
+            "w": 792,
+            "h": 199
+          },
+          "cols": ["Candidate", "Player Votes", "Votes", ""],
+          "rows": 2
+        },
+        {
+          "rect": {
+            "x": 516,
+            "y": 764,
+            "w": 792,
+            "h": 349
+          },
+          "cols": ["Candidate", "Player Votes", "Votes", ""],
+          "rows": 4
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/chambers/2/requests",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/login",
+      "title": "Login | Power Play USA",
+      "accessible": false,
+      "kind": "dom",
+      "scrollHeight": 1558,
+      "textExcerpt": "An online multiplayer politics and election simulator. Create your character, campaign to victory, and reshape America's past, present, and future. Email Password Remember me Forgot password? Sign In Don't have an account? Register here",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "ppusa-register-image",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1000
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "card shadow-lg border-0 rounded-4 bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card-body p-4 p-lg-5 rounded bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "48px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/committees/17",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/committees/17",
+      "title": "Education and the Workforce Committee | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2166,
+      "textExcerpt": " House Committee on Education and the Workforce Committee Leadership Chair Celestia Kaviori Democratic Party Ranking Member John Patsalos Republican Party Committee Description The House Committee on Education and the Workforce holds jurisdiction over policies and programs related to education, labor, employment, workforce development, pensions, and workplace safety. It oversees federal agencies including the Department of Education and the Department of Labor, and is responsible for drafting legislation on K-12 education, higher education, student assistance, vocational training, worker right",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 1608
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 856,
+            "y": 806,
+            "w": 484,
+            "h": 129
+          },
+          "cols": ["", ""],
+          "rows": 2
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1075,
+            "w": 1240,
+            "h": 122
+          },
+          "cols": [
+            "Resolution",
+            "Title",
+            "Sponsor",
+            "Step",
+            "Votes",
+            "Introduced",
+            "Hours Remaining"
+          ],
+          "rows": 1
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1446,
+            "w": 700,
+            "h": 122
+          },
+          "cols": ["Hearing", "Opened", "Result"],
+          "rows": 1
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/resolutions/601",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/resolutions/601",
+      "title": "The Great American Funding Bill | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3312,
+      "textExcerpt": " The Great American Funding Bill H.R. 5 House Appropriations About This Bill Status House Floor Time Left 1 hour Committee Appropriations Type Appropriations Bill To Pass Simple Majority Sponsor Tucker Whitlock (I-OK) Cosponsors Nikki Glaser (F-CT) John Patsalos (R-PA) Introduced Week 3, 2035 Provisions Department Current Proposed Change Department of Health and Human Services $210.4B $200B -10.4B Social Security Administration $900B $1,150B +250B Department of Defense $650B $1,500B +850B Department of the Treasury $35.6B $35B -0.6B Department of Agriculture $233.5B $250B +16.5B Department of ",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 2879
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        },
+        {
+          "cls": "nav gap-1 bill-vote-tabs",
+          "rect": {
+            "x": 650,
+            "y": 2184,
+            "w": 150,
+            "h": 31
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Committee",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "16px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "House",
+              "bg": "rgb(71, 85, 105)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "16px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 100,
+            "y": 448,
+            "w": 700,
+            "h": 462
+          },
+          "cols": [],
+          "rows": 8
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1049,
+            "w": 700,
+            "h": 1055
+          },
+          "cols": ["Department", "Current", "Proposed", "Change"],
+          "rows": 29
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1049,
+            "w": 700,
+            "h": 891
+          },
+          "cols": ["Department", "Current", "Proposed", "Change"],
+          "rows": 27
+        }
+      ],
+      "cards": [
+        {
+          "cls": "container-fluid bg-body rounded p-3 bill-votes-card",
+          "rect": {
+            "x": 84,
+            "y": 2144,
+            "w": 732,
+            "h": 450
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "16px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/users/1054",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/users/1054",
+      "title": "Celestia Kaviori | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3877,
+      "textExcerpt": " Celestia Kaviori U.S. Representative from New York Election Stamina 273.0 / 275.0 (+12.2) Political Power 7,523 Campaign Org 76.84% Name Recognition 76.56% Approval Rating 47.37% Personal Info Status 14 minutes ago Gender Female Race White Religion Atheist Class Upper Class Age 36 Health Good health Account Age Created 23 days ago X @celestiakaviori Discord kawiorek. Finances Balance Campaign Funds $25,707,522 $153,898 / hr Liquid Capital $257,891,474 $21,117 / hr Tier 4: +60% | Party Tax: 30% | Caucus Tax: 10% | State Party Tax: 5% Campaign Ceilings House, 2035 cycle: $38.57M each way Money ",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 3443
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 100,
+            "y": 467,
+            "w": 592,
+            "h": 502
+          },
+          "cols": [],
+          "rows": 10
+        },
+        {
+          "rect": {
+            "x": 748,
+            "y": 744,
+            "w": 592,
+            "h": 269
+          },
+          "cols": [],
+          "rows": 5
+        },
+        {
+          "rect": {
+            "x": 748,
+            "y": 1153,
+            "w": 592,
+            "h": 649
+          },
+          "cols": [],
+          "rows": 13
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1959,
+            "w": 1240,
+            "h": 214
+          },
+          "cols": ["Position", "State", "Party", "Term"],
+          "rows": 3
+        }
+      ],
+      "cards": [
+        {
+          "cls": "card shadow-sm h-100 bg-body-tertiary border-secondary",
+          "rect": {
+            "x": 100,
+            "y": 1108,
+            "w": 592,
+            "h": 402
+          },
+          "bg": "rgb(35, 42, 54)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "1px solid rgb(74, 79, 91)"
+        },
+        {
+          "cls": "card-body text-body",
+          "rect": {
+            "x": 101,
+            "y": 1109,
+            "w": 590,
+            "h": 400
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "20px 24px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card shadow-sm h-100 bg-body-tertiary border-secondary",
+          "rect": {
+            "x": 100,
+            "y": 1527,
+            "w": 592,
+            "h": 128
+          },
+          "bg": "rgb(35, 42, 54)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "1px solid rgb(74, 79, 91)"
+        },
+        {
+          "cls": "card-body text-body",
+          "rect": {
+            "x": 101,
+            "y": 1528,
+            "w": 590,
+            "h": 126
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "20px 24px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/parties/1",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/parties/1",
+      "title": "Democratic Party | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 8189,
+      "textExcerpt": " Democratic Party Overview Elections Leadership PACs Realignment DNC Party Officials Chair Arsene Kaviori Blue Dog Coalition Deputy Chair Emma Degurechaff Blue Dog Coalition Treasurer Juliana Stratton Blue Dog Coalition Democratic National Committee Amy Klobuchar Blue Dog Coalition Drin Blue Dog Coalition Jay Jones NATIONAL ACTION NETWORK Anthony Bell NATIONAL ACTION NETWORK Queen Blue Dog Coalition AL SHARPTON NATIONAL ACTION NETWORK AZ LA ID MN ND SD NY AK GA IN MI MS OH TX NE CO MD KS IL WI CA IA PA MT MO FL KY ME UT OK TN OR WV AR WA NC VA WY AL SC NM NH VT NV HI MA NJ CT DE DC RI PR Party",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 7632
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 856,
+            "y": 871,
+            "w": 484,
+            "h": 760
+          },
+          "cols": ["", ""],
+          "rows": 15
+        },
+        {
+          "rect": {
+            "x": 108,
+            "y": 1905,
+            "w": 1224,
+            "h": 985
+          },
+          "cols": ["Caucus", "Chair", "Members", "Stances", "Influence"],
+          "rows": 8
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 3110,
+            "w": 1240,
+            "h": 1189
+          },
+          "cols": ["Name", "Party", "Caucus", "State", "CF", "LC", "ES", "PP", "Discord"],
+          "rows": 20
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 4462,
+            "w": 1240,
+            "h": 3062
+          },
+          "cols": ["State", "Chair", "Deputy Chair", "Strength", "Treasury"],
+          "rows": 52
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/maps/representatives",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/maps/representatives",
+      "title": "U.S. Representatives | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3112,
+      "textExcerpt": " U.S. Representatives Governors Senators Representatives State Senators State Representatives Page 1 of 3 Member State Party Caucus Seats Pres. Align Committees Oscar Andrew Alabama 7 68.2% Administration Judiciary Oversight and Accountability Abdul El-Sayed Arkansas 4 87.8% Emma Degurechaff California 47 97.2% Appropriations Education and the Workforce Judiciary Rainy Days Colorado 8 100.0% Nikki Glaser Connecticut 5 97.8% Armed Services Appropriations Financial Services Arabella Mahdi Florida 27 94.7% Ethics Education and the Workforce Judiciary Byron Donalds Florida 1 84.2% Financial Servic",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 2554
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 108,
+            "y": 1077,
+            "w": 1224,
+            "h": 1430
+          },
+          "cols": ["Member", "State", "Party", "Caucus", "Seats", "Pres. Align", "Committees"],
+          "rows": 20
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/chambers/1/committees",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/chambers/1/committees",
+      "title": "Senate Committees | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2211,
+      "textExcerpt": " Senate Committees Overview Floor Calendar Committees Elections Member Requests Committee Chair Ranking Member Members Senate Committee on Agriculture, Nutrition, and Forestry Dylan Minnette Bob Autumn 16 Senate Committee on Appropriations Amy Klobuchar Vacant 17 Senate Committee on Armed Services Joseph Becerra Diarrhea Forever 18 Senate Committee on Banking, Housing, and Urban Affairs Demetrius Flenory John Nixon 15 Senate Committee on Budget Nancy Pelosi Vacant 14 Senate Committee on Commerce, Science, and Transportation Benjamin Netanyahu Scott Colom 15 Senate Committee on Energy and Natur",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 1653
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 108,
+            "y": 364,
+            "w": 1224,
+            "h": 1249
+          },
+          "cols": ["Committee", "Chair", "Ranking Member", "Members"],
+          "rows": 16
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/chambers/1/elections",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/chambers/1/elections",
+      "title": "Senate Elections | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2064,
+      "textExcerpt": " Leadership Elections Overview Floor Calendar Committees Elections Member Requests President Pro Tempore The President Pro Tempore is not elected. The office is held by the most senior senator of the majority party (currently the Democratic Party) and is reassigned automatically when a new Congress is seated or the officeholder leaves the Senate or the majority caucus. Seniority follows continuous Senate service, with prior federal and state offices breaking ties. Removal is through the standard impeachment process. Rank Senator Continuous Service 1 Jensen Huang (D-CA) (i) 10 years 2 Joseph Wa",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 1506
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 516,
+            "y": 380,
+            "w": 792,
+            "h": 424
+          },
+          "cols": ["Rank", "Senator", "Continuous Service"],
+          "rows": 5
+        },
+        {
+          "rect": {
+            "x": 516,
+            "y": 876,
+            "w": 792,
+            "h": 574
+          },
+          "cols": ["Candidate", "Player Votes", "Votes", ""],
+          "rows": 7
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/committees/3",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/committees/3",
+      "title": "Armed Services Committee | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2312,
+      "textExcerpt": " Senate Committee on Armed Services Committee Leadership Chair Joseph Becerra Democratic Party Ranking Member Diarrhea Forever Republican Party Ranking Member Jennifer Lopez The Party Party Committee Description The Senate Committee on Armed Services is a powerful standing committee responsible for overseeing the nation's defense policy, the Department of Defense (DOD), the military services (Army, Navy, Marine Corps, Air Force, and Space Force), and the Department of Energy's nuclear weapons programs. Its primary duties include drafting the annual National Defense Authorization Act (NDAA) whi",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 1754
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 856,
+            "y": 806,
+            "w": 484,
+            "h": 129
+          },
+          "cols": ["", ""],
+          "rows": 2
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1075,
+            "w": 1240,
+            "h": 122
+          },
+          "cols": [
+            "Resolution",
+            "Title",
+            "Sponsor",
+            "Step",
+            "Votes",
+            "Introduced",
+            "Hours Remaining"
+          ],
+          "rows": 1
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1446,
+            "w": 700,
+            "h": 268
+          },
+          "cols": ["Hearing", "Opened", "Result"],
+          "rows": 3
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/committees/8",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/committees/8",
+      "title": "Health, Education, Labor, and Pensions Committee | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2084,
+      "textExcerpt": " Senate Committee on Health, Education, Labor, and Pensions Committee Leadership Chair Juliana Stratton Democratic Party Ranking Member Vacant Committee Description This committee oversees a broad portfolio touching public health, education, and the American workforce. Its jurisdiction covers labor standards and workplace safety, wages and collective bargaining, public health and medical research, education from primary schools through higher education and student aid, and the pensions and benefits that support workers in retirement. The committee drafts legislation and conducts oversight on t",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 1650
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 856,
+            "y": 758,
+            "w": 484,
+            "h": 129
+          },
+          "cols": ["", ""],
+          "rows": 2
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1026,
+            "w": 1240,
+            "h": 197
+          },
+          "cols": [
+            "Resolution",
+            "Title",
+            "Sponsor",
+            "Step",
+            "Votes",
+            "Introduced",
+            "Hours Remaining"
+          ],
+          "rows": 2
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/resolutions/610",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/resolutions/610",
+      "title": "Declaration of War: Somali Civil War | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2614,
+      "textExcerpt": " Declaration of War: Somali Civil War S. 27 Senate Foreign Relations About This Bill Status Filibustered on Senate Floor Time Left 1 hour Committee Foreign Relations Type Appropriations Bill To Pass Simple Majority Sponsor Austin Vicknair (D-CO) Cosponsors Lucy Chen (R-MS) Tim Bradford (R-OH) Introduced Week 10, 2035 Votes Aye (14) Lucy Chen (R-MS) Tim Bradford (R-OH) John James (D-MI) Mr. Potato Head (R-ID, Whip) Marco Rubio (D-LA) Austin Vicknair (D-CO) Benjamin Netanyahu (D-GA) Bailey Nune (R-LA) Edith Mountain (R-AK, Leader) Realpalpatine (R-AK) Chris Murphy (D-CT) Tom Cotton (R-WV) José M",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 2180
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 100,
+            "y": 448,
+            "w": 700,
+            "h": 462
+          },
+          "cols": [],
+          "rows": 8
+        }
+      ],
+      "cards": [
+        {
+          "cls": "container-fluid bg-body rounded p-3 bill-votes-card",
+          "rect": {
+            "x": 84,
+            "y": 966,
+            "w": 732,
+            "h": 450
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "16px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/users/1001",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/users/1001",
+      "title": "Jensen Huang | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3525,
+      "textExcerpt": " Jensen Huang U.S. Senator from California Election Stamina 226.0 / 202.0 (+0.0) Political Power 32,461 Campaign Org 5.96% Name Recognition 34.49% Approval Rating 58.32% Personal Info Status 3 hours ago Gender Male Race Asian Religion Other Class Upper Class Age 72 Health Good health Account Age Created 24 days ago X @jensenhuang Discord doctorsus Finances Balance Campaign Funds $24,315,022 $43,538 / hr Liquid Capital $5,803,960 $9,976 / hr Tier 4: +60% | Party Tax: 30% | Caucus Tax: 10% | State Party Tax: 5% Campaign Ceilings Senate, 2035 cycle: $277.11M each way Money for you $0 of $277.11M ",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 3091
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 100,
+            "y": 467,
+            "w": 592,
+            "h": 502
+          },
+          "cols": [],
+          "rows": 10
+        },
+        {
+          "rect": {
+            "x": 748,
+            "y": 744,
+            "w": 592,
+            "h": 98
+          },
+          "cols": [],
+          "rows": 2
+        },
+        {
+          "rect": {
+            "x": 748,
+            "y": 982,
+            "w": 592,
+            "h": 649
+          },
+          "cols": [],
+          "rows": 13
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 1788,
+            "w": 1240,
+            "h": 159
+          },
+          "cols": ["Position", "State", "Party", "Term"],
+          "rows": 2
+        }
+      ],
+      "cards": [
+        {
+          "cls": "card shadow-sm h-100 bg-body-tertiary border-secondary",
+          "rect": {
+            "x": 100,
+            "y": 1108,
+            "w": 592,
+            "h": 402
+          },
+          "bg": "rgb(35, 42, 54)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "1px solid rgb(74, 79, 91)"
+        },
+        {
+          "cls": "card-body text-body",
+          "rect": {
+            "x": 101,
+            "y": 1109,
+            "w": 590,
+            "h": 400
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "20px 24px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card shadow-sm h-100 bg-body-tertiary border-secondary",
+          "rect": {
+            "x": 100,
+            "y": 1527,
+            "w": 592,
+            "h": 100
+          },
+          "bg": "rgb(35, 42, 54)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "1px solid rgb(74, 79, 91)"
+        },
+        {
+          "cls": "card-body text-body",
+          "rect": {
+            "x": 101,
+            "y": 1528,
+            "w": 590,
+            "h": 98
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "20px 24px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "fa-solid fa-inbox fa-3x mb-3 d-block opacity-25",
+          "rect": {
+            "x": 108,
+            "y": 2869,
+            "w": 1224,
+            "h": 44
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px",
+          "border": "0px none rgb(176, 181, 189)"
+        }
+      ]
+    },
+    {
+      "route": "/parties/2",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/parties/2",
+      "title": "Republican Party | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 8279,
+      "textExcerpt": " ♪ Donald Trump raps Mac Miller's \"Donald Trump\" Republican Party Overview Elections Leadership PACs Realignment RNC Party Officials Chair John Nixon Patriot Front Deputy Chair Antonio Russo Freedom Caucus Treasurer Guy Fawkes Patriot Front Republican National Committee Bill “Butch” Cassidy Freedom Caucus Hunter Eagleman MAGA John Nolan United Patriots Caucus Bernie Moreno Freedom Caucus Glen Youngkin Republican Main Street Caucus Bruce Blakeman MAGA AZ LA ID MN ND SD NY AK GA IN MI MS OH TX NE CO MD KS IL WI CA IA PA MT MO FL KY ME UT OK TN OR WV AR WA NC VA WY AL SC NM NH VT NV HI MA NJ CT D",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 7845
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 856,
+            "y": 871,
+            "w": 484,
+            "h": 809
+          },
+          "cols": ["", ""],
+          "rows": 16
+        },
+        {
+          "rect": {
+            "x": 108,
+            "y": 1884,
+            "w": 1224,
+            "h": 1219
+          },
+          "cols": ["Caucus", "Chair", "Members", "Stances", "Influence"],
+          "rows": 10
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 3323,
+            "w": 1240,
+            "h": 1189
+          },
+          "cols": ["Name", "Party", "Caucus", "State", "CF", "LC", "ES", "PP", "Discord"],
+          "rows": 20
+        },
+        {
+          "rect": {
+            "x": 100,
+            "y": 4675,
+            "w": 1240,
+            "h": 3062
+          },
+          "cols": ["State", "Chair", "Deputy Chair", "Strength", "Treasury"],
+          "rows": 52
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/maps/senators",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/maps/senators",
+      "title": "U.S. Senators | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3440,
+      "textExcerpt": " U.S. Senators Governors Senators Representatives State Senators State Representatives AZ LA ID MN ND SD NY AK GA IN MI MS OH TX NE CO MD KS IL WI CA IA PA MT MO FL KY ME UT OK TN OR WV AR WA NC VA WY AL SC NM NH VT NV HI MA NJ CT DE DC RI PR Page 1 of 5 Member State Party Caucus Pres. Align Committees José Mourinho Alabama Edith Mountain Alaska 44.4% Energy and Natural Resources Banking, Housing, and Urban Affairs Foreign Relations Realpalpatine Alaska 44.4% Energy and Natural Resources Environmental and Public Works Rules and Administration Emei Arizona 96.3% Finance Judiciary Small Business",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 2882
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 108,
+            "y": 1022,
+            "w": 1224,
+            "h": 1812
+          },
+          "cols": ["Member", "State", "Party", "Caucus", "Pres. Align", "Committees"],
+          "rows": 20
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/executive/office",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/login",
+      "title": "Login | Power Play USA",
+      "accessible": false,
+      "kind": "dom",
+      "scrollHeight": 1558,
+      "textExcerpt": "An online multiplayer politics and election simulator. Create your character, campaign to victory, and reshape America's past, present, and future. Email Password Remember me Forgot password? Sign In Don't have an account? Register here",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "ppusa-register-image",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1000
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "card shadow-lg border-0 rounded-4 bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card-body p-4 p-lg-5 rounded bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "48px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/executive/metrics",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/login",
+      "title": "Login | Power Play USA",
+      "accessible": false,
+      "kind": "dom",
+      "scrollHeight": 1606,
+      "textExcerpt": "An online multiplayer politics and election simulator. Create your character, campaign to victory, and reshape America's past, present, and future. Email Password Remember me Forgot password? Sign In Don't have an account? Register here",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "ppusa-register-image",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1000
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "card shadow-lg border-0 rounded-4 bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card-body p-4 p-lg-5 rounded bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "48px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/executive/nasa",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/login",
+      "title": "Login | Power Play USA",
+      "accessible": false,
+      "kind": "dom",
+      "scrollHeight": 1558,
+      "textExcerpt": "An online multiplayer politics and election simulator. Create your character, campaign to victory, and reshape America's past, present, and future. Email Password Remember me Forgot password? Sign In Don't have an account? Register here",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "ppusa-register-image",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1000
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "card shadow-lg border-0 rounded-4 bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card-body p-4 p-lg-5 rounded bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "48px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/executive/federal-reserve",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/login",
+      "title": "Login | Power Play USA",
+      "accessible": false,
+      "kind": "dom",
+      "scrollHeight": 1434,
+      "textExcerpt": "An online multiplayer politics and election simulator. Create your character, campaign to victory, and reshape America's past, present, and future. Email Password Remember me Forgot password? Sign In Don't have an account? Register here",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "ppusa-register-image",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1000
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "card shadow-lg border-0 rounded-4 bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card-body p-4 p-lg-5 rounded bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "48px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/executive/foreign-policy",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/login",
+      "title": "Login | Power Play USA",
+      "accessible": false,
+      "kind": "dom",
+      "scrollHeight": 1434,
+      "textExcerpt": "An online multiplayer politics and election simulator. Create your character, campaign to victory, and reshape America's past, present, and future. Email Password Remember me Forgot password? Sign In Don't have an account? Register here",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "ppusa-register-image",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 1000
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "card shadow-lg border-0 rounded-4 bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "0px",
+          "border": "0px none rgb(222, 226, 230)"
+        },
+        {
+          "cls": "card-body p-4 p-lg-5 rounded bg-white",
+          "rect": {
+            "x": 500,
+            "y": 254,
+            "w": 441,
+            "h": 547
+          },
+          "bg": "rgb(33, 37, 41)",
+          "radius": "16px",
+          "pad": "48px",
+          "border": "0px none rgb(222, 226, 230)"
+        }
+      ]
+    },
+    {
+      "route": "/circuits",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/circuits",
+      "title": "Circuit Courts | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2773,
+      "textExcerpt": " United States Courts of Appeals DE DC RI PR First Circuit ME MA NH RI PR Chief Judge Drin Circuit Judge Elizabeth Holmes Circuit Judge Corvus Smith View Court Second Circuit CT NY VT Chief Judge Celestia Kaviori Circuit Judge Aerilys Circuit Judge Vacant View Court Third Circuit DE NJ PA Chief Judge Rodney Morash Circuit Judge Arsene Kaviori Circuit Judge Demetrius Flenory View Court Fourth Circuit DC MD NC SC VA WV Chief Judge Jenna Degurechaff Circuit Judge Virginia Foxx Circuit Judge Vacant View Court Fifth Circuit LA MS TX Chief Judge Larry Hoover Circuit Judge Viktoriya I. Serebryakov Ci",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 2215
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": []
+    },
+    {
+      "route": "/conflicts",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/conflicts",
+      "title": "Wars | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3727,
+      "textExcerpt": " Wars Oval Office Wars War Room Home Front Map of the Wars World Americas Caribbean Europe Middle East Africa Asia The side America backs The other side Occupied land, in a lighter shade of its holder Front line No American troops are deployed in these wars. Being fought Somali Civil War United States and Clan Militias & Warlords Somali Transitional Government The United States is staying out. See the war Being fought ISIS in Nigeria United States and Nigerian Government Boko Haram The United States is staying out. See the war Being fought Yemeni Civil War United States and Houthi Movement Yem",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 3169
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 100,
+            "y": 2441,
+            "w": 1240,
+            "h": 689
+          },
+          "cols": [
+            "War",
+            "Ended",
+            "Outcome",
+            "Most Americans deployed",
+            "Americans killed and wounded"
+          ],
+          "rows": 9
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/transparency",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/transparency",
+      "title": "Campaign Finance Transparency | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3698,
+      "textExcerpt": " Campaign Finance Transparency Transparency Timeline Chamber Composition Campaign Finance Transparency Act, Currently in force. All approved transfers from national party, state party, and caucus treasuries are displayed below, along with corporate and union PAC donations. Congress may repeal this disclosure requirement by passing legislation. Public Ledger All Types National Party State Party Caucus Date From Type To Amount Purpose 12/23/26 5:42 PM Democratic Party National Party Ohana di Omaha $5,000,000 , 12/23/26 5:18 PM Puerto Rico Republican Party State Party Republican Party $362,210 Re",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 3140
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 108,
+            "y": 536,
+            "w": 1224,
+            "h": 1149
+          },
+          "cols": ["Date", "From", "Type", "To", "Amount", "Purpose"],
+          "rows": 20
+        },
+        {
+          "rect": {
+            "x": 108,
+            "y": 1883,
+            "w": 1224,
+            "h": 1149
+          },
+          "cols": ["Date", "From", "Type", "To", "Amount"],
+          "rows": 20
+        }
+      ],
+      "cards": []
+    },
+    {
+      "route": "/wiki",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/wiki",
+      "title": "PPUSA Wiki | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 3498,
+      "textExcerpt": "PPUSA Wiki Welcome to the PPUSA Wiki, the official encyclopedia for Power Play USA that anyone can edit. 87 active editors · 2,445 articles Featured article The 2032 United States presidential election was held to elect the President and Vice President of the United States. Jay Jones of the Democratic Party, running with Queen, won the election, defeating Jan Brewer by 371–167 in the electoral college. He carried 31 states and 45.91% of the national popular vote. He was the first Black American elected President of the United States. Read more about the 2032 United States presidential election",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "row justify-content-center g-0",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 2940
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        },
+        {
+          "cls": "wiki-tabs",
+          "rect": {
+            "x": 94,
+            "y": 86,
+            "w": 1252,
+            "h": 43
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "PPUSA Wiki",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(234, 236, 240)",
+              "radius": "4px 4px 0px 0px",
+              "fontSize": "17.6px",
+              "fontWeight": "700"
+            },
+            {
+              "text": "",
+              "bg": "rgb(20, 60, 110)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "12.8px",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": [
+        {
+          "cls": "wiki-portal-box wiki-portal-featured",
+          "rect": {
+            "x": 94,
+            "y": 288,
+            "w": 1252,
+            "h": 184
+          },
+          "bg": "rgb(43, 45, 49)",
+          "radius": "4px",
+          "pad": "12px 16px 14px",
+          "border": "1px solid rgb(84, 89, 93)"
+        },
+        {
+          "cls": "wiki-portal-box wiki-portal-news",
+          "rect": {
+            "x": 94,
+            "y": 490,
+            "w": 617,
+            "h": 239
+          },
+          "bg": "rgb(43, 45, 49)",
+          "radius": "4px",
+          "pad": "12px 16px 14px",
+          "border": "1px solid rgb(84, 89, 93)"
+        },
+        {
+          "cls": "wiki-portal-box",
+          "rect": {
+            "x": 94,
+            "y": 746,
+            "w": 617,
+            "h": 181
+          },
+          "bg": "rgb(43, 45, 49)",
+          "radius": "4px",
+          "pad": "12px 16px 14px",
+          "border": "1px solid rgb(84, 89, 93)"
+        },
+        {
+          "cls": "wiki-portal-box",
+          "rect": {
+            "x": 94,
+            "y": 946,
+            "w": 617,
+            "h": 165
+          },
+          "bg": "rgb(43, 45, 49)",
+          "radius": "4px",
+          "pad": "12px 16px 14px",
+          "border": "1px solid rgb(84, 89, 93)"
+        },
+        {
+          "cls": "wiki-portal-box",
+          "rect": {
+            "x": 729,
+            "y": 490,
+            "w": 617,
+            "h": 150
+          },
+          "bg": "rgb(43, 45, 49)",
+          "radius": "4px",
+          "pad": "12px 16px 14px",
+          "border": "1px solid rgb(84, 89, 93)"
+        },
+        {
+          "cls": "wiki-portal-box",
+          "rect": {
+            "x": 729,
+            "y": 658,
+            "w": 617,
+            "h": 353
+          },
+          "bg": "rgb(43, 45, 49)",
+          "radius": "4px",
+          "pad": "12px 16px 14px",
+          "border": "1px solid rgb(84, 89, 93)"
+        }
+      ]
+    },
+    {
+      "route": "/pandemics",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/pandemics",
+      "title": "Pandemics | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 1403,
+      "textExcerpt": " Centers for Disease Control and Prevention Oval Office Outbreak Past Pandemics No pandemic is running. Past Pandemics Novel Influenza Pandemic 2032 to 2034, 80 weeks 4,534,896 dead Ended once most people were immune",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "col-md-11 container-fluid ppusa_background",
+          "rect": {
+            "x": 60,
+            "y": 0,
+            "w": 1320,
+            "h": 969
+          },
+          "bg": "rgb(52, 58, 72)",
+          "radius": "0px",
+          "pad": "0px 24px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "cards": []
+    },
+    {
+      "route": "/election-night",
+      "status": 200,
+      "finalUrl": "https://powerplayusa.net/election-night/senate/504",
+      "title": "Election Night | Power Play USA",
+      "accessible": true,
+      "kind": "dom",
+      "scrollHeight": 2809,
+      "textExcerpt": "2 0 3 4 Senate House Governor Ballot Measures State Results Final results 2034 Senate Elections Every race reports gradually through the night. A race is called when the trailing candidate can no longer catch up with the votes still out. 61 Democratic 48 TO WIN 32 Republican 43 held + 18 won 33 of 33 seats called 17 held + 15 won By state By margin By county Vote margin AZ LA ID MN ND SD NY AK GA IN MI MS OH TX NE CO MD KS IL WI CA IA PA MT MO FL KY ME UT OK TN OR WV AR WA NC VA WY AL SC NM NH VT NV HI MA NJ CT DE DC RI Republican Party lead Democratic Party lead Forward Party lead Not yet rep",
+      "mainChildren": [
+        {
+          "tag": "div",
+          "cls": "enight-container",
+          "rect": {
+            "x": 170,
+            "y": 70,
+            "w": 1100,
+            "h": 2225
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "pad": "0px 20px"
+        }
+      ],
+      "navContainers": [
+        {
+          "cls": "navbar navbar-main navbar-expand-lg navbar-theme-primary nav",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 70
+          },
+          "bg": "rgb(18, 26, 51)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Power Play USA",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "0px",
+              "fontSize": "14px",
+              "fontWeight": "600"
+            },
+            {
+              "text": "Politics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(255, 255, 255)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "White House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Cabinet",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "National Metrics",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Space Program",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Wars",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            },
+            {
+              "text": "Home Front",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(222, 226, 230)",
+              "radius": "8px",
+              "fontSize": "14px",
+              "fontWeight": "300"
+            }
+          ]
+        },
+        {
+          "cls": "enight-tabs",
+          "rect": {
+            "x": 190,
+            "y": 70,
+            "w": 1060,
+            "h": 61
+          },
+          "bg": "rgb(18, 18, 18)",
+          "radius": "0px",
+          "items": [
+            {
+              "text": "Senate",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "15px",
+              "fontWeight": "700"
+            },
+            {
+              "text": "House",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "15px",
+              "fontWeight": "500"
+            },
+            {
+              "text": "Governor",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "15px",
+              "fontWeight": "500"
+            },
+            {
+              "text": "Ballot Measures",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "15px",
+              "fontWeight": "500"
+            },
+            {
+              "text": "State Results",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(184, 184, 184)",
+              "radius": "0px",
+              "fontSize": "15px",
+              "fontWeight": "500"
+            },
+            {
+              "text": "Alabama",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Alaska",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Arizona",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "Arkansas",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            },
+            {
+              "text": "California",
+              "bg": "rgba(0, 0, 0, 0)",
+              "color": "rgb(243, 243, 243)",
+              "radius": "0px",
+              "fontSize": "16px",
+              "fontWeight": "400"
+            }
+          ]
+        },
+        {
+          "cls": "enight-tabs-year",
+          "rect": {
+            "x": 190,
+            "y": 88,
+            "w": 86,
+            "h": 22
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "items": []
+        }
+      ],
+      "tables": [
+        {
+          "rect": {
+            "x": 190,
+            "y": 1351,
+            "w": 513,
+            "h": 765
+          },
+          "cols": [],
+          "rows": 15
+        },
+        {
+          "rect": {
+            "x": 190,
+            "y": 2170,
+            "w": 513,
+            "h": 102
+          },
+          "cols": [],
+          "rows": 2
+        },
+        {
+          "rect": {
+            "x": 737,
+            "y": 1351,
+            "w": 513,
+            "h": 102
+          },
+          "cols": [],
+          "rows": 2
+        },
+        {
+          "rect": {
+            "x": 737,
+            "y": 1507,
+            "w": 513,
+            "h": 153
+          },
+          "cols": [],
+          "rows": 3
+        }
+      ],
+      "cards": [
+        {
+          "cls": "enight-srdd-panel",
+          "rect": {
+            "x": 107,
+            "y": 114,
+            "w": 680,
+            "h": 520
+          },
+          "bg": "rgb(27, 27, 27)",
+          "radius": "6px",
+          "pad": "16px 18px 18px",
+          "border": "1px solid rgb(51, 51, 51)"
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "/": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": {
+        "tag": "h1",
+        "w": 429,
+        "h": 56,
+        "x": 506,
+        "y": 192,
+        "font-size": "56px",
+        "font-weight": "700",
+        "color": "rgb(255, 255, 255)",
+        "font-family": "\"Nunito Sans\", sans-serif",
+        "line-height": "56px",
+        "margin-bottom": "0px",
+        "text-transform": "none",
+        "letter-spacing": "normal"
+      },
+      "table": null,
+      "tableCell": null,
+      "button": {
+        "tag": "a",
+        "w": 112,
+        "h": 44,
+        "x": 611,
+        "y": 346,
+        "background-color": "rgb(20, 60, 110)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(20, 60, 110)"
+      },
+      "tab": null,
+      "palette": [
+        ["rgb(222, 226, 230)", 99],
+        ["rgb(11, 26, 72)", 52],
+        ["rgb(255, 255, 255)", 48],
+        ["rgb(74, 79, 91)", 48],
+        ["rgb(169, 66, 20)", 16],
+        ["rgb(18, 40, 107)", 15],
+        ["rgb(14, 116, 144)", 10],
+        ["rgb(25, 135, 84)", 10]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 12.48px 400", 144],
+        [
+          "\"Libre Franklin\", \"Franklin Gothic Medium\", \"Arial Narrow\", Arial, sans-serif 18px 400",
+          44
+        ],
+        ["\"Nunito Sans\", sans-serif 16px 400", 13],
+        [
+          "\"Libre Franklin\", \"Franklin Gothic Medium\", \"Arial Narrow\", Arial, sans-serif 16px 300",
+          9
+        ],
+        [
+          "\"Libre Franklin\", \"Franklin Gothic Medium\", \"Arial Narrow\", Arial, sans-serif 51.84px 900",
+          6
+        ],
+        [
+          "\"Libre Franklin\", \"Franklin Gothic Medium\", \"Arial Narrow\", Arial, sans-serif 16px 500",
+          6
+        ]
+      ]
+    },
+    "/chambers/2": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 215,
+        "h": 25,
+        "x": 856,
+        "y": 948,
+        "padding": "12px 8px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 96,
+        "h": 44,
+        "x": 416,
+        "y": 286,
+        "background-color": "rgb(71, 85, 105)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(71, 85, 105)"
+      },
+      "tab": {
+        "tag": "table",
+        "w": 484,
+        "h": 172,
+        "x": 856,
+        "y": 948,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(229, 231, 235)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 725],
+        ["rgb(255, 255, 255)", 48],
+        ["rgb(33, 37, 41)", 8],
+        ["rgb(20, 60, 110)", 8],
+        ["rgb(176, 181, 189)", 8],
+        ["rgb(0, 174, 243)", 6],
+        ["rgb(76, 214, 143)", 4],
+        ["rgb(245, 138, 150)", 4]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 676],
+        ["\"Nunito Sans\", sans-serif 16px 600", 29],
+        ["\"Nunito Sans\", sans-serif 16px 700", 27],
+        ["\"Nunito Sans\", sans-serif 14.4px 700", 23],
+        ["\"Nunito Sans\", sans-serif 14.72px 400", 19],
+        ["\"Nunito Sans\", sans-serif 24px 600", 6]
+      ]
+    },
+    "/chambers/1": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 215,
+        "h": 25,
+        "x": 856,
+        "y": 948,
+        "padding": "12px 8px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 96,
+        "h": 44,
+        "x": 416,
+        "y": 286,
+        "background-color": "rgb(71, 85, 105)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(71, 85, 105)"
+      },
+      "tab": {
+        "tag": "table",
+        "w": 484,
+        "h": 172,
+        "x": 856,
+        "y": 948,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(229, 231, 235)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 433],
+        ["rgb(255, 255, 255)", 50],
+        ["rgb(0, 174, 243)", 13],
+        ["rgb(20, 60, 110)", 9],
+        ["rgb(76, 214, 143)", 9],
+        ["rgb(245, 138, 150)", 9],
+        ["rgb(33, 37, 41)", 7],
+        ["rgb(176, 181, 189)", 4]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 334],
+        ["\"Nunito Sans\", sans-serif 14.72px 400", 83],
+        ["\"Nunito Sans\", sans-serif 16px 600", 29],
+        ["\"Nunito Sans\", sans-serif 16px 700", 24],
+        ["\"Nunito Sans\", sans-serif 14.4px 700", 23],
+        ["\"Nunito Sans\", sans-serif 20px 600", 7]
+      ]
+    },
+    "/executive": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 215,
+        "h": 33,
+        "x": 100,
+        "y": 2096,
+        "padding": "4px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "button",
+        "w": 15,
+        "h": 25,
+        "x": 1325,
+        "y": 112,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "24px",
+        "font-weight": "400",
+        "border-color": "rgb(255, 255, 255)"
+      },
+      "tab": {
+        "tag": "div",
+        "w": 700,
+        "h": 852,
+        "x": 100,
+        "y": 2096,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(222, 226, 230)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 246],
+        ["rgb(76, 214, 143)", 50],
+        ["rgb(255, 255, 255)", 40],
+        ["rgb(43, 48, 53)", 28],
+        ["rgb(245, 138, 150)", 28],
+        ["rgb(58, 175, 133)", 14],
+        ["rgb(220, 53, 69)", 9],
+        ["rgb(74, 79, 91)", 9]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 250],
+        ["\"Nunito Sans\", sans-serif 16px 600", 68],
+        ["\"Nunito Sans\", sans-serif 16px 700", 34],
+        ["\"Nunito Sans\", sans-serif 20px 600", 10],
+        ["\"Nunito Sans\", sans-serif 24px 600", 5],
+        ["\"Nunito Sans\", sans-serif 16px 300", 5]
+      ]
+    },
+    "/executive/laws": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 99,
+        "h": 33,
+        "x": 100,
+        "y": 737,
+        "padding": "4px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 107,
+        "h": 44,
+        "x": 223,
+        "y": 286,
+        "background-color": "rgb(20, 60, 110)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(20, 60, 110)"
+      },
+      "tab": {
+        "tag": "div",
+        "w": 1240,
+        "h": 3186,
+        "x": 100,
+        "y": 656,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(222, 226, 230)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 550],
+        ["rgb(255, 255, 255)", 153],
+        ["rgb(176, 181, 189)", 67],
+        ["rgb(20, 60, 110)", 53],
+        ["color(srgb 0.870588 0.886275 0.901961 / 0.5)", 30],
+        ["rgb(24, 99, 75)", 30],
+        ["rgb(169, 30, 44)", 21],
+        ["rgb(35, 42, 54)", 15]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 393],
+        ["\"Nunito Sans\", sans-serif 16px 300", 128],
+        ["\"Nunito Sans\", sans-serif 16px 600", 111],
+        ["\"Nunito Sans\", sans-serif 12px 600", 75],
+        ["\"Nunito Sans\", sans-serif 14px 600", 33],
+        ["\"Font Awesome 6 Pro\" 14px 900", 33]
+      ]
+    },
+    "/supreme-court": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 164,
+        "h": 49,
+        "x": 100,
+        "y": 1999,
+        "padding": "12px 8px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "button",
+        "w": 592,
+        "h": 44,
+        "x": 748,
+        "y": 1530,
+        "background-color": "rgb(20, 60, 110)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(20, 60, 110)"
+      },
+      "tab": {
+        "tag": "table",
+        "w": 1240,
+        "h": 49,
+        "x": 100,
+        "y": 1999,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(229, 231, 235)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 126],
+        ["rgb(255, 255, 255)", 27],
+        ["rgb(33, 37, 41)", 5],
+        ["rgb(0, 174, 243)", 4],
+        ["rgb(176, 181, 189)", 3],
+        ["rgb(232, 27, 35)", 2],
+        ["rgb(35, 42, 54)", 2],
+        ["rgb(52, 58, 72)", 1]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 117],
+        ["\"Nunito Sans\", sans-serif 16px 600", 17],
+        ["\"Nunito Sans\", sans-serif 20px 600", 8],
+        ["\"Nunito Sans\", sans-serif 24px 600", 5],
+        ["\"Nunito Sans\", sans-serif 16px 300", 4],
+        ["\"Nunito Sans\", sans-serif 16px 700", 4]
+      ]
+    },
+    "/media": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 840,
+        "h": 73,
+        "x": 100,
+        "y": 1756,
+        "padding": "12px 8px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 136,
+        "h": 44,
+        "x": 537,
+        "y": 286,
+        "background-color": "rgb(71, 85, 105)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(71, 85, 105)"
+      },
+      "tab": {
+        "tag": "div",
+        "w": 1240,
+        "h": 1782,
+        "x": 100,
+        "y": 1756,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(222, 226, 230)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 535],
+        ["color(srgb 0.870588 0.886275 0.901961 / 0.75)", 51],
+        ["rgb(255, 255, 255)", 45],
+        ["rgb(74, 79, 91)", 17],
+        ["rgb(20, 60, 110)", 15],
+        ["rgb(33, 37, 41)", 9],
+        ["rgb(35, 42, 54)", 4],
+        ["rgb(71, 85, 105)", 2]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 375],
+        ["\"Nunito Sans\", sans-serif 12.48px 600", 75],
+        ["\"Nunito Sans\", sans-serif 16px 600", 28],
+        ["\"Nunito Sans\", sans-serif 16px 700", 22],
+        ["\"Nunito Sans\", sans-serif 13.12px 600", 20],
+        ["\"Nunito Sans\", sans-serif 11.2px 400", 20]
+      ]
+    },
+    "/elections/overview": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 46,
+        "h": 27,
+        "x": 411,
+        "y": 1116,
+        "padding": "0px 4.8px 8px",
+        "font-size": "12px",
+        "color": "rgb(85, 85, 85)",
+        "border-bottom-color": "rgb(85, 85, 85)",
+        "border-bottom-width": "0px"
+      },
+      "button": {
+        "tag": "button",
+        "w": 32,
+        "h": 32,
+        "x": 1288,
+        "y": 86,
+        "background-color": "rgb(255, 255, 255)",
+        "color": "rgb(34, 34, 34)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(136, 136, 136)"
+      },
+      "tab": {
+        "tag": "div",
+        "w": 432,
+        "h": 29,
+        "x": 834,
+        "y": 87,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(34, 34, 34)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(34, 34, 34)"
+      },
+      "palette": [
+        ["rgb(34, 34, 34)", 217],
+        ["rgb(255, 255, 255)", 19],
+        ["rgb(85, 85, 85)", 10],
+        ["rgb(61, 138, 90)", 5],
+        ["rgb(138, 138, 134)", 5],
+        ["rgb(240, 240, 238)", 1],
+        ["rgb(136, 136, 136)", 1]
+      ],
+      "fonts": [
+        ["\"Inter Tight\", \"Helvetica Neue\", Arial, sans-serif 16px 400", 128],
+        ["-apple-system, BlinkMacSystemFont, \"Segoe UI\", Arial, sans-serif 9px 700", 56],
+        ["\"DM Mono\", \"Courier New\", monospace 12px 400", 21],
+        ["\"DM Mono\", \"Courier New\", monospace 13.6px 400", 9],
+        ["\"DM Mono\", \"Courier New\", monospace 12.8px 400", 7],
+        ["\"Inter Tight\", \"Helvetica Neue\", Arial, sans-serif 16px 700", 5]
+      ]
+    },
+    "/presidential/overview": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": null,
+      "tableCell": null,
+      "button": {
+        "tag": "a",
+        "w": 95,
+        "h": 44,
+        "x": 483,
+        "y": 286,
+        "background-color": "rgb(20, 60, 110)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(20, 60, 110)"
+      },
+      "tab": null,
+      "palette": [
+        ["rgb(222, 226, 230)", 83],
+        ["rgb(255, 255, 255)", 22],
+        ["rgb(33, 37, 41)", 7],
+        ["rgb(20, 60, 110)", 6],
+        ["rgb(176, 181, 189)", 4],
+        ["rgb(28, 37, 64)", 2],
+        ["rgb(214, 51, 132)", 2],
+        ["rgb(52, 58, 72)", 1]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 68],
+        ["\"Nunito Sans\", sans-serif 16px 600", 20],
+        ["\"Nunito Sans\", sans-serif 16px 300", 5],
+        ["\"Font Awesome 6 Pro\" 16px 900", 4],
+        ["\"Nunito Sans\", sans-serif 24px 600", 3],
+        ["\"Font Awesome 6 Pro\" 14px 900", 3]
+      ]
+    },
+    "/national/parties": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 375,
+        "h": 49,
+        "x": 108,
+        "y": 364,
+        "padding": "12px 8px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 72,
+        "h": 44,
+        "x": 553,
+        "y": 286,
+        "background-color": "rgb(20, 60, 110)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(20, 60, 110)"
+      },
+      "tab": {
+        "tag": "table",
+        "w": 1224,
+        "h": 751,
+        "x": 108,
+        "y": 364,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(229, 231, 235)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 304],
+        ["rgb(255, 255, 255)", 129],
+        ["rgb(58, 63, 75)", 26],
+        ["rgb(90, 169, 224)", 12],
+        ["rgb(28, 37, 64)", 12],
+        ["rgb(244, 112, 110)", 9],
+        ["rgb(58, 175, 133)", 8],
+        ["rgb(20, 60, 110)", 6]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 282],
+        ["\"Nunito Sans\", sans-serif 16px 600", 62],
+        ["\"Nunito Sans\", sans-serif 12px 600", 52],
+        ["\"Font Awesome 6 Pro\" 16px 900", 22],
+        ["\"Nunito Sans\", sans-serif 16px 300", 15],
+        ["\"Nunito Sans\", sans-serif 20px 600", 14]
+      ]
+    },
+    "/national/politicians": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "16px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 268,
+        "h": 49,
+        "x": 108,
+        "y": 440,
+        "padding": "12px 8px",
+        "font-size": "16px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 72,
+        "h": 44,
+        "x": 553,
+        "y": 286,
+        "background-color": "rgb(20, 60, 110)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(20, 60, 110)"
+      },
+      "tab": {
+        "tag": "div",
+        "w": 1224,
+        "h": 44,
+        "x": 108,
+        "y": 388,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "16px",
+        "font-weight": "400",
+        "border-color": "rgb(222, 226, 230)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 454],
+        ["rgb(36, 191, 126)", 40],
+        ["rgb(255, 255, 255)", 14],
+        ["rgb(20, 60, 110)", 5],
+        ["rgb(33, 37, 41)", 2],
+        ["rgb(35, 42, 54)", 2],
+        ["rgb(52, 58, 72)", 1],
+        ["rgb(71, 85, 105)", 1]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 467],
+        ["\"Nunito Sans\", sans-serif 16px 700", 27],
+        ["\"Nunito Sans\", sans-serif 16px 600", 10],
+        ["\"Font Awesome 6 Pro\" 16px 900", 3],
+        ["\"Nunito Sans\", sans-serif 32px 600", 1]
+      ]
+    },
+    "/national/states": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": {
+        "fontSize": "14.72px"
+      },
+      "tableCell": {
+        "tag": "th",
+        "w": 233,
+        "h": 47,
+        "x": 108,
+        "y": 985,
+        "padding": "12px 8px",
+        "font-size": "14.72px",
+        "color": "rgb(222, 226, 230)",
+        "border-bottom-color": "rgb(229, 231, 235)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 72,
+        "h": 44,
+        "x": 553,
+        "y": 286,
+        "background-color": "rgb(71, 85, 105)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(71, 85, 105)"
+      },
+      "tab": {
+        "tag": "table",
+        "w": 1224,
+        "h": 5831,
+        "x": 108,
+        "y": 985,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(222, 226, 230)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "14.72px",
+        "font-weight": "400",
+        "border-color": "rgb(229, 231, 235)"
+      },
+      "palette": [
+        ["rgb(222, 226, 230)", 707],
+        ["rgb(0, 174, 243)", 48],
+        ["rgb(232, 27, 35)", 46],
+        ["rgb(170, 163, 32)", 22],
+        ["rgb(0, 255, 251)", 19],
+        ["rgb(244, 112, 110)", 18],
+        ["rgb(90, 169, 224)", 16],
+        ["rgb(95, 163, 208)", 14]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 14.72px 400", 527],
+        ["\"Nunito Sans\", sans-serif 16px 400", 97],
+        ["\"Nunito Sans\", sans-serif 11.52px 600", 76],
+        ["\"Font Awesome 6 Pro\" 14.72px 900", 54],
+        ["\"Nunito Sans\", sans-serif 11.52px 400", 19],
+        ["\"Nunito Sans\", sans-serif 14.72px 700", 9]
+      ]
+    },
+    "/economy/stock-market": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": {
+        "tag": "h1",
+        "w": 205,
+        "h": 29,
+        "x": 100,
+        "y": 226,
+        "font-size": "24px",
+        "font-weight": "600",
+        "color": "rgb(255, 255, 255)",
+        "font-family": "\"Nunito Sans\", sans-serif",
+        "line-height": "28.8px",
+        "margin-bottom": "0px",
+        "text-transform": "none",
+        "letter-spacing": "normal"
+      },
+      "table": {
+        "fontSize": "14px"
+      },
+      "tableCell": {
+        "tag": "td",
+        "w": 160,
+        "h": 60,
+        "x": 119,
+        "y": 498,
+        "padding": "11px 12px",
+        "font-size": "14px",
+        "color": "rgb(230, 234, 240)",
+        "border-bottom-color": "rgb(38, 44, 53)",
+        "border-bottom-width": "1px"
+      },
+      "button": {
+        "tag": "a",
+        "w": 70,
+        "h": 32,
+        "x": 1158,
+        "y": 914,
+        "background-color": "rgb(167, 139, 250)",
+        "color": "rgb(230, 234, 240)",
+        "border-radius": "0px",
+        "padding": "0px 13px",
+        "font-size": "13px",
+        "font-weight": "600",
+        "border-color": "rgb(230, 234, 240)"
+      },
+      "tab": {
+        "tag": "table",
+        "w": 366,
+        "h": 363,
+        "x": 119,
+        "y": 498,
+        "background-color": "rgba(0, 0, 0, 0)",
+        "color": "rgb(230, 234, 240)",
+        "border-radius": "0px",
+        "padding": "0px",
+        "font-size": "14px",
+        "font-weight": "400",
+        "border-color": "rgb(230, 234, 240)"
+      },
+      "palette": [
+        ["rgb(230, 234, 240)", 453],
+        ["rgb(154, 165, 178)", 125],
+        ["rgb(232, 230, 242)", 70],
+        ["rgb(255, 255, 255)", 56],
+        ["rgb(167, 139, 250)", 43],
+        ["rgb(240, 97, 109)", 30],
+        ["rgb(28, 32, 39)", 18],
+        ["rgb(46, 204, 128)", 17]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 14px 400", 492],
+        ["\"Nunito Sans\", sans-serif 12px 700", 97],
+        ["\"Nunito Sans\", sans-serif 12px 400", 39],
+        ["\"Nunito Sans\", sans-serif 14px 700", 35],
+        ["\"Nunito Sans\", sans-serif 13px 400", 32],
+        ["\"Nunito Sans\", sans-serif 11px 400", 18]
+      ]
+    },
+    "/history": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": null,
+      "tableCell": null,
+      "button": {
+        "tag": "a",
+        "w": 124,
+        "h": 44,
+        "x": 462,
+        "y": 286,
+        "background-color": "rgb(20, 60, 110)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(20, 60, 110)"
+      },
+      "tab": null,
+      "palette": [
+        ["rgb(222, 226, 230)", 489],
+        ["rgb(255, 255, 255)", 211],
+        ["color(srgb 0.870588 0.886275 0.901961 / 0.75)", 100],
+        ["rgb(43, 48, 53)", 51],
+        ["rgb(71, 85, 105)", 42],
+        ["rgb(20, 60, 110)", 32],
+        ["rgb(25, 135, 84)", 32],
+        ["rgb(108, 117, 125)", 16]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 223],
+        ["\"Nunito Sans\", sans-serif 12px 400", 89],
+        ["\"Font Awesome 6 Pro\" 9px 900", 89],
+        ["\"Nunito Sans\", sans-serif 12px 500", 81],
+        ["\"Nunito Sans\", sans-serif 10.4px 400", 50],
+        ["\"Font Awesome 6 Pro\" 10.4px 900", 50]
+      ]
+    },
+    "/amendments": {
+      "body": {
+        "background": "rgb(18, 26, 51)",
+        "color": "rgb(222, 226, 230)",
+        "fontFamily": "\"Nunito Sans\", sans-serif",
+        "fontSize": "16px"
+      },
+      "heading": null,
+      "table": null,
+      "tableCell": null,
+      "button": {
+        "tag": "a",
+        "w": 124,
+        "h": 44,
+        "x": 529,
+        "y": 286,
+        "background-color": "rgb(71, 85, 105)",
+        "color": "rgb(255, 255, 255)",
+        "border-radius": "16px",
+        "padding": "8.8px 12px",
+        "font-size": "16px",
+        "font-weight": "600",
+        "border-color": "rgb(71, 85, 105)"
+      },
+      "tab": null,
+      "palette": [
+        ["rgb(222, 226, 230)", 28],
+        ["rgb(255, 255, 255)", 13],
+        ["rgb(176, 181, 189)", 9],
+        ["rgb(33, 37, 41)", 4],
+        ["rgb(20, 60, 110)", 3],
+        ["rgb(52, 58, 72)", 1],
+        ["rgb(71, 85, 105)", 1]
+      ],
+      "fonts": [
+        ["\"Nunito Sans\", sans-serif 16px 400", 32],
+        ["\"Nunito Sans\", sans-serif 16px 600", 8],
+        ["\"Nunito Sans\", sans-serif 24px 600", 3],
+        ["\"Font Awesome 6 Pro\" 48px 900", 3],
+        ["\"Nunito Sans\", sans-serif 16px 300", 3],
+        ["\"Nunito Sans\", sans-serif 32px 600", 1]
+      ]
+    }
+  },
+  "screenshotDirectory": ".cache/ppusa"
+}

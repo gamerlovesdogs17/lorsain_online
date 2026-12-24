@@ -8,6 +8,8 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { sitePageTitle } from "@/lib/siteBrand";
 import { loadRecentOutletMedia } from "@/lib/civilSociety/views";
+import { recordReadWireVisit } from "@/lib/onboarding/trackVisit";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,7 @@ export default async function ChroniclePage({
   const filtered = Boolean(query || authorId);
   const db = await getDb();
   const user = await getAuthUser().catch(() => null);
+  if (user) await recordReadWireVisit(db, user.userId).catch(() => false);
   const [articleFeed, wireFeed, world, outletMedia] = await Promise.all([
     getNewsFeed(db, {
       limit: 24,
@@ -83,15 +86,25 @@ export default async function ChroniclePage({
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <header className="lr-masthead">
-          <p className="text-[0.76rem] font-medium text-[var(--lr-muted)]">
-            Valen, Republic of Terena · National edition
-          </p>
-          <h1 className="mt-2">The Terena Chronicle</h1>
-          <p className="mt-2 text-sm italic text-[var(--lr-muted)]">
-            Terena&apos;s journal of record, established with the Republic
-          </p>
-        </header>
+        <InstitutionalHeader
+          kicker="Valen, Republic of Terena · National edition"
+          title="The Terena Chronicle"
+          lede="Terena's journal of record, established with the Republic. Citizen dispatches and the official wire report the affairs of the nation."
+          emblem="chronicle"
+          stats={[
+            { label: "Edition", value: editionDate },
+            ...(world ? [{ label: "Turn", value: world.currentTurn }] : []),
+            { label: "Dispatches", value: articles.length },
+          ]}
+          actions={
+            <Link
+              href={user ? "/news?tab=article&compose=article" : "/login"}
+              className="lr-btn lr-btn-sm"
+            >
+              {user ? "File a dispatch" : "Sign in to write"}
+            </Link>
+          }
+        />
         <div className="lr-edition-line mt-2">
           <span>Edition of {editionDate}</span>
           {world ? <span aria-hidden="true">·</span> : null}
@@ -163,12 +176,6 @@ export default async function ChroniclePage({
             <a href="#wire" className="lr-btn lr-btn-sm">
               Official wire
             </a>
-            <Link
-              href={user ? "/news?tab=article&compose=article" : "/login"}
-              className="lr-btn lr-btn-primary lr-btn-sm"
-            >
-              {user ? "File a dispatch" : "Sign in to write"}
-            </Link>
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowRight, Building2, Landmark, Map, Scale } from "lucide-react";
 import { getAuthUser } from "@/lib/auth";
 import { publicPageMetadata } from "@/lib/siteMetadata";
 import { isSingleplayer } from "@/lib/singleplayer";
@@ -11,6 +12,9 @@ import { formatLorsainMillions, formatLorsainNumber } from "@/lib/currency/lorsa
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { buildCountryEconomyOutlook } from "@/lib/economy/queries/countryEconomyOutlook";
 import { TER_ATLAS } from "@/lib/countries/ter/atlas";
+import { readTerenaAssembly } from "@/lib/countries/ter/assemblyRead";
+import { readTerenaPresidentName } from "@/lib/countries/ter/executive/presidentName";
+import { getNewsFeed } from "@/lib/news/queries/newsQueries";
 import { fictionalMonthYear } from "@/lib/time/lorsainCalendar";
 import { HomeAtlas } from "@/components/lorsain/HomeAtlas";
 import { loadLatestTickerItems } from "@/lib/homepage/latestTicker";
@@ -37,6 +41,29 @@ function membershipPartyCount(): number {
   return list.filter((party) => party.organization_type === "membership_party").length;
 }
 
+function shortDate(value: unknown): string {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(String(value));
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function clip(text: string, length: number): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  return clean.length > length ? `${clean.slice(0, length).trimEnd()}...` : clean;
+}
+
+const PUBLIC_RECORDS: Array<[string, string, string]> = [
+  ["/politics", "Politics", "Assembly, Government, parties and elections"],
+  ["/assembly/code", "Terena Code", "Enacted law, policy options and effects"],
+  ["/economy", "Economy", "National accounts, public finances and markets"],
+  ["/atlas", "Atlas", "Provinces, districts and representation"],
+  ["/constitution", "Constitution", "Operative text and amendment procedure"],
+  ["/chronicle", "The Terena Chronicle", "National newspaper and dispatches"],
+  ["/situation-room", "Situation Room", "Active crises and national response"],
+  ["/politicians", "Political directory", "Players and public figures in office"],
+];
+
 export default async function LandingPage() {
   if (isSingleplayer()) {
     const status = await singleplayerStatus(await getDb());
@@ -50,7 +77,7 @@ export default async function LandingPage() {
   if (user) redirect("/dashboard");
 
   const db = await getDb();
-  const [world, outlook, tickerItems] = await Promise.all([
+  const [world, outlook, tickerItems, assembly, president, articleFeed] = await Promise.all([
     gameStateCollection(db)
       .findOne(
         { _id: "current" },
@@ -68,44 +95,86 @@ export default async function LandingPage() {
       .catch(() => null),
     buildCountryEconomyOutlook(db, "TER").catch(() => null),
     loadLatestTickerItems(db, 8).catch(() => []),
+    readTerenaAssembly(db).catch(() => null),
+    readTerenaPresidentName(),
+    getNewsFeed(db, { limit: 4, offset: 0, authorId: null, feed: "article", userId: null }).catch(
+      () => null
+    ),
   ]);
 
   const calendar = world ? fictionalMonthYear(world) : null;
   const liveGdpMillions = outlook?.pulse?.gdpMillions;
   const governmentCount = membershipPartyCount();
-  const independentCount = 1;
   const populationLabel = formatLorsainNumber(geography.country.population);
   const liveGdpLabel =
     liveGdpMillions != null ? formatLorsainMillions(liveGdpMillions) : "Unavailable";
   const yearLabel = world?.currentYear ?? 2028;
+  const articles = articleFeed?.posts ?? [];
+  const totalSeats = assembly?.totalSeats ?? geography.country.assembly_seats;
+  const filledSeats = assembly?.filledSeats ?? null;
+  const districts = geography.constituencies.length;
+  const provinces = TER_ATLAS.provinces.length;
 
   return (
     <div className="lr-page lr-home">
       <section className="lr-home-hero">
         <div className="lr-container lr-home-hero-inner">
-          <Image
-            src="/brand/lorsain-mark.svg"
-            alt=""
-            width={54}
-            height={54}
-            priority
-            className="lr-home-hero-mark"
-          />
-          <p className="lr-home-hero-kicker">Republic of Terena</p>
-          <h1 className="lr-home-hero-title">Lorsain</h1>
-          <p className="lr-home-hero-year">{yearLabel}</p>
-          <p className="lr-home-hero-sub">
-            Follow the National Assembly, parties and government of Terena. Join as a citizen to
-            organise, campaign and take part in its institutions.
-          </p>
-          <div className="lr-home-hero-actions">
-            <Link href="/register" className="lr-btn lr-btn-primary">
-              Register
-            </Link>
-            <Link href="/login" className="lr-btn">
-              Sign in
-            </Link>
+          <div className="lr-home-hero-top">
+            <div className="lr-home-hero-copy">
+              <div className="lr-home-hero-brandline">
+                <Image
+                  src="/brand/lorsain-mark.svg"
+                  alt=""
+                  width={52}
+                  height={52}
+                  priority
+                  className="lr-home-hero-mark"
+                />
+                <div>
+                  <p className="lr-home-hero-kicker">Republic of Terena</p>
+                  <h1 className="lr-home-hero-title">
+                    Lorsain <span className="lr-home-hero-year">{yearLabel}</span>
+                  </h1>
+                </div>
+              </div>
+              <p className="lr-home-hero-sub">
+                Follow the National Assembly, the Presidency and the parties of Terena. Register as
+                a citizen to organise, campaign and take part in the institutions of the Republic.
+              </p>
+            </div>
+            <div className="lr-home-hero-actions">
+              <Link href="/register" className="lr-btn lr-btn-primary">
+                Register
+              </Link>
+              <Link href="/login" className="lr-btn">
+                Sign in
+              </Link>
+            </div>
           </div>
+          <dl className="lr-home-hero-stats">
+            <div>
+              <dt>National Assembly</dt>
+              <dd>{filledSeats == null ? totalSeats : `${filledSeats} of ${totalSeats}`} seats</dd>
+            </div>
+            <div>
+              <dt>Parties</dt>
+              <dd>{governmentCount} membership parties</dd>
+            </div>
+            <div>
+              <dt>Provinces</dt>
+              <dd>
+                {provinces} provinces, {districts} districts
+              </dd>
+            </div>
+            <div>
+              <dt>Residents</dt>
+              <dd>{populationLabel}</dd>
+            </div>
+            <div>
+              <dt>National GDP</dt>
+              <dd>{liveGdpLabel}</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
@@ -130,78 +199,148 @@ export default async function LandingPage() {
         </div>
       </div>
 
-      <section className="lr-home-campaign">
-        <h2 className="lr-home-campaign-title">Take part in Terena politics</h2>
-        <p className="lr-home-campaign-copy">
-          Win a seat in the {geography.country.assembly_seats}-member National Assembly, organise
-          inside a party and work through the institutions of the Republic. Assembly members,
-          ministers and party officers are players and NPC politicians.
-        </p>
-        <div className="lr-home-campaign-links">
-          <Link href="/register" className="lr-btn lr-btn-primary">
-            Create your citizen
-          </Link>
-          <Link href="/politics" className="lr-btn">
-            Open politics
-          </Link>
-        </div>
-      </section>
-
-      <section className="lr-home-placards-section" aria-label="How to play">
-        <div className="lr-home-placards">
-          <article className="lr-placard lr-placard-blue">
-            <span className="lr-placard-step">Assembly</span>
-            <h3>Win a seat</h3>
-            <p>
-              Stand in one of {geography.constituencies.length} districts, campaign and take a seat
-              in the {geography.country.assembly_seats}-seat National Assembly.
-            </p>
-            <Link href="/register">Create your citizen</Link>
-          </article>
-          <article className="lr-placard lr-placard-white">
-            <span className="lr-placard-step">Parties</span>
-            <h3>Organise</h3>
-            <p>
-              Join one of {governmentCount} membership parties, take part in internal elections and
-              work with factions across the regions of Terena.
-            </p>
-            <Link href="/parties">Browse parties</Link>
-          </article>
-          <article className="lr-placard lr-placard-blue">
-            <span className="lr-placard-step">Government</span>
-            <h3>Legislate</h3>
-            <p>
-              Debate bills, negotiate commitments with other politicians and follow the budget,
-              economy and executive appointments.
-            </p>
-            <Link href="/politics">Open politics</Link>
-          </article>
-        </div>
-      </section>
-
       <section
-        className="lr-container lr-home-facts"
-        aria-label="Republic facts and current session"
+        className="lr-container lr-home-institutions"
+        aria-labelledby="home-institutions-heading"
       >
-        <div className="lr-home-fact-grid">
+        <div className="lr-home-section-head">
           <div>
-            <figure className="min-w-0">
-              <div className="lr-home-map-card">
-                <HomeAtlas atlas={TER_ATLAS} className="w-full" />
-              </div>
-              <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--lr-muted)]">
-                <span>
-                  Map of Terena: {TER_ATLAS.provinces.length} regions and{" "}
-                  {TER_ATLAS.constituencies.length} districts. Shading shows resident population.
-                </span>
-                <Link href="/atlas" className="lr-link font-bold">
-                  Open the atlas
-                </Link>
-              </figcaption>
-            </figure>
+            <p className="lr-kicker">The Republic</p>
+            <h2 id="home-institutions-heading" className="lr-section-title">
+              Institutions
+            </h2>
           </div>
+          <Link href="/politics" className="lr-link text-sm font-semibold">
+            Politics overview
+          </Link>
+        </div>
+        <div className="lr-home-inst-grid">
+          <Link href="/assembly" className="lr-home-inst-card">
+            <span className="lr-home-inst-icon" aria-hidden="true">
+              <Landmark size={22} />
+            </span>
+            <span className="lr-home-inst-kicker">Legislature</span>
+            <strong className="lr-home-inst-title">National Assembly</strong>
+            <span className="lr-home-inst-stat">
+              {filledSeats == null
+                ? `${totalSeats} seats`
+                : `${filledSeats} of ${totalSeats} seats filled`}
+            </span>
+            <span className="lr-home-inst-detail">
+              {assembly
+                ? `${assembly.vacantSeats} vacant seats`
+                : "Elected by single transferable vote"}{" "}
+              · {districts} districts
+            </span>
+            <span className="lr-home-inst-link">
+              Open the chamber <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
 
-          <div className="lr-home-fact-panel">
+          <Link href="/government" className="lr-home-inst-card">
+            <span className="lr-home-inst-icon" aria-hidden="true">
+              <Building2 size={22} />
+            </span>
+            <span className="lr-home-inst-kicker">Executive</span>
+            <strong className="lr-home-inst-title">The Presidency</strong>
+            <span className="lr-home-inst-stat">{president?.name ?? "Office not recorded"}</span>
+            <span className="lr-home-inst-detail">
+              {president ? (president.party ?? "Independent") : "Executive record"} · Head of state
+              and chief executive
+            </span>
+            <span className="lr-home-inst-link">
+              Open the Government <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link href="/provinces" className="lr-home-inst-card">
+            <span className="lr-home-inst-icon" aria-hidden="true">
+              <Map size={22} />
+            </span>
+            <span className="lr-home-inst-kicker">Regional</span>
+            <strong className="lr-home-inst-title">Provinces</strong>
+            <span className="lr-home-inst-stat">{provinces} provinces</span>
+            <span className="lr-home-inst-detail">
+              {districts} Assembly districts · 21 elected Governors and Provincial Assemblies
+            </span>
+            <span className="lr-home-inst-link">
+              Provincial institutions <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link href="/court" className="lr-home-inst-card">
+            <span className="lr-home-inst-icon" aria-hidden="true">
+              <Scale size={22} />
+            </span>
+            <span className="lr-home-inst-kicker">Judiciary</span>
+            <strong className="lr-home-inst-title">Constitutional Court</strong>
+            <span className="lr-home-inst-stat">Nine Justices</span>
+            <span className="lr-home-inst-detail">
+              Appointed by the President and confirmed by three fifths of the Assembly
+            </span>
+            <span className="lr-home-inst-link">
+              Open the Court <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="lr-container lr-home-main" aria-label="News, records and country facts">
+        <div className="lr-home-main-copy">
+          <section className="lr-card lr-card-pad" aria-labelledby="home-chronicle-heading">
+            <div className="lr-row">
+              <div>
+                <p className="lr-kicker">The Terena Chronicle</p>
+                <h2 id="home-chronicle-heading" className="lr-section-title mt-0.5">
+                  Latest dispatches
+                </h2>
+              </div>
+              <Link href="/chronicle" className="lr-btn lr-btn-sm">
+                Full edition
+              </Link>
+            </div>
+            {articles.length === 0 ? (
+              <p className="mt-3 text-sm text-[var(--lr-muted)]">
+                No citizen dispatches have been filed yet. The official wire records national
+                developments as the world clock advances.
+              </p>
+            ) : (
+              <ul className="lr-home-news-list">
+                {articles.map((post) => (
+                  <li key={post._id}>
+                    <Link href={`/news/${post._id}`} className="lr-home-news-title">
+                      {post.title ?? clip(post.content, 90)}
+                    </Link>
+                    <p className="lr-home-news-meta">
+                      {post.authorName ? <span>{post.authorName}</span> : null}
+                      {post.createdAt ? <span>{shortDate(post.createdAt)}</span> : null}
+                    </p>
+                    {post.content ? (
+                      <p className="lr-home-news-excerpt">{clip(post.content, 140)}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="lr-card lr-card-pad" aria-labelledby="home-records-heading">
+            <h2 id="home-records-heading" className="lr-section-title">
+              Public records
+            </h2>
+            <nav className="lr-home-quicklinks mt-3" aria-label="Public records">
+              {PUBLIC_RECORDS.map(([href, label, detail]) => (
+                <Link key={href} href={href}>
+                  {label}
+                  <small>{detail}</small>
+                </Link>
+              ))}
+            </nav>
+          </section>
+        </div>
+
+        <aside className="lr-home-main-aside">
+          <section className="lr-home-fact-panel">
             <div className="lr-home-stat-row">
               <div className="lr-home-mini-stat">
                 <span className="lr-label">Residents</span>
@@ -209,11 +348,11 @@ export default async function LandingPage() {
               </div>
               <div className="lr-home-mini-stat">
                 <span className="lr-label">Assembly seats</span>
-                <strong>{geography.country.assembly_seats}</strong>
+                <strong>{totalSeats}</strong>
               </div>
               <div className="lr-home-mini-stat">
                 <span className="lr-label">Districts</span>
-                <strong>{geography.constituencies.length}</strong>
+                <strong>{districts}</strong>
               </div>
               <div className="lr-home-mini-stat">
                 <span className="lr-label">National GDP</span>
@@ -221,25 +360,20 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <section className="lr-card lr-card-pad">
-              <h2 className="lr-section-title">Republic</h2>
-              <dl className="mt-2 text-sm">
-                <div className="lr-kv">
-                  <dt>Capital</dt>
-                  <dd>Valen</dd>
-                </div>
-                <div className="lr-kv">
-                  <dt>National Assembly</dt>
-                  <dd>{geography.country.assembly_seats} seats</dd>
-                </div>
-                <div className="lr-kv">
-                  <dt>Parties</dt>
-                  <dd>
-                    {governmentCount} membership parties and {independentCount} independent grouping
-                  </dd>
-                </div>
-              </dl>
-            </section>
+            <figure className="min-w-0">
+              <div className="lr-home-map-card">
+                <HomeAtlas atlas={TER_ATLAS} className="w-full" />
+              </div>
+              <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--lr-muted)]">
+                <span>
+                  Map of Terena: {provinces} provinces and {districts} districts. Shading shows
+                  resident population.
+                </span>
+                <Link href="/atlas" className="lr-link font-bold">
+                  Open the atlas
+                </Link>
+              </figcaption>
+            </figure>
 
             <section className="lr-card lr-card-pad">
               <div className="lr-row">
@@ -261,40 +395,53 @@ export default async function LandingPage() {
                     <dd className="tabular-nums">{world.currentTurn}</dd>
                   </div>
                   <div className="lr-kv">
-                    <dt>National GDP</dt>
-                    <dd>{liveGdpLabel}</dd>
+                    <dt>Capital</dt>
+                    <dd>Valen</dd>
                   </div>
                 </dl>
               ) : (
                 <p className="lr-empty mt-3">World data is unavailable.</p>
               )}
             </section>
+          </section>
+        </aside>
+      </section>
 
-            <section>
-              <h2 className="mb-2 text-[0.74rem] font-extrabold uppercase tracking-[0.12em] text-[var(--lr-muted)]">
-                Public records
-              </h2>
-              <nav className="lr-home-quicklinks" aria-label="Public records">
-                {[
-                  ["/politics", "Politics", "Assembly, government, parties and elections"],
-                  ["/economy", "Economy", "National accounts, finances and markets"],
-                  ["/atlas", "Atlas", "Regions, districts and representation"],
-                  ["/constitution", "Constitution", "Operative text and amendment procedure"],
-                  ["/chronicle", "The Terena Chronicle", "National newspaper and dispatches"],
-                  [
-                    "/country/ter/politicians",
-                    "Political directory",
-                    "Assembly members and NPC politicians",
-                  ],
-                ].map(([href, label, detail]) => (
-                  <Link key={href} href={href}>
-                    {label}
-                    <small>{detail}</small>
-                  </Link>
-                ))}
-              </nav>
-            </section>
-          </div>
+      <section className="lr-home-placards-section" aria-labelledby="home-take-part-heading">
+        <div className="lr-home-placards-head">
+          <p className="lr-kicker">Take part</p>
+          <h2 id="home-take-part-heading" className="lr-section-title">
+            How to play
+          </h2>
+        </div>
+        <div className="lr-home-placards">
+          <article className="lr-placard lr-placard-blue">
+            <span className="lr-placard-step">Assembly</span>
+            <h3>Win a seat</h3>
+            <p>
+              Stand in one of {districts} districts, campaign and take a seat in the{" "}
+              {geography.country.assembly_seats}-seat National Assembly.
+            </p>
+            <Link href="/register">Create your citizen</Link>
+          </article>
+          <article className="lr-placard lr-placard-white">
+            <span className="lr-placard-step">Parties</span>
+            <h3>Organise</h3>
+            <p>
+              Join one of {governmentCount} membership parties, take part in internal elections and
+              work with factions across the regions of Terena.
+            </p>
+            <Link href="/parties">Browse parties</Link>
+          </article>
+          <article className="lr-placard lr-placard-blue">
+            <span className="lr-placard-step">Government</span>
+            <h3>Legislate</h3>
+            <p>
+              Draft bills from the Terena Code, debate them on the floor, negotiate with other
+              politicians and follow the budget and executive appointments.
+            </p>
+            <Link href="/assembly/code">Open the Terena Code</Link>
+          </article>
         </div>
       </section>
     </div>

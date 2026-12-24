@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CIVIL_SOCIETY_NAV, SectionNav } from "@/components/lorsain/SectionNav";
+import { CIVIL_SOCIETY_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 export function CivilSocietyHeader({
   kicker,
@@ -13,32 +14,15 @@ export function CivilSocietyHeader({
   turn?: number;
 }) {
   return (
-    <>
-      <SectionNav items={CIVIL_SOCIETY_NAV} label="Civil society sections" />
-      <header className="lr-header">
-        <div className="lr-header-row">
-          <div>
-            <p className="lr-kicker">{kicker}</p>
-            <h1 className="lr-title mt-1">{title}</h1>
-            <p className="lr-lede mt-2">{lede}</p>
-            {typeof turn === "number" ? (
-              <p className="mt-2 text-xs text-[var(--lr-muted)]">Turn {turn}</p>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/unions" className="lr-btn lr-btn-sm">
-              Labour unions
-            </Link>
-            <Link href="/chronicle" className="lr-btn lr-btn-sm">
-              The Chronicle
-            </Link>
-            <Link href="/constitution" className="lr-btn lr-btn-sm">
-              Constitutional rights
-            </Link>
-          </div>
-        </div>
-      </header>
-    </>
+    <InstitutionalHeader
+      kicker={kicker}
+      title={title}
+      lede={lede}
+      emblem="parties"
+      tabs={CIVIL_SOCIETY_NAV}
+      tabLabel="Civil society sections"
+      stats={typeof turn === "number" ? [{ label: "Turn", value: turn }] : undefined}
+    />
   );
 }
 

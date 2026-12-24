@@ -250,8 +250,10 @@ function EmergencyCard({
 
 export function AccountabilityClient({
   initialModel,
+  embedded = false,
 }: {
   initialModel: TerenaAccountabilityRead | null;
+  embedded?: boolean;
 }) {
   const [model, setModel] = useState<TerenaAccountabilityRead | null>(initialModel);
   const [busy, setBusy] = useState(false);
@@ -322,18 +324,20 @@ export function AccountabilityClient({
 
   return (
     <section className="space-y-6" aria-live="polite">
-      <header>
-        <p className="lr-kicker">National Assembly · Constitutional safeguards</p>
-        <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Constitutional accountability</h1>
-        <p className="lr-lede mt-2 max-w-3xl text-sm text-[var(--lr-muted)]">
-          The Assembly may refer a presidential recall by three fifths of its seats, then the voters
-          decide in a national vote. Impeachment requires two thirds of Assembly seats and a
-          Constitutional Court judgment. The Assembly may impeach the President, a Minister or the
-          Speaker. A President may declare an emergency within the constitutional limits, with
-          Assembly confirmation and expedited Court review.
-        </p>
-        <p className="lr-meta mt-2">Current turn {model.currentTurn}</p>
-      </header>
+      {embedded ? null : (
+        <header>
+          <p className="lr-kicker">National Assembly · Constitutional safeguards</p>
+          <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Constitutional accountability</h1>
+          <p className="lr-lede mt-2 max-w-3xl text-sm text-[var(--lr-muted)]">
+            The Assembly may refer a presidential recall by three fifths of its seats, then the
+            voters decide in a national vote. Impeachment requires two thirds of Assembly seats and
+            a Constitutional Court judgment. The Assembly may impeach the President, a Minister or
+            the Speaker. A President may declare an emergency within the constitutional limits, with
+            Assembly confirmation and expedited Court review.
+          </p>
+          <p className="lr-meta mt-2">Current turn {model.currentTurn}</p>
+        </header>
+      )}
 
       {message ? <div className="lr-alert">{message}</div> : null}
       {error ? (

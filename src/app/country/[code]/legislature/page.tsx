@@ -3,7 +3,7 @@ import { SupplyDocketLink } from "@/components/budget/SupplyDocketLink";
 import { SupplyExpirationBanner } from "@/components/budget/SupplyExpirationBanner";
 import { NationalImpeachmentAction } from "@/components/legislation/NationalImpeachmentAction";
 import { NationalPartyBillAction } from "@/components/legislation/NationalPartyBillAction";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { CHAMBER_HERO } from "@/app/congress/components/CongressConstants";
 import { resolveAppropriationsStartTurn } from "@/lib/appropriations/runtimeFlag";
@@ -18,6 +18,7 @@ import LegislatureClient from "./LegislatureClient";
 import { USLegislatureClient } from "./USLegislatureClient";
 import { countryHasFeature } from "@/lib/countries/rules/countryFeatures";
 import { countryGameStatesCollection } from "@/lib/db/repositories/countryGameStates";
+import { terenaConsolidatedRedirect } from "@/lib/countries/ter/consolidatedRoutes";
 
 export const dynamic = "force-dynamic";
 
@@ -111,6 +112,8 @@ export default async function LegislaturePage({ params, searchParams }: PageProp
   const { code } = await params;
   const id = code.toUpperCase() as CountryId;
   if (!COUNTRY_CONFIGS[id]) notFound();
+  const consolidated = terenaConsolidatedRedirect(id, "legislature");
+  if (consolidated) redirect(consolidated);
   const bgName = countryHasFeature("bgUi", id)
     ? (await bgLegislaturePresentation()).name
     : undefined;

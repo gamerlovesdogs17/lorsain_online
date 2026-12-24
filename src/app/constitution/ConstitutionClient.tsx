@@ -9,6 +9,8 @@ import type {
   TerenaConstitutionalState,
 } from "@/lib/countries/ter/rules/constitutionalAmendments";
 import type { ConstitutionalOrderState } from "@/lib/countries/ter/rules/constitutionalOrder";
+import { POLITICS_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 
 type Clause = { id: string; number: string; text: string; amendment_difficulty?: string };
 type Section = { id: string; number: string; title: string; clauses: Clause[] };
@@ -233,42 +235,27 @@ export function ConstitutionClient({
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <header className="lr-header">
-          <div className="lr-header-row">
-            <div>
-              <p className="lr-kicker">
-                Supreme law · {systemName} · Effective {effectiveDate}
-              </p>
-              <h1 className="lr-title mt-1">{document.title}</h1>
-              <p className="lr-lede mt-2 italic">{document.preamble}</p>
-            </div>
-            <dl className="grid shrink-0 grid-cols-3 gap-5 border-t border-[var(--lr-divider)] pt-4 text-center md:border-l md:border-t-0 md:pl-6 md:pt-0">
-              <div>
-                <dt className="lr-label">Founding arrangements</dt>
-                <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">{foundingCount}</dd>
-              </div>
-              <div>
-                <dt className="lr-label">Selectable alternatives</dt>
-                <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">{selectableCount}</dd>
-              </div>
-              <div>
-                <dt className="lr-label">Unavailable alternatives</dt>
-                <dd className="mt-1 text-[1.5rem] font-semibold tabular-nums">
-                  {unsupportedCount}
-                </dd>
-              </div>
-            </dl>
-          </div>
-          {worldLabel ? (
-            <p className="lr-meta mt-4">
-              Operative text as of {worldLabel}
-              {gameTurn != null ? ` · Turn ${gameTurn}` : ""}
-              {liveOrder.lastAmendedDate
-                ? ` · Last amended ${liveOrder.lastAmendedDate}`
-                : " · No ratified amendments"}
-            </p>
-          ) : null}
-        </header>
+        <InstitutionalHeader
+          kicker={`Supreme law · ${systemName} · Effective ${effectiveDate}`}
+          title={document.title}
+          lede={document.preamble}
+          emblem="code"
+          tabs={POLITICS_NAV}
+          tabLabel="Politics sections"
+          stats={[
+            { label: "Founding arrangements", value: foundingCount },
+            { label: "Selectable alternatives", value: selectableCount },
+            { label: "Unavailable alternatives", value: unsupportedCount },
+            ...(gameTurn != null ? [{ label: "Turn", value: gameTurn }] : []),
+            ...(worldLabel ? [{ label: "Operative text", value: worldLabel }] : []),
+          ]}
+        />
+        <p className="lr-meta mb-4">
+          {liveOrder.lastAmendedDate
+            ? `Last amended ${liveOrder.lastAmendedDate}`
+            : "No ratified amendments"}
+          {worldLabel ? ` · Operative text as of ${worldLabel}` : ""}
+        </p>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="lr-tabs" role="tablist" aria-label="Constitutional browser sections">
