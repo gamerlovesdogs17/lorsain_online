@@ -95,6 +95,21 @@ export interface EnrichedBillDetail {
   sponsorPartyName: string;
   sponsorPartyColor: string;
   coSponsors: Array<{ characterId: string; sequentialId?: number; characterName: string }>;
+  npcCoSponsors?: {
+    nppId: string;
+    name: string;
+    party: string;
+    partyName: string;
+    addedTurn: number;
+  }[];
+  npcBargains?: {
+    party: string;
+    partyName: string;
+    leaderName: string;
+    amendment: { title: string; text: string };
+    status: string;
+    agreedTurn: number;
+  }[];
   status: string;
   category: string;
   legislationTypeId: string | null;
@@ -770,6 +785,29 @@ export function billToDetail(
       sequentialId: sequentialIdMap.get(cs.characterId.toString()),
       characterName: cs.characterName,
     })),
+    ...(bill.npcCoSponsors && bill.npcCoSponsors.length > 0
+      ? {
+          npcCoSponsors: bill.npcCoSponsors.map((cs) => ({
+            nppId: cs.nppId.toString(),
+            name: cs.name,
+            party: cs.party,
+            partyName: cs.partyName,
+            addedTurn: cs.addedTurn,
+          })),
+        }
+      : {}),
+    ...(bill.npcBargains && bill.npcBargains.length > 0
+      ? {
+          npcBargains: bill.npcBargains.map((bargain) => ({
+            party: bargain.party,
+            partyName: bargain.partyName,
+            leaderName: bargain.leaderName,
+            amendment: { title: bargain.amendment.title, text: bargain.amendment.text },
+            status: bargain.status,
+            agreedTurn: bargain.agreedTurn,
+          })),
+        }
+      : {}),
     status: bill.status,
     category: bill.category ?? "general",
     legislationTypeId: bill.legislationTypeId ?? null,

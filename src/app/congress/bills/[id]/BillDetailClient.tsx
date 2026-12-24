@@ -804,6 +804,38 @@ function BillDetailContent({ initialBill }: { initialBill: BillDetail | null }) 
               </div>
             )}
 
+            {((bill.npcCoSponsors?.length ?? 0) > 0 || (bill.npcBargains?.length ?? 0) > 0) && (
+              <div className="rounded-xl border border-card-border bg-card p-5 space-y-3">
+                <h3 className="text-body-lg font-semibold">Party bargaining</h3>
+                {(bill.npcCoSponsors ?? []).length > 0 && (
+                  <div>
+                    <p className="text-body-sm text-muted">NPC co-sponsors</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {(bill.npcCoSponsors ?? []).map((cs) => (
+                        <span
+                          key={`${cs.party}-${String(cs.nppId)}`}
+                          className="rounded-full border border-card-border bg-background px-2.5 py-1 text-body-sm text-foreground/90"
+                        >
+                          {cs.name} ({cs.partyName})
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {(bill.npcBargains ?? []).map((bargain) => (
+                  <div
+                    key={`${bargain.party}-${bargain.agreedTurn}`}
+                    className="rounded-lg border border-card-border bg-background p-3"
+                  >
+                    <p className="text-body-sm font-semibold text-foreground">
+                      {bargain.partyName} agreed amendment
+                    </p>
+                    <p className="mt-1 text-body-sm text-muted">{bargain.amendment.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* How it becomes law — country-specific procedure */}
             {legProcess.quirks.length > 0 && (
               <div className="rounded-xl border border-card-border bg-card p-5 space-y-3">

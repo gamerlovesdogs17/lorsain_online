@@ -16,6 +16,11 @@ import { processNpcPartyManagement } from "@/lib/turn/npp/npcPartyHost";
 import { processNpcWhipRecommendations } from "@/lib/turn/npp/npcLegislativeHost";
 import { processNpcPoliticalRelationships } from "@/lib/turn/npp/npcRelationshipHost";
 import { processNpcPoliticalCommunications } from "@/lib/turn/npp/npcCommunicationsHost";
+import { processNpcPresidentialBillDecisions } from "@/lib/turn/npp/npcExecutiveHost";
+import {
+  processNpcBillCoalitions,
+  processNpcCommitteeAmendments,
+} from "@/lib/turn/npp/npcCoalitionHost";
 import { getDb } from "@/lib/mongodb";
 import {
   ensureTerenaPresidentialElection,
@@ -74,7 +79,22 @@ export const TER_ELECTIONS: CountryElections = {
           currentTurn,
           countryScope: scope,
         });
-        return { campaign, party, legislative, relationships, communications };
+        const presidential = await processNpcPresidentialBillDecisions(db, {
+          now,
+          currentTurn,
+        });
+        const coalitions = await processNpcBillCoalitions(db, { now, currentTurn });
+        const amendments = await processNpcCommitteeAmendments(db, { now, currentTurn });
+        return {
+          campaign,
+          party,
+          legislative,
+          relationships,
+          communications,
+          presidential,
+          coalitions,
+          amendments,
+        };
       },
     },
     {

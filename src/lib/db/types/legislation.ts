@@ -521,6 +521,26 @@ export interface Bill {
   /** True when an NPP introduces this bill, autonomously or at the national chair's request. */
   nppSponsored?: boolean;
   coSponsors?: { characterId: ObjectId; characterName: string }[];
+  /** NPC coalition partners added by bounded Terena bargaining. */
+  npcCoSponsors?: {
+    nppId: ObjectId;
+    name: string;
+    party: string;
+    partyName: string;
+    addedTurn: number;
+    addedAt: Date;
+  }[];
+  /** Amendments agreed with NPC coalition partners. */
+  npcBargains?: {
+    party: string;
+    partyName: string;
+    leaderNppId: ObjectId;
+    leaderName: string;
+    amendment: { title: string; text: string };
+    status: "agreed";
+    agreedTurn: number;
+    agreedAt: Date;
+  }[];
   status: BillStatus;
   /** Native chamber leadership schedules bills carrying this gate. */
   floorLeadershipGate?: boolean;

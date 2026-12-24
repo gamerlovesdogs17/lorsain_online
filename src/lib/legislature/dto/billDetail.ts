@@ -47,6 +47,21 @@ export interface BillDetail {
   sponsorPartyName: string;
   sponsorPartyColor: string;
   coSponsors: { characterId: string; sequentialId?: number; characterName: string }[];
+  npcCoSponsors?: {
+    nppId: string;
+    name: string;
+    party: string;
+    partyName: string;
+    addedTurn: number;
+  }[];
+  npcBargains?: {
+    party: string;
+    partyName: string;
+    leaderName: string;
+    amendment: { title: string; text: string };
+    status: string;
+    agreedTurn: number;
+  }[];
   status: string;
   category: string;
   legislationTypeId: string | null;

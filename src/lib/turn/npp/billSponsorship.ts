@@ -59,6 +59,7 @@ import { getGovernmentFormationsCollection } from "@/lib/db/collections/governme
 import { isLegislationFrozen } from "@/lib/government/legislationFreeze";
 import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { selectTerenaMinorSponsorshipParty } from "@/lib/countries/ter/rules/npcLegislativeAgency";
+import { terenaPlatformAxis } from "@/lib/countries/ter/rules/npcPoliticalStrategy";
 import { tallySeatsByParty } from "@/lib/turn/parliamentaryGovernment";
 import type { GoverningAgendaItem } from "@/lib/nppAutonomy/governingAgenda";
 import type { PersistedFiscalStance } from "@/lib/nppAutonomy/fiscalStance";
@@ -622,6 +623,31 @@ async function attemptPartySponsorship(a: PartySponsorshipAttempt): Promise<numb
     return 0;
   }
   const { official: sponsorOfficial, npp } = sponsorPair;
+  const terenaParty = isTerenaCountryId(a.countryId)
+    ? a.parties?.get(`${a.countryId}:${party}`)
+    : undefined;
+  const terenaAxis = terenaParty
+    ? terenaPlatformAxis(terenaParty.issuePositions as Record<string, number> | undefined)
+    : null;
+  const policyNpp = terenaAxis
+    ? {
+        ...npp,
+        policies: {
+          ...(npp.policies ?? {}),
+          economic: terenaAxis.economic,
+          social: terenaAxis.social,
+        },
+      }
+    : npp;
+  const selectionAgenda =
+    terenaAxis && a.signal
+      ? computeGoverningAgenda({
+          conditions: a.signal,
+          ideology: { economic: terenaAxis.economic, social: terenaAxis.social },
+          personality: policyNpp.personality,
+          currentTurn,
+        }).items
+      : a.agenda;
 
   const effectiveCooldown = a.v3Active
     ? Math.round(
@@ -712,9 +738,9 @@ async function attemptPartySponsorship(a: PartySponsorshipAttempt): Promise<numb
   for (let attempt = 0; attempt < attempts; attempt++) {
     const candidate = selectNppBill(
       a.legTypes,
-      npp,
+      policyNpp,
       a.signal,
-      a.agenda,
+      selectionAgenda,
       a.fiscalStance,
       a.currentPolicyOptionIds,
       excludedTypeIds,
