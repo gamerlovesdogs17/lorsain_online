@@ -29,8 +29,11 @@ const PAGES = [
   "/chronicle",
 ];
 const PREVIEW_PAGES = ["/", "/country/ter", "/assembly/code", "/court"];
+const AUTH_PAGES = ["/", "/assembly", "/assembly/code", "/court", "/politics", "/profile"];
 const WARM_RUNS = 4;
 const TIMEOUT_MS = 30_000;
+const AUTH_EMAIL = process.env.BASELINE_EMAIL || "";
+const AUTH_PASSWORD = process.env.BASELINE_PASSWORD || "";
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -42,15 +45,17 @@ function round(value) {
   return Math.round(value * 10) / 10;
 }
 
-async function timedFetch(url) {
+async function timedFetch(url, cookie = "") {
   const started = performance.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
+    const headers = { "accept-encoding": "gzip, br" };
+    if (cookie) headers.cookie = cookie;
     const response = await fetch(url, {
       redirect: "manual",
       signal: controller.signal,
-      headers: { "accept-encoding": "gzip, br" },
+      headers,
     });
     const ttfbMs = performance.now() - started;
     const body = await response.arrayBuffer();
@@ -111,20 +116,31 @@ function assetBytes(urls) {
   return { jsFiles, cssFiles, jsBytes: js, cssBytes: css, missing };
 }
 
-async function measureTarget(label, baseUrl, routes) {
+async function loginCookie(baseUrl, email, password) {
+  const response = await fetch(`${baseUrl}/api/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!response.ok) throw new Error(`Login failed with HTTP ${response.status}`);
+  const setCookie = response.headers.get("set-cookie") || "";
+  return setCookie.split(";")[0] || "";
+}
+
+async function measureTarget(label, baseUrl, routes, cookie = "") {
   const results = [];
   for (const route of routes) {
     const url = `${baseUrl}${route}`;
     let first;
     try {
-      first = await timedFetch(url);
+      first = await timedFetch(url, cookie);
     } catch (error) {
       results.push({ route, error: error instanceof Error ? error.message : String(error) });
       continue;
     }
     const warm = [];
     for (let i = 0; i < WARM_RUNS; i += 1) {
-      warm.push(await timedFetch(url));
+      warm.push(await timedFetch(url, cookie));
     }
     const assets = assetStock(first.html);
     const stock = assetBytes(assets);
@@ -211,6 +227,14 @@ const output = {
   staticBuild: staticBuildTotals(path.join(BUILD_DIR, "static")),
   databases: await databaseStats(),
 };
+if (AUTH_EMAIL && AUTH_PASSWORD) {
+  try {
+    const cookie = await loginCookie(BASE, AUTH_EMAIL, AUTH_PASSWORD);
+    output.authenticated = await measureTarget("owner-test signed-in", BASE, AUTH_PAGES, cookie);
+  } catch (error) {
+    output.authenticated = { error: error instanceof Error ? error.message : String(error) };
+  }
+}
 
 console.log(JSON.stringify(output, null, 2));
 if (process.argv.includes("--write")) {

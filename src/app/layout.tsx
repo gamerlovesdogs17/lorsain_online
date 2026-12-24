@@ -11,7 +11,6 @@ import { redirect } from "next/navigation";
 import Script from "next/script";
 import { cookies, headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import {
   ShellOverlaysBottom,
   ShellOverlaysTop,
@@ -27,13 +26,9 @@ import { CharacterStatsProvider } from "@/contexts/CharacterStatsContext";
 import { AppInterfaceProvider } from "@/contexts/InterfaceContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { RegisteredCountriesProvider } from "@/contexts/RegisteredCountriesContext";
-import { getRegisteredCountryIds } from "@/lib/country/registeredCountries";
-import { loadCountryNameOverrides } from "@/lib/country/countryIdentity";
 import { buildCurrencyBaselineRates } from "@/lib/currency/baselineRates";
-import { getGameStatePreset } from "@/lib/db/collections/gameState";
-import { getEnabledCountryIds } from "@/lib/countryAccess";
-import { getDb } from "@/lib/mongodb";
-import { COUNTRY_ORDER, type CountryId } from "@/lib/constants/countries";
+import { loadShellBootstrap } from "@/lib/layout/shellBootstrap";
+import { COUNTRY_ORDER } from "@/lib/constants/countries";
 import { isSingleplayer } from "@/lib/singleplayer";
 
 import { CDN_LOGO_URL } from "@/lib/images/cdnStaticUrls";
@@ -44,10 +39,11 @@ import { verifyAuth } from "@/lib/auth";
 import { AUTH_COOKIE_NAME } from "@/lib/authCookieName";
 import { getCachedMaintenanceStatus, isMaintenanceBypassPath } from "@/lib/maintenanceStatus";
 import { pickClientNamespaces, SHELL_CLIENT_NAMESPACES } from "@/i18n/clientCatalog";
+import { loadCatalogNamespaces } from "@/i18n/catalogLoader";
+import { LOCALE_COOKIE, resolveLocaleFromCookie } from "@/i18n/locales";
 import { resolveNavbarPageCountry } from "@/lib/navigation/resolveNavbarPageCountry";
 import "./globals.css";
 import "./lorsain.css";
-import { DEFAULT_SEED_PRESET } from "@/lib/constants/seedPreset";
 
 // Geist Sans is the only preloaded family: it renders above the fold on a
 // cold anonymous load, including the landing page's LCP element. The mono
@@ -185,14 +181,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [cookieStore, requestHeaders, locale, intlMessages, t, world] = await Promise.all([
+  const [cookieStore, requestHeaders, world] = await Promise.all([
     cookies(),
     headers(),
-    getLocale(),
-    getMessages(),
-    getTranslations("layout"),
     getMarketedWorldSafe(),
   ]);
+  const locale = resolveLocaleFromCookie(cookieStore.get(LOCALE_COOKIE)?.value);
   // A broadcast-era world (1991) types its name into the navbar on load.
   const typedWordmark = Boolean(getEraConfig(world.seedYear).broadcast);
   const userAgent = requestHeaders.get("user-agent") ?? "";
@@ -224,32 +218,19 @@ export default async function RootLayout({
   //  - `enabled` (the player-live subset) for the player-facing nation switcher, so a
   //    registered-but-not-yet-enabled country stays hidden until activation flips it on.
   // The root layout must never crash on a DB hiccup — fall back to the static base.
-  let registeredCountries: CountryId[] = COUNTRY_ORDER;
-  let enabledCountries: CountryId[] = COUNTRY_ORDER;
-  let activePreset = "2019-default";
-  // Runtime renames, so client surfaces stop naming a country by its compiled
-  // seed name after something has renamed it — a reunified Germany read as
-  // "East Germany" in every client-rendered navbar and card while the
-  // server-rendered pages called it Germany.
-  let countryNameOverrides: Partial<Record<CountryId, string>> = {};
-  try {
-    const db = await getDb();
-    // Only the reset preset is needed here, so read it with a `{ preset: 1 }`
-    // projection instead of deserializing the full ~37KB gameState document
-    // (turn-phase map, census deltas, audit metadata) on every page load.
-    const [registered, enabled, preset, nameOverrides] = await Promise.all([
-      getRegisteredCountryIds(db),
-      getEnabledCountryIds(),
-      getGameStatePreset(db),
-      loadCountryNameOverrides(db),
-    ]);
-    registeredCountries = registered;
-    enabledCountries = enabled;
-    activePreset = preset ?? DEFAULT_SEED_PRESET;
-    countryNameOverrides = nameOverrides;
-  } catch {
-    // keep the COUNTRY_ORDER + 2019-default + no-override fallback
-  }
+  // Shell-wide country, preset and rename reads are cached briefly in one
+  // helper, so each page render does not repeat several country and game-state
+  // scans. The helper keeps the COUNTRY_ORDER + 2019-default + no-override
+  // fallback when the database is unavailable.
+  const shellBootstrap = await loadShellBootstrap();
+  const registeredCountries = shellBootstrap.registeredCountries.length
+    ? shellBootstrap.registeredCountries
+    : COUNTRY_ORDER;
+  const enabledCountries = shellBootstrap.enabledCountries.length
+    ? shellBootstrap.enabledCountries
+    : COUNTRY_ORDER;
+  const activePreset = shellBootstrap.activePreset;
+  const countryNameOverrides = shellBootstrap.countryNameOverrides;
   if (!isSingleplayer() && !isMaintenanceBypassPath(pathname)) {
     // Fail-open if the maintenance lookup throws. The proxy is the primary
     // gate; this layout-level check is defense in depth, so a transient DB
@@ -291,9 +272,19 @@ export default async function RootLayout({
     pathname,
     search: requestHeaders.get("x-search"),
   });
-  // Root layout does not re-render on client navigation, so it ships only
-  // what its own client tree renders; app/template.tsx adds the rest per route.
-  const clientMessages = pickClientNamespaces(intlMessages, SHELL_CLIENT_NAMESPACES);
+  // Root layout does not re-render on client navigation, so it loads and ships
+  // only the namespaces its own client tree renders; app/template.tsx adds the
+  // rest per route.
+  const [shellCatalog, layoutCatalog] = await Promise.all([
+    loadCatalogNamespaces(locale, SHELL_CLIENT_NAMESPACES),
+    loadCatalogNamespaces(locale, ["layout"]),
+  ]);
+  const clientMessages = pickClientNamespaces(shellCatalog, SHELL_CLIENT_NAMESPACES);
+  const layoutCopy = layoutCatalog.layout as { skipToMainContent?: unknown } | undefined;
+  const skipToMainContent =
+    typeof layoutCopy?.skipToMainContent === "string"
+      ? layoutCopy.skipToMainContent
+      : "Skip to main content";
   // Server component, so this is a plain call. Throws on a deployment
   // that sets SINGLEPLAYER, by design: see @/lib/singleplayer.
   const singleplayer = isSingleplayer();
@@ -364,7 +355,7 @@ export default async function RootLayout({
           href="#main-content"
           className="absolute -top-24 left-4 z-[200] rounded-lg bg-primary px-4 py-2 text-body font-medium text-primary-foreground outline-none transition-[top] duration-150 focus:top-4 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
         >
-          {t("skipToMainContent")}
+          {skipToMainContent}
         </a>
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <RegisteredCountriesProvider

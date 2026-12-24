@@ -103,6 +103,35 @@ This is an estimate based on measured size and publicly listed prices checked on
 4. Measure a capped-memory production server and authenticated pages next. This run did not set `--max-old-space-size`, did not use Lighthouse or browser timing metrics (TTFB, LCP, TTI, hydration), and did not measure API latency, turn processing or worker memory.
 5. Size database storage for the five-year world, not the opening world. Confirm Atlas Flex operation budgets against a real turn before committing to the low band.
 
+## Optimization pass: translation and shell bootstrap
+
+The first optimization pass targets the shared layout and translation payload rather than individual pages.
+
+Observed before the change on the running build for `d4ace12b6` (raw decoded HTML bytes, isolated port 3019, script `.cache/rebase/measure-baseline.mjs`):
+
+| Route            | Signed out bytes | Signed in bytes | Warm median (signed in) |
+| ---------------- | ---------------: | --------------: | ----------------------: |
+| `/`              |          162,255 |         398,194 |                 34.6 ms |
+| `/assembly`      |          638,874 |         638,045 |                 64.8 ms |
+| `/assembly/code` |          855,602 |         855,056 |                 66.3 ms |
+| `/court`         |          407,694 |         406,899 |                 37.4 ms |
+| `/politics`      |          489,090 |         488,265 |                 53.7 ms |
+| `/profile`       |          414,831 |         521,889 |                 82.8 ms |
+
+The extra size came from sending the whole English catalog (17 namespaces, about 388 KiB of JSON) on routes without client-catalog rules and on every signed-in route through `app/template.tsx`.
+
+Changes:
+
+- Added client-catalog rules for the shared Terena institutional pages: `/assembly`, `/court`, `/government`, `/politics`, `/factions`, `/provinces`, `/history`, `/parties`, `/economy`, `/chronicle`, `/situation-room`, `/budget` and `/constitution`. Each rule contains only the namespaces that reachable client components translate.
+- Changed `app/template.tsx` to load only the route namespaces for ordinary players on mapped and public content routes, while staff and unmapped routes keep the full catalog. The route's namespaces are now loaded directly instead of loading the full catalog and picking from it.
+- Added `src/i18n/catalogLoader.ts`, which caches each resolved locale namespace and merges German copy over the English fallback once per process instead of rebuilding the full catalog for each request. The root layout now loads only the shell namespaces plus `layout`, and reads the locale from the cookie without invoking the full request catalog.
+- Added `src/lib/layout/shellBootstrap.ts`, a 30 second process cache for registered countries, enabled countries, the active preset and country-name overrides. The root layout previously repeated those country and game-state reads on every page render.
+- Extended `scripts/rebase/measure-baseline.mjs` with optional signed-in measurements when `BASELINE_EMAIL` and `BASELINE_PASSWORD` are set.
+
+Checks: focused i18n and layout tests passed (31 tests across `clientCatalog`, `catalogLoader`, `RouteIntlProvider` and `layout.telemetry`), ESLint passed for the touched files, and Prettier passed. `npm run typecheck` reported only errors in sibling workstream files (`portraits/service.ts` and `npcCoalitionHost.ts`) with no errors in these files.
+
+After-build measurements are pending the integrated production build. The saved before snapshot is `.cache/perf-agent-before-auth.json` in the ignored cache folder.
+
 ## Not measured
 
 - True cold page loads after a fresh process start.

@@ -77,6 +77,23 @@ export const CLIENT_CATALOG_RULES: readonly ClientCatalogRule[] = [
   { prefix: "/actions", namespaces: ["elections", "nav", "tutorial"] },
   // 10,305 views.
   { prefix: "/elections", namespaces: ["elections", "nav", "tutorial"] },
+  // Shared governmental and civic pages render their copy on the server.
+  {
+    prefix: "/assembly",
+    namespaces: ["layout", "legislation", "nav", "tutorial", "worldOrganizations"],
+  },
+  { prefix: "/court", namespaces: ["nav", "tutorial"] },
+  { prefix: "/government", namespaces: ["nav", "tutorial"] },
+  { prefix: "/politics", namespaces: ["nav", "tutorial"] },
+  { prefix: "/factions", namespaces: ["nav", "tutorial"] },
+  { prefix: "/provinces", namespaces: ["nav", "tutorial"] },
+  { prefix: "/history", namespaces: ["nav", "tutorial"] },
+  { prefix: "/parties", namespaces: ["nav", "tutorial"] },
+  { prefix: "/economy", namespaces: ["nav", "tutorial"] },
+  { prefix: "/chronicle", namespaces: ["nav", "tutorial"] },
+  { prefix: "/situation-room", namespaces: ["nav", "tutorial"] },
+  { prefix: "/budget", namespaces: ["nav", "tutorial"] },
+  { prefix: "/constitution", namespaces: ["nav", "tutorial"] },
   // 6,244 views.
   { prefix: "/market", namespaces: ["corporations", "nav", "tutorial"] },
   // 57,368 views, the second-largest family. These per-page rules beat the
@@ -381,9 +398,15 @@ export function templateNamespacesForPath(
   pathname: string | null | undefined,
   viewer: { isAdmin?: boolean; isModerator?: boolean } | null | undefined
 ): readonly string[] | null {
-  if (!shouldTrimClientCatalog(pathname, viewer)) return null;
-  const namespaces = clientNamespacesForPath(pathname);
-  if (!namespaces) return null;
-  const shell = new Set<string>(SHELL_CLIENT_NAMESPACES);
-  return namespaces.filter((namespace) => !shell.has(namespace));
+  const staff = viewer?.isAdmin === true || viewer?.isModerator === true;
+  if (staff) return null;
+  if (shouldTrimClientCatalog(pathname, viewer)) {
+    const namespaces = clientNamespacesForPath(pathname);
+    if (namespaces) {
+      const shell = new Set<string>(SHELL_CLIENT_NAMESPACES);
+      return namespaces.filter((namespace) => !shell.has(namespace));
+    }
+  }
+  // Public content routes have their own narrow rules even without a game prefix.
+  return signedOutTemplateNamespaces(pathname);
 }

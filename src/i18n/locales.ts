@@ -19,3 +19,7 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 export function isSupportedLocale(value: string | undefined): value is Locale {
   return !!value && (SUPPORTED_LOCALES as readonly string[]).includes(value);
 }
+
+export function resolveLocaleFromCookie(value: string | undefined): Locale {
+  return isSupportedLocale(value) ? value : DEFAULT_LOCALE;
+}

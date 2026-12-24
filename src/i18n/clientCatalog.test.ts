@@ -174,7 +174,18 @@ describe("templateNamespacesForPath", () => {
 
   it("returns null for staff and for unlisted routes, meaning full minus shell", () => {
     expect(templateNamespacesForPath("/corporation/1", { isAdmin: true })).toBeNull();
-    expect(templateNamespacesForPath("/changelog/1.19.0", null)).toBeNull();
+    expect(templateNamespacesForPath("/admin/health", null)).toBeNull();
+  });
+
+  it("trims public content routes for ordinary signed-in players too", () => {
+    expect(templateNamespacesForPath("/changelog/1.19.0", null)).toEqual([]);
+    expect(templateNamespacesForPath("/court", null)).toEqual([]);
+    expect(templateNamespacesForPath("/assembly", null)).toEqual([
+      "layout",
+      "legislation",
+      "worldOrganizations",
+    ]);
+    expect(templateNamespacesForPath("/assembly", { isAdmin: true })).toBeNull();
   });
 });
 
