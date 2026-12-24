@@ -1,7 +1,7 @@
 {
   "scope": "Stage 7 persistent-world upgrade acceptance on an isolated Living World clone copied from the preserved Stage 6 checkpoint",
-  "startedAt": "2026-12-24T12:03:14.176Z",
-  "sourceRevision": "873fd0d494f95fb7abeadba4577013dc8bc3bfcf",
+  "startedAt": "2026-12-24T14:50:59.917Z",
+  "sourceRevision": "679bab2b04e981f665b1456f59094deb87fdca14",
   "sourceDatabase": "lorsain-2-dev-terena-processing-internal-alpha-stage6-20261222",
   "targetDatabase": "lorsain-2-dev-terena-processing-living-world-upgrade-a1",
   "baselineNote": "The pre-Stage-7 application binary is not retained in the workspace; the preserved Stage 6 checkpoint world built by that code is cloned read-only as the pre-update world, and current HEAD code is the new application version.",
@@ -15,7 +15,7 @@
       "step": "backup-and-restore",
       "collections": 426,
       "documents": 101342,
-      "backupDurationMs": 37596,
+      "backupDurationMs": 30854,
       "restoreMismatches": [],
       "postRestoreHashMismatches": [],
       "restoredDatabaseDropped": true
@@ -159,7 +159,7 @@
       "previousTurn": 82,
       "nextTurn": 83,
       "message": "Turn 83 processed successfully. 3 characters received action points.",
-      "durationMs": 7815
+      "durationMs": 6923
     },
     {
       "step": "migration-failure-recovery",
@@ -173,25 +173,25 @@
           "kind": "upgrade_state",
           "markerVersion": 1,
           "status": "completed",
-          "ownerId": "migrator-20f8d6f9-7c28-4a20-9ecc-71ab9d92628f",
+          "ownerId": "migrator-cae03ade-ef72-4673-b501-7f060707b8cb",
           "activeMigrationId": null,
-          "startedAt": "2026-12-24T12:04:59.447Z",
-          "updatedAt": "2026-12-24T12:04:59.480Z",
-          "completedAt": "2026-12-24T12:04:59.480Z",
+          "startedAt": "2026-12-24T14:52:27.601Z",
+          "updatedAt": "2026-12-24T14:52:27.630Z",
+          "completedAt": "2026-12-24T14:52:27.630Z",
           "failedAt": null,
           "error": null,
           "appVersion": "1.21.0",
           "codeRevision": null,
           "worldSchemaVersion": 1,
           "lastRunRanIds": ["2099-01-01-stage7-acceptance-failing-migration"],
-          "lastRunAt": "2026-12-24T12:04:59.480Z",
+          "lastRunAt": "2026-12-24T14:52:27.630Z",
           "lastFailure": {
             "migrationId": "2099-01-01-stage7-acceptance-failing-migration",
             "error": "acceptance induced migration failure",
-            "failedAt": "2026-12-24T12:04:59.432Z"
+            "failedAt": "2026-12-24T14:52:27.587Z"
           },
-          "failureClearedAt": "2026-12-24T12:04:59.480Z",
-          "failureClearedBy": "migrator-20f8d6f9-7c28-4a20-9ecc-71ab9d92628f",
+          "failureClearedAt": "2026-12-24T14:52:27.630Z",
+          "failureClearedBy": "migrator-cae03ade-ef72-4673-b501-7f060707b8cb",
           "failureClearReason": "Migration succeeded on retry"
         },
         "lock": null,
@@ -200,10 +200,10 @@
           "kind": "maintenance",
           "enabled": false,
           "reason": "Stage 7 acceptance check complete",
-          "since": "2026-12-24T12:04:51.562Z",
+          "since": "2026-12-24T14:52:20.618Z",
           "actor": "acceptance",
-          "updatedAt": "2026-12-24T12:04:51.576Z",
-          "endedAt": "2026-12-24T12:04:51.576Z"
+          "updatedAt": "2026-12-24T14:52:20.634Z",
+          "endedAt": "2026-12-24T14:52:20.634Z"
         },
         "supportedSchemaVersion": 1
       },
@@ -213,7 +213,7 @@
         "previousTurn": 83,
         "nextTurn": 84,
         "message": "Turn 84 processed successfully. 3 characters received action points.",
-        "durationMs": 6983
+        "durationMs": 5948
       }
     },
     {
@@ -228,18 +228,18 @@
           "kind": "upgrade_state",
           "markerVersion": 1,
           "status": "completed",
-          "ownerId": "migrator-d03bd8c8-55b4-4a23-a6fb-0a644972e285",
+          "ownerId": "migrator-cd88f056-0e5a-492c-9d59-e92913faf441",
           "activeMigrationId": null,
-          "startedAt": "2026-12-24T12:05:06.481Z",
-          "updatedAt": "2026-12-24T12:05:06.538Z",
-          "completedAt": "2026-12-24T12:05:06.538Z",
+          "startedAt": "2026-12-24T14:52:33.595Z",
+          "updatedAt": "2026-12-24T14:52:33.638Z",
+          "completedAt": "2026-12-24T14:52:33.638Z",
           "failedAt": null,
           "error": null,
           "appVersion": "1.21.0",
           "codeRevision": null,
           "worldSchemaVersion": 1,
           "lastRunRanIds": ["2099-01-01-stage7-acceptance-recovery-migration"],
-          "lastRunAt": "2026-12-24T12:05:06.538Z",
+          "lastRunAt": "2026-12-24T14:52:33.638Z",
           "lastFailure": null,
           "failureClearedAt": null,
           "failureClearedBy": null,
@@ -251,10 +251,10 @@
           "kind": "maintenance",
           "enabled": false,
           "reason": "Stage 7 acceptance check complete",
-          "since": "2026-12-24T12:04:51.562Z",
+          "since": "2026-12-24T14:52:20.618Z",
           "actor": "acceptance",
-          "updatedAt": "2026-12-24T12:04:51.576Z",
-          "endedAt": "2026-12-24T12:04:51.576Z"
+          "updatedAt": "2026-12-24T14:52:20.634Z",
+          "endedAt": "2026-12-24T14:52:20.634Z"
         },
         "supportedSchemaVersion": 1
       }
@@ -266,7 +266,7 @@
       "previousTurn": 84,
       "nextTurn": 85,
       "message": "Turn 85 processed successfully. 3 characters received action points.",
-      "durationMs": 8168
+      "durationMs": 5868
     },
     {
       "step": "identity-after-recovery",
@@ -307,7 +307,7 @@
       "detail": {
         "collections": 426,
         "documents": 101342,
-        "backupDurationMs": 37596,
+        "backupDurationMs": 30854,
         "restoreMismatches": [],
         "postRestoreHashMismatches": [],
         "restoredDatabaseDropped": true
@@ -417,11 +417,11 @@
           "kind": "upgrade_state",
           "markerVersion": 1,
           "status": "completed",
-          "ownerId": "migrator-42812b40-9cd7-4a7d-b68a-0b0d8b12bbf0",
+          "ownerId": "migrator-d670d47c-cf65-43eb-bc54-6bf8d888cf8e",
           "activeMigrationId": null,
-          "startedAt": "2026-12-24T12:04:34.128Z",
-          "updatedAt": "2026-12-24T12:04:36.750Z",
-          "completedAt": "2026-12-24T12:04:36.750Z",
+          "startedAt": "2026-12-24T14:52:08.363Z",
+          "updatedAt": "2026-12-24T14:52:10.088Z",
+          "completedAt": "2026-12-24T14:52:10.088Z",
           "failedAt": null,
           "error": null,
           "appVersion": "1.21.0",
@@ -458,7 +458,7 @@
             "2026-12-07-appropriations-period-indexes",
             "2026-12-07-federal-appropriations-sponsors"
           ],
-          "lastRunAt": "2026-12-24T12:04:36.750Z",
+          "lastRunAt": "2026-12-24T14:52:10.088Z",
           "lastFailure": null,
           "failureClearedAt": null,
           "failureClearedBy": null,
@@ -476,11 +476,11 @@
         "kind": "upgrade_state",
         "markerVersion": 1,
         "status": "completed",
-        "ownerId": "migrator-42812b40-9cd7-4a7d-b68a-0b0d8b12bbf0",
+        "ownerId": "migrator-d670d47c-cf65-43eb-bc54-6bf8d888cf8e",
         "activeMigrationId": null,
-        "startedAt": "2026-12-24T12:04:34.128Z",
-        "updatedAt": "2026-12-24T12:04:36.750Z",
-        "completedAt": "2026-12-24T12:04:36.750Z",
+        "startedAt": "2026-12-24T14:52:08.363Z",
+        "updatedAt": "2026-12-24T14:52:10.088Z",
+        "completedAt": "2026-12-24T14:52:10.088Z",
         "failedAt": null,
         "error": null,
         "appVersion": "1.21.0",
@@ -517,7 +517,7 @@
           "2026-12-07-appropriations-period-indexes",
           "2026-12-07-federal-appropriations-sponsors"
         ],
-        "lastRunAt": "2026-12-24T12:04:36.750Z",
+        "lastRunAt": "2026-12-24T14:52:10.088Z",
         "lastFailure": null,
         "failureClearedAt": null,
         "failureClearedBy": null,
@@ -559,17 +559,17 @@
     {
       "name": "NPC-authored endorsement record preserved through upgrade",
       "detail": {
-        "_id": "6b2d0a226d28600a99d808fb",
-        "nppId": "6b2d0a226d28600a99d808fc",
+        "_id": "6b2d317191527b3e7b970154",
+        "nppId": "6b2d317191527b3e7b970155",
         "nppName": "Stage 8 upgrade marker",
-        "electionId": "6b2d0a226d28600a99d808fd",
-        "candidateId": "6b2d0a226d28600a99d808fe",
+        "electionId": "6b2d317191527b3e7b970156",
+        "candidateId": "6b2d317191527b3e7b970157",
         "candidateName": "Stage 8 marker candidate",
         "candidateIsNPP": false,
         "source": "npc",
         "score": 0.75,
         "isActive": true,
-        "createdAt": "2026-12-24T12:03:46.941Z"
+        "createdAt": "2026-12-24T14:51:29.952Z"
       }
     },
     {
@@ -633,7 +633,7 @@
       "name": "turn system restarted",
       "detail": {
         "success": true,
-        "message": "Turn system started. Next turn at 7:00:00 AM."
+        "message": "Turn system started. Next turn at 9:00:00 AM."
       }
     },
     {
@@ -655,7 +655,7 @@
         "previousTurn": 82,
         "nextTurn": 83,
         "message": "Turn 83 processed successfully. 3 characters received action points.",
-        "durationMs": 7815
+        "durationMs": 6923
       }
     },
     {
@@ -676,25 +676,25 @@
             "kind": "upgrade_state",
             "markerVersion": 1,
             "status": "completed",
-            "ownerId": "migrator-20f8d6f9-7c28-4a20-9ecc-71ab9d92628f",
+            "ownerId": "migrator-cae03ade-ef72-4673-b501-7f060707b8cb",
             "activeMigrationId": null,
-            "startedAt": "2026-12-24T12:04:59.447Z",
-            "updatedAt": "2026-12-24T12:04:59.480Z",
-            "completedAt": "2026-12-24T12:04:59.480Z",
+            "startedAt": "2026-12-24T14:52:27.601Z",
+            "updatedAt": "2026-12-24T14:52:27.630Z",
+            "completedAt": "2026-12-24T14:52:27.630Z",
             "failedAt": null,
             "error": null,
             "appVersion": "1.21.0",
             "codeRevision": null,
             "worldSchemaVersion": 1,
             "lastRunRanIds": ["2099-01-01-stage7-acceptance-failing-migration"],
-            "lastRunAt": "2026-12-24T12:04:59.480Z",
+            "lastRunAt": "2026-12-24T14:52:27.630Z",
             "lastFailure": {
               "migrationId": "2099-01-01-stage7-acceptance-failing-migration",
               "error": "acceptance induced migration failure",
-              "failedAt": "2026-12-24T12:04:59.432Z"
+              "failedAt": "2026-12-24T14:52:27.587Z"
             },
-            "failureClearedAt": "2026-12-24T12:04:59.480Z",
-            "failureClearedBy": "migrator-20f8d6f9-7c28-4a20-9ecc-71ab9d92628f",
+            "failureClearedAt": "2026-12-24T14:52:27.630Z",
+            "failureClearedBy": "migrator-cae03ade-ef72-4673-b501-7f060707b8cb",
             "failureClearReason": "Migration succeeded on retry"
           },
           "lock": null,
@@ -703,10 +703,10 @@
             "kind": "maintenance",
             "enabled": false,
             "reason": "Stage 7 acceptance check complete",
-            "since": "2026-12-24T12:04:51.562Z",
+            "since": "2026-12-24T14:52:20.618Z",
             "actor": "acceptance",
-            "updatedAt": "2026-12-24T12:04:51.576Z",
-            "endedAt": "2026-12-24T12:04:51.576Z"
+            "updatedAt": "2026-12-24T14:52:20.634Z",
+            "endedAt": "2026-12-24T14:52:20.634Z"
           },
           "supportedSchemaVersion": 1
         },
@@ -716,7 +716,7 @@
           "previousTurn": 83,
           "nextTurn": 84,
           "message": "Turn 84 processed successfully. 3 characters received action points.",
-          "durationMs": 6983
+          "durationMs": 5948
         }
       }
     },
@@ -732,18 +732,18 @@
             "kind": "upgrade_state",
             "markerVersion": 1,
             "status": "completed",
-            "ownerId": "migrator-d03bd8c8-55b4-4a23-a6fb-0a644972e285",
+            "ownerId": "migrator-cd88f056-0e5a-492c-9d59-e92913faf441",
             "activeMigrationId": null,
-            "startedAt": "2026-12-24T12:05:06.481Z",
-            "updatedAt": "2026-12-24T12:05:06.538Z",
-            "completedAt": "2026-12-24T12:05:06.538Z",
+            "startedAt": "2026-12-24T14:52:33.595Z",
+            "updatedAt": "2026-12-24T14:52:33.638Z",
+            "completedAt": "2026-12-24T14:52:33.638Z",
             "failedAt": null,
             "error": null,
             "appVersion": "1.21.0",
             "codeRevision": null,
             "worldSchemaVersion": 1,
             "lastRunRanIds": ["2099-01-01-stage7-acceptance-recovery-migration"],
-            "lastRunAt": "2026-12-24T12:05:06.538Z",
+            "lastRunAt": "2026-12-24T14:52:33.638Z",
             "lastFailure": null,
             "failureClearedAt": null,
             "failureClearedBy": null,
@@ -755,10 +755,10 @@
             "kind": "maintenance",
             "enabled": false,
             "reason": "Stage 7 acceptance check complete",
-            "since": "2026-12-24T12:04:51.562Z",
+            "since": "2026-12-24T14:52:20.618Z",
             "actor": "acceptance",
-            "updatedAt": "2026-12-24T12:04:51.576Z",
-            "endedAt": "2026-12-24T12:04:51.576Z"
+            "updatedAt": "2026-12-24T14:52:20.634Z",
+            "endedAt": "2026-12-24T14:52:20.634Z"
           },
           "supportedSchemaVersion": 1
         }
@@ -772,7 +772,7 @@
         "previousTurn": 84,
         "nextTurn": 85,
         "message": "Turn 85 processed successfully. 3 characters received action points.",
-        "durationMs": 8168
+        "durationMs": 5868
       }
     },
     {
@@ -840,11 +840,11 @@
       },
       "gameState": {
         "count": 1,
-        "sha256": "6d9f3b9991a64cb8744f3b9d0ab7a32401d5749564419ac6594404a763a48c30"
+        "sha256": "704956d53bae7ebc8ba6eccd9faec6e0197c1c722fa645228bce5f1d87504a3f"
       }
     }
   },
-  "finishedAt": "2026-12-24T12:05:14.738Z",
+  "finishedAt": "2026-12-24T14:52:39.528Z",
   "completed": true,
   "turnsProcessed": 3,
   "result": "passed",

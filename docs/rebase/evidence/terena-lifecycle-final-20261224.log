@@ -1,0 +1,11 @@
+npm warn Unknown project config "min-release-age". This will stop working in the next major version of npm.
+◇ injected env (8) from .env.local
+PRE {"users":10,"isActive":true}
+BACKUP_OK {"id":"terena-2026-12-24T14-48-55-335Z-746d5e","docs":8297,"collections":427,"adminLogs":6}
+INTERVENING_WRITE_REFUSED "The world changed since that backup was made. Create a new backup before resetting."
+INTERRUPTED_RESET {"status":500,"retry":409}
+RESTORE_OK {"docs":8297,"collections":427,"indexes":96,"users":10}
+[FiscalYear] Snapshot saved: TER:FY2028 
+RESET_OK {"turn":1,"year":2028,"users":10,"npps":539,"laws":104,"staleRetry":409}
+LIFECYCLE_OK
+LIFECYCLE_EXIT=0

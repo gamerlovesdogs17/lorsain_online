@@ -1,0 +1,86 @@
+{
+  "ranAt": "2026-12-24T14:49:57.382Z",
+  "base": "http://127.0.0.1:3019",
+  "results": [
+    {
+      "role": "administrator",
+      "routes": {
+        "/control/world/terena-portraits": 200,
+        "/control/world/terena-world": 200
+      },
+      "coverageShown": true,
+      "panelSnippet": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 28 actions Owner Admin Menu LORSAIN ADMINISTRATION Control room Admin owneradmin View as Admin Moderator Junior dev Jump to tool Ctrl K OVERVIEW Priority queue Dashboard Tasks PLAYERS Users Grant resources Achievements Characters Dossier Watchlist SAFETY AND ACCESS Activity log Suspicious activity Alt detection Forensics IP bans API keys API abuse Moderator audit log Staff roles CO",
+      "errors": {
+        "console": [],
+        "page": [],
+        "http": []
+      }
+    },
+    {
+      "role": "assembly-member-and-committee-chair",
+      "routes": {
+        "/assembly/legislation": 200,
+        "/assembly": 200,
+        "/country/ter/parties/coalition": 200,
+        "/court": 200,
+        "/country/ter": 200
+      },
+      "modal": {
+        "buttons": 1,
+        "clicked": true,
+        "overlayCount": 1,
+        "snippet": "Propose a bill Overview Legislation Terena Code Committees Leadership My office Accountability Bills before the Assembly Search bills Appropriations Voting Open Annual appropriations for turn 40 Renew existing program funding for the fiscal year beginning on turn 40. By Ulric Stanek · National Ass"
+      },
+      "stillSignedIn": true,
+      "portraitStats": {
+        "total": 0,
+        "loaded": 0
+      },
+      "overflowDesktop": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "coalitionHasContent": true,
+      "coalitionSnippet": "Skip to main content LORSAIN REPUBLIC OF TERENA Home Politics Elections Economy Civil Society World The Chronicle 28 actions Owner Assembly Member Back to parties COALITIONS Coalition blocs unite party organizations under a shared national banner and negotiate the national agenda. No coalitions formed yet National party chairs can create coalitions to unite multiple parties under a common banne",
+      "errors": {
+        "console": [],
+        "page": [],
+        "http": []
+      }
+    },
+    {
+      "role": "assembly-member (mobile 390x844)",
+      "routes": {
+        "/assembly": 200,
+        "/assembly/legislation": 200
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "overflowLegislation": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      },
+      "errors": {
+        "console": [],
+        "page": [],
+        "http": []
+      }
+    },
+    {
+      "role": "ordinary-player",
+      "routes": {
+        "/": 200,
+        "/country/ter": 200,
+        "/situation-room": 200
+      },
+      "homePortraits": 0,
+      "errors": {
+        "console": [],
+        "page": [],
+        "http": []
+      }
+    }
+  ]
+}
