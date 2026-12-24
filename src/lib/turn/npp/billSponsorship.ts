@@ -58,6 +58,7 @@ import { proposeNppNationalBill } from "@/lib/nppAutonomy/proposeNppNationalBill
 import { getGovernmentFormationsCollection } from "@/lib/db/collections/governmentFormation";
 import { isLegislationFrozen } from "@/lib/government/legislationFreeze";
 import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
+import { selectTerenaMinorSponsorshipParty } from "@/lib/countries/ter/rules/npcLegislativeAgency";
 import { tallySeatsByParty } from "@/lib/turn/parliamentaryGovernment";
 import type { GoverningAgendaItem } from "@/lib/nppAutonomy/governingAgenda";
 import type { PersistedFiscalStance } from "@/lib/nppAutonomy/fiscalStance";
@@ -1115,6 +1116,7 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
             directives.seatsByParty &&
             (await nppAutonomyAtLeast(db, countryId, "v1"))
           );
+      let oppositionPartyId: string | null = null;
       if (oppositionEnabled && governingPartyForOpposition && seatsForOpposition) {
         const opposition = identifyOppositionParty(seatsForOpposition, governingPartyForOpposition);
         if (opposition && opposition.partyId !== majorityParty) {
@@ -1126,6 +1128,7 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
             opposition.partyId
           );
           if (oppSponsor) {
+            oppositionPartyId = opposition.partyId;
             // Counter-agenda: the opposition pursues its own platform, computed
             // from its sponsor's ideology — distinct from the government's agenda.
             const counterAgenda = computeGoverningAgenda({
@@ -1144,6 +1147,49 @@ export async function processNppBillSponsorship(ctx: NPPContext): Promise<number
               tag: "opp",
             });
           }
+        }
+      }
+
+      // Terena minor-party and backbench slot: one rotated minor party gets the
+      // same party-scoped cap and cooldown as the governing and opposition passes.
+      if (terenaPoliticalLane && terenaSeatTally) {
+        const eligibleSponsorParties = new Set<string>();
+        for (const partyId of Object.keys(terenaSeatTally)) {
+          if (pickSponsorOfficial(officials, nppMap, countryId, lowerChamberOfficeType, partyId)) {
+            eligibleSponsorParties.add(partyId);
+          }
+        }
+        const minorParty = selectTerenaMinorSponsorshipParty({
+          seatsByParty: terenaSeatTally,
+          eligibleSponsorParties,
+          governingPartyId: governingPartyForOpposition ?? null,
+          oppositionPartyId:
+            oppositionPartyId ??
+            (governingPartyForOpposition
+              ? (identifyOppositionParty(terenaSeatTally, governingPartyForOpposition)?.partyId ??
+                null)
+              : null),
+          currentTurn,
+        });
+        const minorSponsor = minorParty
+          ? pickSponsorOfficial(officials, nppMap, countryId, lowerChamberOfficeType, minorParty)
+          : null;
+        if (minorParty && minorSponsor) {
+          const minorAgenda = computeGoverningAgenda({
+            conditions: signal,
+            ideology: {
+              economic: minorSponsor.npp.policies?.economic ?? 0,
+              social: minorSponsor.npp.policies?.social ?? 0,
+            },
+            personality: minorSponsor.npp.personality,
+            currentTurn,
+          }).items;
+          countryBillsProposed += await attemptPartySponsorship({
+            ...shared,
+            party: minorParty,
+            agenda: minorAgenda,
+            tag: "minor",
+          });
         }
       }
 
