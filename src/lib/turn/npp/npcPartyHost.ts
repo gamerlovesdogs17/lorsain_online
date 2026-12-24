@@ -4,6 +4,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { platformAxisVector } from "@/lib/countries/ter/politics/rules";
 import { planNpcPartyInvestment, planNpcPartyPlatform } from "./npcPartyRules";
+import { finite, toObjectId } from "./npcHostUtils";
 
 export interface NpcPartyManagementInput {
   now: Date;
@@ -17,14 +18,6 @@ export interface NpcPartyManagementResult {
   platformUpdates: number;
   budgetUpdates: number;
   skipped: number;
-}
-
-function finite(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function toObjectId(value: unknown): ObjectId | null {
-  return value instanceof ObjectId ? value : null;
 }
 
 function clampRound(value: number): number {

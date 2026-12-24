@@ -16,6 +16,7 @@ import {
 import { isCampaignUpgradeGeneralPhase } from "@/lib/elections/phases";
 import type { GameTimeContext } from "@/lib/time/gameTime";
 import { planNpcCampaignAction, type NpcCampaignTree } from "./npcCampaignRules";
+import { finite, toObjectId } from "./npcHostUtils";
 
 export interface NpcCampaignManagementInput {
   now: Date;
@@ -51,10 +52,6 @@ function treeFromDoc(row: Document, field: string): NpcCampaignTree | undefined 
   };
 }
 
-function finite(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
 function activityHistoryLastTurn(row: Document): number | null {
   const history = row.activityHistory;
   if (!Array.isArray(history) || history.length === 0) return null;
@@ -62,10 +59,6 @@ function activityHistoryLastTurn(row: Document): number | null {
   return typeof last?.turnNumber === "number" && Number.isFinite(last.turnNumber)
     ? last.turnNumber
     : null;
-}
-
-function toObjectId(value: unknown): ObjectId | null {
-  return value instanceof ObjectId ? value : null;
 }
 
 function gameTimeFor(input: NpcCampaignManagementInput): GameTimeContext {

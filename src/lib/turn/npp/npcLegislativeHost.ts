@@ -11,6 +11,7 @@ import {
   canonicalPartyPlatform,
 } from "@/lib/countries/ter/politics/rules";
 import { planNpcWhipRecommendation, type NpcWhipChoice } from "./npcLegislativeRules";
+import { finite, toObjectId } from "./npcHostUtils";
 
 export interface NpcWhipRecommendationInput {
   now: Date;
@@ -28,14 +29,6 @@ export interface NpcWhipRecommendationResult {
 }
 
 const OPEN_BILL_STATUSES = ["proposed", "active", "active_both", "active_other"];
-
-function finite(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function toObjectId(value: unknown): ObjectId | null {
-  return value instanceof ObjectId ? value : null;
-}
 
 function recommendationId(party: string, billId: ObjectId, turn: number, choice: string): ObjectId {
   return new ObjectId(

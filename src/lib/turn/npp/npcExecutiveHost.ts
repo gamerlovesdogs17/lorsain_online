@@ -7,12 +7,16 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import {
   billSignalFromProvision,
   canonicalPartyPlatform,
+  platformStance,
+  type PlatformPositions,
 } from "@/lib/countries/ter/politics/rules";
 import { readTerenaConstitutionalOrder } from "@/lib/countries/ter/constitutionalAmendments";
 import { terenaVetoOverrideFraction } from "@/lib/countries/ter/rules/constitutionalLaw";
 import { TER_CONFIG } from "@/lib/countries/ter/institutionsFacts";
 import { planNpcPresidentialDecision } from "@/lib/countries/ter/rules/npcPoliticalStrategy";
 import { executePresidentialBillAction } from "@/lib/presidentialBillAction";
+import { designateTerenaPriority } from "@/lib/countries/ter/legislature/priority";
+import { finite, toObjectId } from "./npcHostUtils";
 
 export interface NpcPresidentialDecisionInput {
   now: Date;
@@ -25,14 +29,6 @@ export interface NpcPresidentialDecisionResult {
   signed: number;
   vetoed: number;
   skipped: number;
-}
-
-function finite(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function toObjectId(value: unknown): ObjectId | null {
-  return value instanceof ObjectId ? value : null;
 }
 
 type SignalProvision = Parameters<typeof billSignalFromProvision>[0];
@@ -192,5 +188,130 @@ export async function processNpcPresidentialBillDecisions(
     if (plan.decision === "sign") result.signed++;
     else result.vetoed++;
   }
+  return result;
+}
+
+export interface NpcPresidentialPriorityInput {
+  now: Date;
+  currentTurn: number;
+  maxBills?: number;
+}
+
+export interface NpcPresidentialPriorityResult {
+  considered: number;
+  designated: number;
+  skipped: number;
+}
+
+/**
+ * Bounded NPC presidential priority designation before the Speaker schedules
+ * pending Assembly business. Uses the same priority command and yearly limit
+ * as a human President and never touches a human-held presidency.
+ */
+export async function processNpcPresidentialPriorities(
+  db: Db,
+  input: NpcPresidentialPriorityInput
+): Promise<NpcPresidentialPriorityResult> {
+  const result: NpcPresidentialPriorityResult = { considered: 0, designated: 0, skipped: 0 };
+  if (!Number.isFinite(input.now.getTime()) || !Number.isSafeInteger(input.currentTurn)) {
+    return result;
+  }
+  const president = await electedOfficialsCollection<Document>(db).findOne(
+    {
+      countryId: "TER",
+      officeType: "president",
+      isNPP: true,
+      nppId: { $ne: null },
+    },
+    { projection: { nppId: 1, party: 1 } }
+  );
+  const presidentNppId = toObjectId(president?.nppId);
+  if (!president || !presidentNppId) return result;
+  const npp = await nppsCollection<Document>(db).findOne(
+    { _id: presidentNppId },
+    { projection: { retiredAt: 1 } }
+  );
+  if (!npp || npp.retiredAt != null) return result;
+
+  const maxBills = Math.max(1, Math.min(Math.floor(finite(input.maxBills, 1)), 3));
+  const [party, bills] = await Promise.all([
+    politicalPartiesCollection<Document>(db).findOne(
+      { countryId: "TER", sequentialId: Number(president.party) },
+      { projection: { issuePositions: 1, canonicalPartyId: 1 } }
+    ),
+    billsCollection<Document>(db)
+      .find(
+        {
+          countryId: "TER",
+          status: "proposed",
+          floorLeadershipGate: true,
+          originChamber: "terAssembly",
+          currentChamber: "terAssembly",
+          terenaPriority: { $exists: false },
+        },
+        { projection: { _id: 1, proposedAt: 1, provisions: 1, legislationTypeId: 1 } }
+      )
+      .sort({ proposedAt: 1, _id: 1 })
+      .limit(maxBills)
+      .toArray(),
+  ]);
+  if (bills.length === 0) return result;
+  const platform: PlatformPositions =
+    party?.issuePositions && typeof party.issuePositions === "object"
+      ? (party.issuePositions as PlatformPositions)
+      : party?.canonicalPartyId
+        ? canonicalPartyPlatform(String(party.canonicalPartyId))
+        : {};
+
+  const typeIds = new Set<string>();
+  for (const bill of bills) {
+    if (typeof bill.legislationTypeId === "string") typeIds.add(bill.legislationTypeId);
+    for (const provision of (bill.provisions ?? []) as Array<{ legislationTypeId?: unknown }>) {
+      if (typeof provision?.legislationTypeId === "string") {
+        typeIds.add(provision.legislationTypeId);
+      }
+    }
+  }
+  const typeDocs = typeIds.size
+    ? await legislationTypesCollection<Document>(db)
+        .find({ _id: { $in: [...typeIds] } } as never, {
+          projection: { _id: 1, policyOptions: 1 },
+        })
+        .toArray()
+    : [];
+  const typeById = new Map(typeDocs.map((row) => [String(row._id), row]));
+  const optionsByTypeId: Record<string, SignalOption> = {};
+  for (const row of typeDocs) {
+    optionsByTypeId[String(row._id)] = row.policyOptions as SignalOption;
+  }
+
+  const ranked = bills
+    .map((bill) => {
+      result.considered++;
+      const signal = billSignalFromProvision(
+        bill.provisions as SignalProvision,
+        typeById.get(String(bill.legislationTypeId))?.policyOptions as SignalOption,
+        optionsByTypeId
+      );
+      const alignment = signal ? platformStance(platform, signal).alignment : 0;
+      return { bill, alignment };
+    })
+    .filter((row) => row.alignment > 0.12)
+    .sort(
+      (a, b) => b.alignment - a.alignment || String(a.bill._id).localeCompare(String(b.bill._id))
+    );
+  const chosen = ranked[0];
+  if (!chosen) {
+    result.skipped++;
+    return result;
+  }
+  const outcome = await designateTerenaPriority(db, {
+    billId: chosen.bill._id as ObjectId,
+    actorId: presidentNppId,
+    actorKind: "npp",
+    now: input.now,
+  });
+  if (outcome.status === 200) result.designated++;
+  else result.skipped++;
   return result;
 }

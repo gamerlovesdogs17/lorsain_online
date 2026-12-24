@@ -1,6 +1,7 @@
 import { ObjectId, type Db, type Document } from "mongodb";
 import { describe, expect, it } from "vitest";
-import { processNpcBillCoalitions, processNpcCommitteeAmendments } from "./npcCoalitionHost";
+import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemoryDb";
+import { processNpcBillCoalitions } from "./npcCoalitionHost";
 
 function getPath(doc: Document, key: string): unknown {
   return key.split(".").reduce<unknown>((value, part) => {
@@ -390,45 +391,140 @@ describe("processNpcBillCoalitions", () => {
   });
 });
 
-describe("processNpcCommitteeAmendments", () => {
-  it("adds amendment text only to NPC committee reviews that recommended an amendment", async () => {
-    const { db, writes } = fakeDb({
-      terenaAssemblyCommittees: [
+const FISCAL_OPTIONS = [
+  { id: "l0", name: "No Fiscal Rule", effectDirection: -1, economic: -3, social: 0 },
+  { id: "l1", name: "Debt Ceiling", effectDirection: -1, economic: -1.5, social: 0 },
+  { id: "l2", name: "Medium-Term Framework", effectDirection: 0, economic: 0, social: 0 },
+  { id: "l3", name: "Stabilising Rule", effectDirection: 1, economic: 1.5, social: 0 },
+  { id: "l4", name: "Constitutional Budget Rule", effectDirection: 1, economic: 3, social: 0 },
+];
+
+function seedFiscalBill(overrides: Record<string, unknown> = {}) {
+  const { db, memory } = createTransactionalMemoryDb();
+  const billId = new ObjectId();
+  const partnerNppId = new ObjectId();
+  memory.seed("electedOfficials", [
+    {
+      _id: new ObjectId(),
+      countryId: "TER",
+      officeType: "terAssembly",
+      party: "1",
+      seatsHeld: 180,
+    },
+    {
+      _id: new ObjectId(),
+      countryId: "TER",
+      officeType: "terAssembly",
+      party: "4",
+      nppId: partnerNppId,
+      isNPP: true,
+      seatsHeld: 30,
+    },
+  ]);
+  memory.seed("politicalParties", [
+    {
+      sequentialId: 1,
+      countryId: "TER",
+      name: "Labour Party",
+      issuePositions: LEFT,
+      chairNppId: null,
+    },
+    {
+      sequentialId: 4,
+      countryId: "TER",
+      name: "Green Party",
+      issuePositions: LEFT,
+      chairNppId: partnerNppId,
+    },
+  ]);
+  memory.seed("npps", [
+    {
+      _id: partnerNppId,
+      countryId: "TER",
+      retiredAt: null,
+      name: "Mira Sol",
+      party: "4",
+      sequentialId: 4,
+    },
+  ]);
+  memory.seed("legislationTypes", [
+    { _id: "ter.economy.fiscal.primary", policyOptions: FISCAL_OPTIONS },
+  ]);
+  memory.seed("bills", [
+    {
+      _id: billId,
+      countryId: "TER",
+      status: "active",
+      title: "Budget Funding Act",
+      category: "economics",
+      sponsorParty: "1",
+      proposedAt: new Date("2026-12-20T00:00:00Z"),
+      votes: {},
+      votesFor: 0,
+      votesAgainst: 0,
+      votesAbstain: 0,
+      provisions: [
         {
-          _id: "finance-budget",
-          name: "Finance and Budget",
-          updatedAt: new Date("2026-12-23T00:00:00Z"),
-          members: [
-            { memberId: "npp:1", isNPP: true, party: "1", partyName: "Labour Party" },
-            { memberId: "player:1", isNPP: false, party: "2", partyName: "Opposition Party" },
-          ],
-          reviews: [
-            {
-              billId: new ObjectId().toHexString(),
-              billTitle: "Hospital Funding Act",
-              memberId: "npp:1",
-              recommendation: "recommend_amend",
-            },
-            {
-              billId: new ObjectId().toHexString(),
-              billTitle: "Tax Review Act",
-              memberId: "player:1",
-              recommendation: "recommend_amend",
-            },
-          ],
+          type: "policy",
+          legislationTypeId: "ter.economy.fiscal.primary",
+          policyOptionId: "l3",
+          effectDirection: 1,
+          economic: 1.5,
+          social: 0,
+          policyOptionNameSnapshot: "Stabilising Rule",
+          currentPolicyOptionIdSnapshot: "l0",
+          currentPolicyOptionNameSnapshot: "No Fiscal Rule",
         },
       ],
-    });
-    const result = await processNpcCommitteeAmendments(db, {
+      ...overrides,
+    },
+  ]);
+  return { db, memory, billId, partnerNppId };
+}
+
+describe("coalition bargaining provision changes", () => {
+  it("applies the agreed amendment to the bill provision before any vote", async () => {
+    const { db, billId } = seedFiscalBill();
+    const result = await processNpcBillCoalitions(db, {
       now: new Date("2026-12-24T00:00:00Z"),
       currentTurn: 3,
     });
-    expect(result.amended).toBe(1);
-    expect(writes).toHaveLength(1);
-    const op = writes[0]!.ops[0] as { updateOne: { update: { $set: Document } } };
-    const set = op.updateOne.update.$set;
-    const reviews = set.reviews as Document[];
-    expect((reviews[0]!.amendment as Document).text).toContain("Finance and Budget");
-    expect(reviews[1]!.amendment).toBeUndefined();
+    expect(result.coSponsorships).toBe(1);
+    expect(result.provisionAmendments).toBe(1);
+    const bill = await db.collection("bills").findOne({ _id: billId });
+    const provision = (bill?.provisions as Document[])[0]!;
+    expect(provision.policyOptionId).toBe("l2");
+    expect(provision.effectDirection).toBe(0);
+    expect(provision.economic).toBe(0);
+    expect(provision.policyOptionNameSnapshot).toBe("Medium-Term Framework");
+    expect(provision.currentPolicyOptionIdSnapshot).toBe("l0");
+    expect(bill?.effectDirection).toBe(0);
+    const bargain = (bill?.npcBargains as Document[])[0]!;
+    expect(bargain.appliedChange).toMatchObject({
+      legislationTypeId: "ter.economy.fiscal.primary",
+      fromOptionId: "l3",
+      toOptionId: "l2",
+      fromOptionName: "Stabilising Rule",
+      toOptionName: "Medium-Term Framework",
+    });
+    expect(String((bargain.amendment as Document).text)).toContain("Agreed provision change");
+  });
+
+  it("keeps provisions unchanged when a vote is already recorded", async () => {
+    const { db, billId } = seedFiscalBill({
+      votesFor: 1,
+      votes: { "npp:1": "for" },
+    });
+    const result = await processNpcBillCoalitions(db, {
+      now: new Date("2026-12-24T00:00:00Z"),
+      currentTurn: 3,
+    });
+    expect(result.coSponsorships).toBe(1);
+    expect(result.provisionAmendments).toBe(0);
+    const bill = await db.collection("bills").findOne({ _id: billId });
+    expect((bill?.provisions as Document[])[0]!.policyOptionId).toBe("l3");
+    const bargain = (bill?.npcBargains as Document[])[0]!;
+    expect(bargain.appliedChange).toBeUndefined();
+    expect(String((bargain.amendment as Document).text)).not.toContain("Agreed provision change");
   });
 });

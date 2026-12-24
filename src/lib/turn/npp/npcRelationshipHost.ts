@@ -6,6 +6,7 @@ import {
   relationshipMemorySummary,
   type NpcMemoryEntry,
 } from "./npcRelationshipRules";
+import { finite } from "./npcHostUtils";
 
 export interface NpcRelationshipHostInput {
   now: Date;
@@ -25,10 +26,6 @@ export interface NpcRelationshipHostResult {
 
 const MEMORY_LIMIT = 16;
 const ACTIVITY_LIMIT = 12;
-
-function finite(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
 
 function stableHash(text: string): number {
   let value = 2166136261;

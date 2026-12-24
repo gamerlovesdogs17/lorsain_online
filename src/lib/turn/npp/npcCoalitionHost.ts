@@ -1,16 +1,20 @@
 import { ObjectId, type AnyBulkWriteOperation, type Db, type Document } from "mongodb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
-import { terenaAssemblyCommitteesCollection } from "@/lib/db/repositories/terenaAssemblyCommittees";
-import { TERENA_COMMITTEE_IDS } from "@/lib/countries/ter/legislature/committees/rules";
 import { terenaDutyIsSuspended } from "@/lib/countries/ter/rules/actingDuties";
 import {
   chooseNpcAmendmentConcern,
   planNpcCoSponsorship,
   proposeNpcCommitteeAmendment,
 } from "@/lib/countries/ter/rules/npcPoliticalStrategy";
+import {
+  planNpcCoalitionProvisionAmendment,
+  type CoalitionPolicyOptionLike,
+} from "@/lib/countries/ter/rules/coalitionAmendment";
+import { finite, shortText, toObjectId } from "./npcHostUtils";
 
 // The human co-sponsor command accepts only proposed or active bills.
 const OPEN_BILL_STATUSES = ["proposed", "active"];
@@ -25,20 +29,8 @@ export interface NpcBillCoalitionInput {
 export interface NpcBillCoalitionResult {
   billsConsidered: number;
   coSponsorships: number;
+  provisionAmendments: number;
   skipped: number;
-}
-
-function finite(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function toObjectId(value: unknown): ObjectId | null {
-  return value instanceof ObjectId ? value : null;
-}
-
-function shortText(value: string, max: number): string {
-  const trimmed = value.trim().replace(/\s+/g, " ");
-  return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max - 3).trimEnd()}...`;
 }
 
 interface NpcParty {
@@ -55,11 +47,23 @@ function partyPlatform(party: Document | undefined): Record<string, number> {
     : {};
 }
 
+function zeroRecordedVotes(bill: Document): boolean {
+  return (
+    finite(bill.votesFor) === 0 &&
+    finite(bill.votesAgainst) === 0 &&
+    finite(bill.votesAbstain) === 0 &&
+    (!bill.votes || typeof bill.votes !== "object" || Object.keys(bill.votes).length === 0)
+  );
+}
+
 /**
  * Bounded NPC bargaining: a partner party whose platform is close to the
  * sponsor joins a live bill as a seated Assembly member co-sponsor and records
- * the committee amendment it asks for in return. Each bill gets at most one new
- * partner per turn, and an existing partner is never duplicated.
+ * the committee amendment it asks for in return. When the amendment asks to
+ * limit cost or narrow scope, the agreed compromise also moves the bill's
+ * policy provision to a compatible, more moderate option from the law
+ * catalogue before any vote is recorded. Each bill gets at most one new partner
+ * per turn and an existing partner is never duplicated.
  */
 export async function processNpcBillCoalitions(
   db: Db,
@@ -68,6 +72,7 @@ export async function processNpcBillCoalitions(
   const result: NpcBillCoalitionResult = {
     billsConsidered: 0,
     coSponsorships: 0,
+    provisionAmendments: 0,
     skipped: 0,
   };
   if (!Number.isFinite(input.now.getTime()) || !Number.isSafeInteger(input.currentTurn)) {
@@ -158,9 +163,15 @@ export async function processNpcBillCoalitions(
         projection: {
           _id: 1,
           title: 1,
+          category: 1,
           sponsorParty: 1,
           npcCoSponsors: 1,
           proposedAt: 1,
+          provisions: 1,
+          votes: 1,
+          votesFor: 1,
+          votesAgainst: 1,
+          votesAbstain: 1,
         },
       }
     )
@@ -169,7 +180,30 @@ export async function processNpcBillCoalitions(
     .toArray();
   if (bills.length === 0) return result;
 
+  const typeIds = new Set<string>();
+  for (const bill of bills) {
+    for (const provision of (bill.provisions ?? []) as Array<{ legislationTypeId?: unknown }>) {
+      if (typeof provision?.legislationTypeId === "string") {
+        typeIds.add(provision.legislationTypeId);
+      }
+    }
+  }
+  const optionsByTypeId: Record<string, CoalitionPolicyOptionLike[]> = {};
+  if (typeIds.size > 0) {
+    const typeDocs = await legislationTypesCollection<Document>(db)
+      .find({ _id: { $in: [...typeIds] } } as never, {
+        projection: { _id: 1, policyOptions: 1 },
+      })
+      .toArray();
+    for (const row of typeDocs) {
+      optionsByTypeId[String(row._id)] = Array.isArray(row.policyOptions)
+        ? (row.policyOptions as CoalitionPolicyOptionLike[])
+        : [];
+    }
+  }
+
   const ops: AnyBulkWriteOperation<Document>[] = [];
+  const amendedBillIds: ObjectId[] = [];
   for (const bill of bills) {
     result.billsConsidered++;
     const sponsorParty = typeof bill.sponsorParty === "string" ? bill.sponsorParty : "";
@@ -219,13 +253,76 @@ export async function processNpcBillCoalitions(
       continue;
     }
     const billTitle = String(bill.title ?? "this bill");
-    const concern = chooseNpcAmendmentConcern("Assembly committee", billTitle);
+    const concern = chooseNpcAmendmentConcern(
+      `Assembly committee ${String(bill.category ?? "")}`,
+      billTitle
+    );
     const amendment = proposeNpcCommitteeAmendment({
       billTitle,
       committeeName: "relevant Assembly committee",
       partyName: chosen.partner.name,
       concern,
     });
+    const plan = planNpcCoalitionProvisionAmendment({
+      concern,
+      provisions: bill.provisions as unknown[] | undefined,
+      optionsByTypeId,
+    });
+    let provisionFields: Document | null = null;
+    if (plan && zeroRecordedVotes(bill)) {
+      const provisions = [...((bill.provisions ?? []) as Document[])];
+      const prior = (provisions[plan.provisionIndex] ?? {}) as Document;
+      const next: Document = {
+        ...prior,
+        policyOptionId: plan.to.optionId,
+        effectDirection: plan.to.effectDirection,
+        economic: plan.to.economic,
+        social: plan.to.social,
+        policyOptionNameSnapshot: plan.to.name,
+      };
+      if (plan.to.explanation) next.policyOptionExplanationSnapshot = plan.to.explanation;
+      else delete next.policyOptionExplanationSnapshot;
+      provisions[plan.provisionIndex] = next;
+      provisionFields = { provisions };
+      if (plan.provisionIndex === 0) {
+        provisionFields.legislationTypeId = plan.legislationTypeId;
+        provisionFields.effectDirection = plan.to.effectDirection;
+      }
+      amendedBillIds.push(bill._id as ObjectId);
+    }
+    const amendmentText = provisionFields
+      ? shortText(
+          `${amendment.text} Agreed provision change: ${plan!.from.name} becomes ${plan!.to.name}.`,
+          900
+        )
+      : amendment.text;
+    const bargain: Document = {
+      party: chosen.party,
+      partyName: chosen.partner.name,
+      leaderNppId: leader._id,
+      leaderName: String(leader.name ?? "Assembly member"),
+      amendment: {
+        title: shortText(amendment.title, 120),
+        text: amendmentText,
+      },
+      status: "agreed",
+      agreedTurn: input.currentTurn,
+      agreedAt: input.now,
+      ...(provisionFields && plan
+        ? {
+            appliedChange: {
+              legislationTypeId: plan.legislationTypeId,
+              fromOptionId: plan.from.optionId,
+              fromOptionName: plan.from.name,
+              toOptionId: plan.to.optionId,
+              toOptionName: plan.to.name,
+              effectDirection: plan.to.effectDirection,
+              economic: plan.to.economic,
+              social: plan.to.social,
+            },
+          }
+        : {}),
+    };
     const update: Document = {
       $push: {
         npcCoSponsors: {
@@ -236,21 +333,9 @@ export async function processNpcBillCoalitions(
           addedTurn: input.currentTurn,
           addedAt: input.now,
         },
-        npcBargains: {
-          party: chosen.party,
-          partyName: chosen.partner.name,
-          leaderNppId: leader._id,
-          leaderName: String(leader.name ?? "Assembly member"),
-          amendment: {
-            title: shortText(amendment.title, 120),
-            text: amendment.text,
-          },
-          status: "agreed",
-          agreedTurn: input.currentTurn,
-          agreedAt: input.now,
-        },
+        npcBargains: bargain,
       },
-      $set: { updatedAt: input.now },
+      $set: { updatedAt: input.now, ...(provisionFields ?? {}) },
     };
     ops.push({
       updateOne: {
@@ -259,6 +344,14 @@ export async function processNpcBillCoalitions(
           countryId: "TER",
           status: { $in: OPEN_BILL_STATUSES },
           "npcCoSponsors.party": { $ne: chosen.party },
+          ...(provisionFields
+            ? {
+                votesFor: 0,
+                votesAgainst: 0,
+                votesAbstain: 0,
+                "npcBargains.appliedChange": { $exists: false },
+              }
+            : {}),
         },
         update,
       },
@@ -267,114 +360,12 @@ export async function processNpcBillCoalitions(
   if (ops.length > 0) {
     const writeResult = await billsCollection<Document>(db).bulkWrite(ops, { ordered: false });
     result.coSponsorships = writeResult.matchedCount;
-  }
-  return result;
-}
-
-interface TerenaCommitteeRecord extends Document {
-  _id: string;
-  name?: unknown;
-  members?: unknown;
-  reviews?: unknown;
-  updatedAt?: Date;
-}
-
-export interface NpcCommitteeAmendmentInput {
-  now: Date;
-  currentTurn: number;
-  maxReviews?: number;
-}
-
-export interface NpcCommitteeAmendmentResult {
-  scanned: number;
-  amended: number;
-  skipped: number;
-}
-
-/**
- * Fill the amendment text left open by an NPC committee review that
- * recommended an amendment. Human reviews are identified by member record and
- * never changed.
- */
-export async function processNpcCommitteeAmendments(
-  db: Db,
-  input: NpcCommitteeAmendmentInput
-): Promise<NpcCommitteeAmendmentResult> {
-  const result: NpcCommitteeAmendmentResult = { scanned: 0, amended: 0, skipped: 0 };
-  if (!Number.isFinite(input.now.getTime()) || !Number.isSafeInteger(input.currentTurn)) {
-    return result;
-  }
-  const docs = await terenaAssemblyCommitteesCollection<TerenaCommitteeRecord>(db)
-    .find({ _id: { $in: [...TERENA_COMMITTEE_IDS] } } as never, {
-      projection: { _id: 1, name: 1, members: 1, reviews: 1, updatedAt: 1 },
-    })
-    .toArray();
-  if (docs.length === 0) return result;
-  const maxReviews = Math.max(1, Math.min(Math.floor(finite(input.maxReviews, 4)), 12));
-  let remaining = maxReviews;
-  const ops: AnyBulkWriteOperation<TerenaCommitteeRecord>[] = [];
-  let pendingSkipped = 0;
-
-  for (const doc of docs) {
-    if (remaining <= 0) break;
-    const members = Array.isArray(doc.members)
-      ? (doc.members as Array<{
-          memberId?: unknown;
-          isNPP?: unknown;
-          party?: unknown;
-          partyName?: unknown;
-        }>)
-      : [];
-    const reviews = Array.isArray(doc.reviews)
-      ? (doc.reviews as Array<{
-          billId?: unknown;
-          billTitle?: unknown;
-          memberId?: unknown;
-          recommendation?: unknown;
-          amendment?: unknown;
-        }>)
-      : [];
-    if (reviews.length === 0) continue;
-    let added = 0;
-    const nextReviews = reviews.map((review) => {
-      if (remaining <= 0 || !review || typeof review !== "object") return review;
-      result.scanned++;
-      if (review.recommendation !== "recommend_amend" || review.amendment) return review;
-      const member = members.find((row) => String(row.memberId) === String(review.memberId));
-      if (!member || member.isNPP !== true) {
-        result.skipped++;
-        return review;
-      }
-      const title = String(doc.name ?? "Assembly committee");
-      const billTitle = String(review.billTitle ?? "this bill");
-      const amendment = proposeNpcCommitteeAmendment({
-        billTitle,
-        committeeName: title,
-        partyName: String(member.partyName ?? member.party ?? "Assembly member"),
-        concern: chooseNpcAmendmentConcern(title, billTitle),
+    if (amendedBillIds.length > 0) {
+      result.provisionAmendments = await billsCollection<Document>(db).countDocuments({
+        _id: { $in: amendedBillIds },
+        "npcBargains.appliedChange": { $exists: true },
       });
-      added++;
-      remaining--;
-      return { ...review, amendment };
-    });
-    if (added === 0) continue;
-    pendingSkipped += added;
-    ops.push({
-      updateOne: {
-        filter: {
-          _id: doc._id,
-          ...(doc.updatedAt instanceof Date ? { updatedAt: doc.updatedAt } : {}),
-        },
-        update: { $set: { reviews: nextReviews, updatedAt: input.now } },
-      },
-    });
-  }
-  if (ops.length > 0) {
-    const writeResult = await terenaAssemblyCommitteesCollection<TerenaCommitteeRecord>(
-      db
-    ).bulkWrite(ops, { ordered: false });
-    result.amended += writeResult.matchedCount;
-    result.skipped += pendingSkipped - writeResult.matchedCount;
+    }
   }
   return result;
 }

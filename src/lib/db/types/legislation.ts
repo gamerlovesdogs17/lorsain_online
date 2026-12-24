@@ -540,6 +540,17 @@ export interface Bill {
     status: "agreed";
     agreedTurn: number;
     agreedAt: Date;
+    /** Present when the agreement moved the bill's policy provision to another option. */
+    appliedChange?: {
+      legislationTypeId: string;
+      fromOptionId: string;
+      fromOptionName: string;
+      toOptionId: string;
+      toOptionName: string;
+      effectDirection: number;
+      economic: number;
+      social: number;
+    };
   }[];
   status: BillStatus;
   /** Native chamber leadership schedules bills carrying this gate. */
