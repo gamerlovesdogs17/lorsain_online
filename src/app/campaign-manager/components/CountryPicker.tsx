@@ -9,18 +9,17 @@ import { campaignManagerHref } from "@/lib/campaignManager/links";
 import { EYEBROW } from "../ui";
 
 /**
- * The country whose races Campaign Manager shows. Any playable country can be
- * viewed; choosing one reloads the page for it, so the race types, regions and
- * map follow. Entering a race stays limited to the player's home region.
+ * The country whose races Campaign Manager shows. A world with one playable
+ * country has nothing to choose, so the selector is hidden and no disabled
+ * country is offered as an option.
  */
 export function CountryPicker({ countryId }: { countryId: string }) {
   const t = useTranslations("elections.campaignManager.finder");
   const router = useRouter();
   const countries = useEnabledCountries();
   const nameOf = useCountryDisplayName();
-  const options = countries.includes(countryId as CountryId)
-    ? countries
-    : [countryId as CountryId, ...countries];
+  if (countries.length <= 1) return null;
+  const currentEnabled = countries.includes(countryId as CountryId);
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
       <span style={EYEBROW}>{t("country")}</span>
@@ -33,7 +32,12 @@ export function CountryPicker({ countryId }: { countryId: string }) {
           }
         }}
       >
-        {options.map((id) => (
+        {!currentEnabled && (
+          <option value={countryId} disabled>
+            {nameOf(countryId as CountryId)}
+          </option>
+        )}
+        {countries.map((id) => (
           <option key={id} value={id}>
             {nameOf(id)}
           </option>

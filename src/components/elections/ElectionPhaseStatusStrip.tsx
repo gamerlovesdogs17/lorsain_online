@@ -39,57 +39,87 @@ export function ElectionPhaseStatusStrip({
   // for display so we don't render "Opens in Ended".
   const isUpcoming = phaseStatus.status === "upcoming" && primaryOpensTimer.urgency !== "ended";
 
-  // Absolute deadlines must render through <LocalTime>: this strip is
-  // server-rendered on /country/[code]/elections, and formatting with the
-  // host's locale/timezone (clock.formatAbsoluteDeadline → toLocaleString)
-  // produced different SSR vs client text (React #418).
-  // <LocalTime> emits a deterministic UTC string on SSR + first client render,
-  // then swaps to the viewer's local time after mount. `toAbsoluteWallClock`
-  // keeps the cron-drift shift the old string had.
+  // Deadlines in <LocalTime> stay hydration-safe; the game year beside them
+  // names the fictional calendar so it is not read as a real-world date.
   const absoluteDeadline = (value: string | null | undefined) => {
     const shifted = clock.toAbsoluteWallClock(value ?? null);
     return shifted ? <LocalTime value={shifted} /> : null;
   };
+  const primaryDeadlineValue = isUpcoming ? phaseStatus.startTime : phaseStatus.primaryEndTime;
+  const primaryYear = clock.formatYear(primaryDeadlineValue);
+  const electionYear = clock.formatYear(phaseStatus.endTime);
+  const primaryDeadline = absoluteDeadline(primaryDeadlineValue);
+  const electionDeadline = absoluteDeadline(phaseStatus.endTime);
 
   return (
-    <div
-      className={`grid grid-cols-2 gap-4 rounded-lg border border-card-border/40 bg-card-muted/50 p-3 ${className}`.trim()}
+    <section
+      aria-label={`${t("phaseStrip.primaryElection")} / ${t("phaseStrip.generalElection")}`}
+      className={`rounded-lg border border-card-border/40 bg-card-muted/50 p-3 ${className}`.trim()}
     >
-      <div className="space-y-1">
-        <div className="text-body-sm font-medium text-muted">{t("phaseStrip.primaryElection")}</div>
-        {isUpcoming ? (
-          <div className="text-body font-medium text-blue-400">
-            {t("phaseStrip.opensIn", { time: primaryOpensTimer.text })}
+      {clock.isPaused && (
+        <p className="mb-2 text-body-sm font-medium text-warning">{t("phaseStrip.paused")}</p>
+      )}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="min-w-0 space-y-1">
+          <div className="text-body-sm font-medium text-muted">
+            {t("phaseStrip.primaryElection")}
           </div>
-        ) : (
-          <div
-            className={`text-body font-medium ${
-              primaryTimer.urgency === "paused"
-                ? "text-purple-400"
-                : primaryEnded
-                  ? "text-muted"
-                  : "text-blue-400"
-            }`}
-          >
-            {primaryEnded
-              ? t("phaseStrip.completed")
-              : t("phaseStrip.endsIn", { time: primaryTimer.text })}
-          </div>
-        )}
-        <div className="text-body-sm text-muted/60">
-          {isUpcoming && phaseStatus.startTime
-            ? absoluteDeadline(phaseStatus.startTime)
-            : absoluteDeadline(phaseStatus.primaryEndTime)}
+          {isUpcoming ? (
+            <div className="break-words text-body font-medium text-blue-400">
+              {t("phaseStrip.opensIn", { time: primaryOpensTimer.text })}
+            </div>
+          ) : (
+            <div
+              className={`break-words text-body font-medium ${
+                primaryTimer.urgency === "paused"
+                  ? "text-purple-400"
+                  : primaryEnded
+                    ? "text-muted"
+                    : "text-blue-400"
+              }`}
+            >
+              {primaryEnded
+                ? t("phaseStrip.completed")
+                : t("phaseStrip.endsIn", { time: primaryTimer.text })}
+            </div>
+          )}
+          {(primaryYear != null || primaryDeadline) && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-body-sm text-muted/80">
+              {primaryYear != null && (
+                <span>{t("phaseStrip.fictionalYear", { year: primaryYear })}</span>
+              )}
+              {primaryDeadline && (
+                <span>
+                  {t("phaseStrip.clockDeadline")} {primaryDeadline}
+                </span>
+              )}
+            </div>
+          )}
         </div>
-      </div>
 
-      <div className="space-y-1 border-l border-card-border/40 pl-4">
-        <div className="text-body-sm font-medium text-muted">{t("phaseStrip.generalElection")}</div>
-        <div className={`text-body font-medium ${getTimerUrgencyStyle(electionTimer.urgency)}`}>
-          {t("phaseStrip.endsIn", { time: electionTimer.text })}
+        <div className="min-w-0 space-y-1 border-t border-card-border/40 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+          <div className="text-body-sm font-medium text-muted">
+            {t("phaseStrip.generalElection")}
+          </div>
+          <div
+            className={`break-words text-body font-medium ${getTimerUrgencyStyle(electionTimer.urgency)}`}
+          >
+            {t("phaseStrip.endsIn", { time: electionTimer.text })}
+          </div>
+          {(electionYear != null || electionDeadline) && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-body-sm text-muted/80">
+              {electionYear != null && (
+                <span>{t("phaseStrip.fictionalYear", { year: electionYear })}</span>
+              )}
+              {electionDeadline && (
+                <span>
+                  {t("phaseStrip.clockDeadline")} {electionDeadline}
+                </span>
+              )}
+            </div>
+          )}
         </div>
-        <div className="text-body-sm text-muted/60">{absoluteDeadline(phaseStatus.endTime)}</div>
       </div>
-    </div>
+    </section>
   );
 }

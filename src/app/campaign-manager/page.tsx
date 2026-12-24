@@ -7,7 +7,11 @@ import { getCountryConfig, type CountryId } from "@/lib/constants/countries";
 import { loadCountryNameOverrides } from "@/lib/country/countryIdentity";
 import { getGameStatePreset } from "@/lib/db/collections/gameState";
 import { ObjectId } from "mongodb";
-import { campaignManagerCountry, presidentialRedirect } from "@/lib/campaignManager/links";
+import {
+  campaignManagerCountry,
+  campaignManagerDefaultCountry,
+  presidentialRedirect,
+} from "@/lib/campaignManager/links";
 import { parseCampaignManagerParams } from "@/lib/campaignManager/linkParams";
 import {
   campaignManagerCountryView,
@@ -17,6 +21,7 @@ import CampaignManagerClient from "./CampaignManagerClient";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { countryGameStatesCollection } from "@/lib/db/repositories/countryGameStates";
+import { getEnabledCountryIdsFromDb } from "@/lib/countryAccess";
 
 export const metadata: Metadata = { title: "Campaign Manager" };
 
@@ -34,8 +39,12 @@ export default async function CampaignManagerPage({
   const user = await getAuthUserWithCharacter();
   // Results stay public; only the action controls require a character.
   const character = user?.hasCharacter ? user.character : null;
-  const homeCountryId = (character?.countryId ?? "US") as CountryId;
   const db = await getDb();
+  const enabledCountries = await getEnabledCountryIdsFromDb(db).catch(() => [] as CountryId[]);
+  const homeCountryId = campaignManagerDefaultCountry(
+    character?.countryId,
+    enabledCountries
+  ) as CountryId;
   // Deep-link params (race, type, stage, region, year, party, country); junk is dropped.
   const { race, filter, country: countryParam } = parseCampaignManagerParams(await searchParams);
   // Links that know only a race id land here; the presidency has its own page.
@@ -48,9 +57,13 @@ export default async function CampaignManagerPage({
   const elsewhere = presidentialRedirect(linked);
   if (elsewhere) redirect(elsewhere);
 
-  // Any country's races can be viewed: a linked race opens in its own country.
+  // Any playable country's races can be viewed: a linked race opens in its own
+  // country, and an explicit country query is ignored when that country is not
+  // playable in this world.
   const wanted = campaignManagerCountry(homeCountryId, linked, countryParam) as CountryId;
-  const countryId = getCountryConfig(wanted) ? wanted : homeCountryId;
+  const playableWanted =
+    !countryParam || !!linked || enabledCountries.length === 0 || enabledCountries.includes(wanted);
+  const countryId = getCountryConfig(wanted) && playableWanted ? wanted : homeCountryId;
   if (filter.regionId && filter.regionId !== "ALL")
     filter.regionId = canonicalRegionId(countryId, filter.regionId);
   const [regions, preset, countryState, nameOverrides] = await Promise.all([

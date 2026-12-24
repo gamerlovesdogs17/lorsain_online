@@ -119,21 +119,29 @@ export default async function CampaignPage() {
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-lg w-full">
         <div className="rounded-xl border border-card-border bg-card p-8 text-center space-y-4">
-          <h1 className="text-heading font-bold text-foreground">No presidential campaign</h1>
+          <h1 className="text-heading font-bold text-foreground">No active campaign</h1>
           <p className="text-muted">
-            The campaign manager is a presidential-race feature. You are not currently running in a
-            presidential race or managing a presidential campaign.
+            You are not currently a candidate in an active race and you do not manage a campaign in
+            one.
           </p>
           <p className="text-body text-muted/70">
-            Campaign management becomes available when you&apos;re a candidate in a presidential
-            primary or general election, or are assigned as the campaign&apos;s manager.
+            Campaign management opens when you enter a race as a candidate or take charge of a
+            campaign. Campaign Manager lists every race you can enter or follow.
           </p>
-          <Link
-            href="/elections"
-            className="inline-block mt-4 px-6 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            View elections
-          </Link>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href="/campaign-manager"
+              className="inline-block px-6 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              Open Campaign Manager
+            </Link>
+            <Link
+              href="/elections"
+              className="inline-block px-6 py-2 rounded-lg border border-card-border text-foreground hover:bg-card-elevated transition-colors"
+            >
+              View elections
+            </Link>
+          </div>
         </div>
       </div>
     </div>

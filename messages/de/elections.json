@@ -71,7 +71,10 @@
       "generalElection": "Hauptwahl",
       "opensIn": "Öffnet in {time}",
       "endsIn": "Endet in {time}",
-      "completed": "Abgeschlossen"
+      "completed": "Abgeschlossen",
+      "fictionalYear": "Spieljahr {year}",
+      "clockDeadline": "Uhrzeitfrist",
+      "paused": "Welt pausiert"
     },
     "statePV": {
       "statePV": "Popular Vote",

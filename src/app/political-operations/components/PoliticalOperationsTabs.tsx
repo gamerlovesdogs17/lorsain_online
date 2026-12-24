@@ -1,8 +1,8 @@
 "use client";
 
-import { PILL_SHAPE, pillClass } from "@/components/ui/selectedState";
+import { pillClass } from "@/components/ui/selectedState";
 
-export type PoliticalOperationsTab = "overview" | "stateElection" | "presidentialElection";
+export type PoliticalOperationsTab = "overview" | "presidentialElection";
 
 interface Props {
   activeTab: PoliticalOperationsTab;
@@ -10,10 +10,9 @@ interface Props {
 }
 
 export function PoliticalOperationsTabs({ activeTab, onChange }: Props) {
-  const tabs: Array<{ id: PoliticalOperationsTab; label: string; disabled: boolean }> = [
-    { id: "overview", label: "Overview", disabled: false },
-    { id: "stateElection", label: "State election", disabled: true },
-    { id: "presidentialElection", label: "Presidential election", disabled: false },
+  const tabs: Array<{ id: PoliticalOperationsTab; label: string }> = [
+    { id: "overview", label: "Overview" },
+    { id: "presidentialElection", label: "Presidential election" },
   ];
 
   return (
@@ -23,14 +22,10 @@ export function PoliticalOperationsTabs({ activeTab, onChange }: Props) {
           key={t.id}
           role="tab"
           aria-selected={activeTab === t.id}
-          disabled={t.disabled}
-          onClick={() => !t.disabled && onChange(t.id)}
-          className={`shrink-0 whitespace-nowrap px-4 py-1.5 text-body ${
-            t.disabled
-              ? `${PILL_SHAPE} cursor-not-allowed text-muted/50`
-              : pillClass(activeTab === t.id)
-          }`}
-          title={t.disabled ? "Available in a future update" : undefined}
+          onClick={() => onChange(t.id)}
+          className={`shrink-0 whitespace-nowrap px-4 py-1.5 text-body ${pillClass(
+            activeTab === t.id
+          )}`}
         >
           {t.label}
         </button>

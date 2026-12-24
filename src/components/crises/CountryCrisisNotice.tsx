@@ -38,8 +38,8 @@ export async function CountryCrisisNotice({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-body font-semibold text-foreground">Active crises</p>
-        <Link className="text-body text-primary hover:underline" href="/world/crises">
-          Crisis board
+        <Link className="text-body text-primary hover:underline" href="/situation-room">
+          Situation Room
         </Link>
       </div>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body">
@@ -47,7 +47,7 @@ export async function CountryCrisisNotice({
           <li key={crisis._id.toString()}>
             <Link
               className="text-foreground underline underline-offset-2"
-              href={`/world/crises/${crisis._id.toString()}`}
+              href={`/situation-room?crisis=${crisis._id.toString()}`}
             >
               {crisis.name}
             </Link>

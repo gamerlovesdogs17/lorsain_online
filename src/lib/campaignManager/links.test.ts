@@ -3,6 +3,7 @@ import { buildRaceIndex } from "./rules/raceIndex";
 import { election } from "./rules/__fixtures__/election";
 import {
   campaignManagerCountry,
+  campaignManagerDefaultCountry,
   campaignManagerHref,
   campaignPageHref,
   raceCampaignHref,
@@ -195,6 +196,23 @@ describe("campaignManagerCountry", () => {
   it("uses a country param when no race is linked, else the player's own country", () => {
     expect(campaignManagerCountry("US", null, "JP")).toBe("JP");
     expect(campaignManagerCountry("US", null, null)).toBe("US");
+  });
+});
+
+describe("campaignManagerDefaultCountry", () => {
+  it("opens a single playable country without needing a character", () => {
+    expect(campaignManagerDefaultCountry(null, ["TER"])).toBe("TER");
+    expect(campaignManagerDefaultCountry(undefined, ["TER"])).toBe("TER");
+  });
+
+  it("keeps the character's home country in a multi-country world", () => {
+    expect(campaignManagerDefaultCountry("UK", ["US", "UK"])).toBe("UK");
+  });
+
+  it("falls back to the American map only when that country is playable", () => {
+    expect(campaignManagerDefaultCountry(null, ["US", "UK"])).toBe("US");
+    expect(campaignManagerDefaultCountry(null, ["CA", "UK"])).toBe("CA");
+    expect(campaignManagerDefaultCountry(null, [])).toBe("TER");
   });
 });
 

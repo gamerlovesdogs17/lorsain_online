@@ -42,5 +42,10 @@ describe("ElectionPhaseStatusStrip SSR determinism (React #418 regression)", () 
     // …showing the deterministic locale-pinned UTC string on the SSR pass.
     expect(html).toContain(formatStableUtc(endTime));
     expect(html).toContain(formatStableUtc(primaryEndTime));
+    // Labels resolve through the elections namespace, never as raw keys.
+    expect(html).toContain("Primary Election");
+    expect(html).toContain("General Election");
+    expect(html).not.toContain("phaseStrip.");
+    expect(html).toContain("Clock deadline");
   });
 });

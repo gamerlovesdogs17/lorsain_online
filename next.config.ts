@@ -387,15 +387,14 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        // The legacy world map and crisis routes were retired in favour of the
-        // Terena atlas and the player action board. Keep incoming links working.
+        // Old crisis links land on the canonical Situation Room.
         source: "/world/crises/:id",
-        destination: "/actions",
+        destination: "/situation-room?crisis=:id",
         permanent: false,
       },
       {
         source: "/world/crises",
-        destination: "/actions",
+        destination: "/situation-room",
         permanent: false,
       },
       {

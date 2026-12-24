@@ -15,6 +15,7 @@ export function terenaElectionRegionName(raw: string | null | undefined): string
   if (!raw) return null;
   const value = raw.trim();
   if (!value) return null;
+  if (isTerenaCountry(value.toUpperCase())) return "Terena";
   const province = TER_PROVINCE_NAMES.get(value.toUpperCase());
   if (province) return province;
   const constituency = resolveTerenaConstituencyName(value);

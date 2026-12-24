@@ -14,6 +14,9 @@ import {
 } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { ELECTIONS_NAV } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
+import { isTerenaCountry } from "@/lib/countries/ter/countryId";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { toElectionDisplay } from "@/lib/elections/electionDisplay";
@@ -332,15 +335,42 @@ export default function ElectionsClient({ code, initialElections }: ElectionsCli
     [countryId, filtered, code, manifestos]
   );
 
+  const isTerena = isTerenaCountry(countryId);
+
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className={isTerena ? "lr-page pb-16" : "min-h-screen bg-background pb-16"}>
       {confirmDialog}
-      <main className="mx-auto min-w-0 max-w-7xl space-y-8 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12">
+      <main
+        className={
+          isTerena
+            ? "lr-container mx-auto min-w-0 max-w-[1140px] space-y-6 overflow-x-hidden pb-10 pt-6 md:pt-8"
+            : "mx-auto min-w-0 max-w-7xl space-y-8 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-12"
+        }
+      >
         {loading ? (
           <ElectionsSkeleton />
         ) : (
           <>
-            <ElectionsHero countryName={countryName} summary={summary} showStats />
+            {isTerena ? (
+              <InstitutionalHeader
+                kicker="Republic of Terena · Elections"
+                title="Elections"
+                lede="Assembly, presidential and party contests. Pick an office, check the schedule and file to stand as a candidate."
+                emblem="elections"
+                tabs={ELECTIONS_NAV}
+                tabLabel="Elections sections"
+                stats={[
+                  { label: "Races", value: summary.total },
+                  { label: "Contested", value: `${summary.contested} of ${summary.total}` },
+                  {
+                    label: "Results archive",
+                    value: <Link href="/history#elections">Past results</Link>,
+                  },
+                ]}
+              />
+            ) : (
+              <ElectionsHero countryName={countryName} summary={summary} showStats />
+            )}
 
             {message && (
               <div className={`rounded-lg p-4 ${getMessageStyle(message)}`}>{message}</div>
@@ -466,10 +496,10 @@ export default function ElectionsClient({ code, initialElections }: ElectionsCli
 
             <div className="pt-2">
               <Link
-                href={`/country/${code.toLowerCase()}`}
+                href={isTerena ? "/politics" : `/country/${code.toLowerCase()}`}
                 className="text-body text-muted transition-colors hover:text-foreground"
               >
-                &larr; Back to {countryName}
+                &larr; Back to {isTerena ? "Politics" : countryName}
               </Link>
             </div>
           </>

@@ -11,12 +11,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 afterEach(cleanup);
 
-function renderPicker(current: string) {
+function renderPicker(current: string, enabled: CountryId[] = ["US", "UK", "JP"]) {
   renderWithElectionsMessages(
     <RegisteredCountriesProvider
       value={{
-        registered: ["US", "UK", "JP"] as CountryId[],
-        enabled: ["US", "UK", "JP"] as CountryId[],
+        registered: enabled,
+        enabled,
         preset: "1991-default",
         nameOverrides: {},
       }}
@@ -40,5 +40,19 @@ describe("CountryPicker", () => {
       target: { value: "UK" },
     });
     expect(push).toHaveBeenCalledWith("/campaign-manager?country=UK");
+  });
+
+  it("hides the selector when only one country is playable", () => {
+    renderPicker("TER", ["TER"]);
+    expect(screen.queryByRole("combobox", { name: "Country" })).toBeNull();
+  });
+
+  it("never offers a disabled country as a selectable option", () => {
+    renderPicker("US", ["TER", "UK"]);
+    const select = screen.getByRole("combobox", { name: "Country" }) as HTMLSelectElement;
+    expect(select.value).toBe("US");
+    expect([...select.options].map((o) => o.value)).toEqual(["US", "TER", "UK"]);
+    expect(select.options[0]?.disabled).toBe(true);
+    expect(select.options[1]?.disabled).toBe(false);
   });
 });

@@ -759,7 +759,7 @@ export default function MarginsPanel({
                       {margins.activeCrises.map((c) => (
                         <Link
                           key={c.id}
-                          href={`/world/crises/${c.id}`}
+                          href={`/situation-room?crisis=${c.id}`}
                           className="text-primary hover:underline"
                         >
                           {c.name} →

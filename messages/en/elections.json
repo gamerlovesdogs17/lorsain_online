@@ -90,7 +90,10 @@
       "generalElection": "General Election",
       "opensIn": "Opens in {time}",
       "endsIn": "Ends in {time}",
-      "completed": "Completed"
+      "completed": "Completed",
+      "fictionalYear": "Fictional year {year}",
+      "clockDeadline": "Clock deadline",
+      "paused": "World paused"
     },
     "statePV": {
       "statePV": "State PV",

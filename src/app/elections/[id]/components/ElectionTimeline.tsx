@@ -123,7 +123,7 @@ export function ElectionTimeline({
                       : "text-muted/30 line-through"
                   }`}
                 >
-                  {localInPrimary ? primaryTimer.text : "—"}
+                  {localInPrimary ? primaryTimer.text : "Closed"}
                 </span>
               </>
             )}

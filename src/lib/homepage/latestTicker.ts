@@ -10,6 +10,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { electionsCollection } from "@/lib/db/repositories/elections";
+import { electionRegionLabel } from "@/lib/elections/electionRegionLabel";
 
 export interface LatestTickerItem {
   id: string;
@@ -166,7 +167,7 @@ export async function loadLatestTickerItems(db: Db, limit = 8): Promise<LatestTi
     items.push({
       id: `party-leader-${party._id.toString()}-${chairId}`,
       text: shortText(`${party.name}: ${chairName} is party chair`),
-      href: `/country/TER/parties/${party.sequentialId}`,
+      href: `/country/ter/parties/${party.sequentialId}`,
       timestamp: updated?.toISOString() ?? null,
       sortTime: updated?.getTime() ?? 0,
     });
@@ -186,12 +187,11 @@ export async function loadLatestTickerItems(db: Db, limit = 8): Promise<LatestTi
           : election.status === "resolved" || election.status === "completed"
             ? "has results"
             : `is ${election.status}`;
+    const region = electionRegionLabel("TER", election.state);
+    const place = region === "Terena" ? "" : ` in ${region}`;
     items.push({
       id: `election-${election._id.toString()}`,
-      text: shortText(
-        `${electionTypeLabel(election.electionType)} in ${election.state} ${status}`,
-        110
-      ),
+      text: shortText(`${electionTypeLabel(election.electionType)}${place} ${status}`, 110),
       href: "/elections",
       timestamp: updated?.toISOString() ?? null,
       sortTime: updated?.getTime() ?? 0,

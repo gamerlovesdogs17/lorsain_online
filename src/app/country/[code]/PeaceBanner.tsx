@@ -47,7 +47,7 @@ function describe(
     const href =
       notice.conflictNumber !== null
         ? `/world/conflicts/${notice.conflictNumber}`
-        : "/world/crises?view=conflicts";
+        : "/situation-room";
     return {
       href,
       label: "Name your terms",

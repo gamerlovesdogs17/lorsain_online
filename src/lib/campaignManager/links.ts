@@ -80,6 +80,21 @@ export function campaignManagerCountry(
   return countryParam ?? characterCountryId;
 }
 
+/**
+ * Which country Campaign Manager opens on before any link or query choice.
+ * A single playable country is the whole map, so a signed-out visitor opens it
+ * directly; multi-country worlds keep the character's home country.
+ */
+export function campaignManagerDefaultCountry(
+  characterCountryId: string | null | undefined,
+  enabledCountries: readonly string[]
+): string {
+  if (characterCountryId) return characterCountryId;
+  if (enabledCountries.length === 1) return enabledCountries[0]!;
+  if (enabledCountries.includes("US")) return "US";
+  return enabledCountries[0] ?? "TER";
+}
+
 /** A party's primaries of one race type: the presidential primary page, else Campaign Manager. */
 export function primaryTierHref(tier: string, partyId: string): string {
   if (tier === "president") return `/president/primary/${partyId}`;

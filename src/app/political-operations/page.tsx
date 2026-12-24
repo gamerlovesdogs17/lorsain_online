@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Skeleton, TabRowSkeleton } from "@/components/ui";
 import {
@@ -10,11 +11,20 @@ import { PresidentialElectionPanel } from "./components/PresidentialElectionPane
 
 interface PageData {
   character: { _id: string; name: string; countryId: string; homeState: string };
+  hasUsStateOrganization: boolean;
   activePresidentialCandidacy: {
     electionId: string;
     candidateId: string;
     campaignId: string;
   } | null;
+  activeCampaigns: Array<{
+    electionId: string;
+    candidateId: string;
+    electionType: string;
+    seatId: string | null;
+    label: string;
+    raceHref: string;
+  }>;
 }
 
 export default function PoliticalOperationsPage() {
@@ -57,11 +67,17 @@ export default function PoliticalOperationsPage() {
       <div className="mx-auto max-w-6xl p-6">
         <h1 className="text-heading font-semibold">Political operations</h1>
         <p className="mt-4 text-muted">
-          Political Operations is currently available only to US characters.
+          Sign in with a character to see your campaigns and political operations.{" "}
+          <Link href="/login" className="text-primary underline underline-offset-2">
+            Sign in
+          </Link>
         </p>
       </div>
     );
   }
+
+  const hasUSPresidentialTools = data.hasUsStateOrganization && data.activePresidentialCandidacy;
+  const activeCampaigns = data.activeCampaigns ?? [];
 
   return (
     <div className="mx-auto max-w-6xl p-6">
@@ -69,26 +85,51 @@ export default function PoliticalOperationsPage() {
         <h1 className="text-heading font-semibold">Political operations</h1>
         <p className="text-body text-muted">{data.character.name}</p>
       </header>
-      <PoliticalOperationsTabs activeTab={activeTab} onChange={setActiveTab} />
+      {hasUSPresidentialTools && (
+        <PoliticalOperationsTabs activeTab={activeTab} onChange={setActiveTab} />
+      )}
       <main className="mt-6">
-        {activeTab === "overview" && (
-          <div>
+        {(activeTab === "overview" || !hasUSPresidentialTools) && (
+          <div className="space-y-4">
             <p className="text-muted">
-              Build Campaign Presence, manage your active campaign, and watch your political
-              footprint grow across cycles.
+              Track your candidacies and open your campaign tools from one place.
             </p>
-            {data.activePresidentialCandidacy ? (
-              <p className="mt-3 text-body text-foreground">
-                You are an active candidate in a presidential election.
-              </p>
+            {activeCampaigns.length > 0 ? (
+              <ul className="space-y-2">
+                {activeCampaigns.map((campaign) => (
+                  <li
+                    key={campaign.electionId}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-card-border bg-card px-4 py-3"
+                  >
+                    <span className="text-body text-foreground">
+                      {campaign.label}
+                      {campaign.seatId ? ` · ${campaign.seatId}` : ""}
+                    </span>
+                    <Link
+                      href={campaign.raceHref}
+                      className="text-body font-medium text-primary hover:underline"
+                    >
+                      Open race
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <p className="mt-3 text-body text-muted">
-                You are not currently a candidate in any eligible election.
+              <p className="text-body text-muted">
+                You are not currently a candidate in an active race.
               </p>
             )}
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Link href="/campaign-manager" className="lr-btn lr-btn-primary lr-btn-sm">
+                Open Campaign Manager
+              </Link>
+              <Link href="/elections" className="lr-btn lr-btn-secondary lr-btn-sm">
+                View elections
+              </Link>
+            </div>
           </div>
         )}
-        {activeTab === "presidentialElection" && (
+        {activeTab === "presidentialElection" && hasUSPresidentialTools && (
           <PresidentialElectionPanel
             activePresidentialCandidacy={data.activePresidentialCandidacy}
           />

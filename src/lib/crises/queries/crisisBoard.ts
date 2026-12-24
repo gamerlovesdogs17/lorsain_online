@@ -295,7 +295,7 @@ export async function loadCrisisBoard(db: Db, viewer: BoardViewer | null): Promi
       campaignKey: crisis.globalResponse?.conflictKey ?? null,
       v2,
       effects: crisis.effects,
-      href: `/world/crises/${crisis._id.toString()}`,
+      href: `/situation-room?crisis=${crisis._id.toString()}`,
     };
   });
 
