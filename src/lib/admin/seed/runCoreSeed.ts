@@ -14,7 +14,6 @@ import { generateStatePartyOrg } from "@/lib/countries/us/data/usStatePartyOrg";
 import { stateBaselines } from "@/lib/countries/us/data/usStateBaselines";
 import { legislationTypes } from "@/lib/seeds/reference/legislationTypes";
 import { adminLegislationTypes } from "@/lib/seeds/reference/legislationTypes.admin";
-import { getAchievementDocsForSeed } from "@/lib/seeds/achievements";
 import { getNextSequentialId, resetPartyCounters } from "@/lib/db/sequentialId";
 import { seedBudgets } from "./seedBudgets";
 import { seedRegionMetrics } from "./seedRegionMetrics";
@@ -36,23 +35,19 @@ import { seedCabinetEstates } from "./seedCabinetEstates";
 import { seedEnergyPlants } from "./seedEnergyPlants";
 import { seedInfraProjects } from "./seedInfraProjects";
 import { seedCongressionalDistricts } from "@/lib/redistricting/seedDistricts";
-import type { Achievement } from "@/lib/db/types/achievement";
 import type { PoliticalParty } from "@/lib/db/types/party";
-import { federalBudgetCollection } from "@/lib/db/repositories/federalBudget";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import type { Document } from "mongodb";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
-import { stateBudgetsCollection } from "@/lib/db/repositories/stateBudgets";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
 import { usersCollection } from "@/lib/db/repositories/users";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { stateBaselinesCollection } from "@/lib/db/repositories/stateBaselines";
-import { achievementsCollection } from "@/lib/db/repositories/achievements";
-import { characterAchievementsCollection } from "@/lib/db/repositories/characterAchievements";
-import { formulaGrantsCollection } from "@/lib/db/repositories/formulaGrants";
 import { policiesCollection } from "@/lib/db/repositories/policies";
+import { seedCoreAchievements } from "./coreAchievementsSeed";
+import { readCoreSeedStatus } from "./coreSeedStatus";
 
 /**
  * What `runSeed`'s reset branch deletes, and how far.
@@ -239,16 +234,11 @@ export async function runSeed(
 
   // Check if already seeded (states collection has data and reset not requested)
   if (!reset) {
-    const stateCount = await statesCollection<Document>(db).countDocuments();
-    const nationalBudgetCount = await federalBudgetCollection(db).countDocuments();
-    const stateBudgetCount = await stateBudgetsCollection<Document>(db).countDocuments();
-    const formulaGrantCount = await formulaGrantsCollection<Document>(db).countDocuments();
-    const budgetsSeeded = nationalBudgetCount > 0 && stateBudgetCount > 0 && formulaGrantCount > 0;
-
-    if (stateCount > 0 && budgetsSeeded) {
+    const seedStatus = await readCoreSeedStatus(db);
+    if (seedStatus.complete) {
       return {
         seeded: false,
-        message: `Database already seeded (${stateCount} states and budget collections found). Use reset=true to re-seed.`,
+        message: `Database already seeded (${seedStatus.stateCount} states and budget collections found). Use reset=true to re-seed.`,
       };
     }
   }
@@ -626,64 +616,6 @@ export async function runRegionDerivedStage(
   log(
     `Seeded nuclear programmes (year ${nuclearYear}): seeded=[${nuclear.seeded.join(", ")}], skipped=[${nuclear.skipped.join(", ")}]`
   );
-}
-
-async function seedCoreAchievements(db: Db, log: (message: string) => void): Promise<void> {
-  const achievementCount = await achievementsCollection<Document>(db).countDocuments();
-  let achievementDocs: Array<Achievement & { _id: ObjectId }>;
-  if (achievementCount === 0) {
-    achievementDocs = getAchievementDocsForSeed();
-    await achievementsCollection(db).insertMany(achievementDocs);
-    await achievementsCollection<Document>(db)
-      .createIndex({ slug: 1 }, { unique: true })
-      .catch(() => {});
-    await characterAchievementsCollection<Document>(db)
-      .createIndex({ characterId: 1, achievementId: 1 }, { unique: true })
-      .catch(() => {});
-    await characterAchievementsCollection<Document>(db)
-      .createIndex({ achievementId: 1 })
-      .catch(() => {});
-    log(`Seeded ${achievementDocs.length} achievements`);
-  } else {
-    achievementDocs = (await achievementsCollection(db).find({}).toArray()) as Array<
-      Achievement & { _id: ObjectId }
-    >;
-  }
-
-  // Grant all achievements to admin characters (runs every seed)
-  if (achievementDocs.length > 0) {
-    const adminUsers = await usersCollection(db)
-      .find({ $or: [{ isAdmin: true }, { role: "admin" }] })
-      .toArray();
-    const adminUserIds = adminUsers.map((u) => u._id);
-    const adminCharacters =
-      adminUserIds.length > 0
-        ? await charactersCollection(db)
-            .find({ userId: { $in: adminUserIds } })
-            .toArray()
-        : [];
-    let adminGrants = 0;
-    for (const char of adminCharacters) {
-      for (const a of achievementDocs) {
-        try {
-          await characterAchievementsCollection<Document>(db).insertOne({
-            _id: new ObjectId(),
-            characterId: char._id,
-            achievementId: a._id,
-            earnedAt: new Date(),
-          });
-          adminGrants++;
-        } catch {
-          // Ignore duplicate (already has achievement)
-        }
-      }
-    }
-    if (adminGrants > 0) {
-      log(
-        `Granted all achievements to ${adminCharacters.length} admin character(s) (${adminGrants} total grants)`
-      );
-    }
-  }
 }
 
 async function seedCorePolicies(db: Db, log: (message: string) => void): Promise<void> {

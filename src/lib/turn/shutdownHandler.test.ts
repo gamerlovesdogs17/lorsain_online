@@ -6,8 +6,12 @@ import type { EventEmitter } from "events";
 // a redeploy-mid-turn from an up-to-an-hour wedge into instant recovery.
 
 const flush = vi.fn().mockResolvedValue(true);
+const lazyMocks = vi.hoisted(() => ({
+  stopCronJobs: vi.fn(),
+  releaseLocalProcessingLock: vi.fn().mockResolvedValue(true),
+}));
 // The handler's own failure paths log through observability/logger, which
-// reaches for addBreadcrumb/captureException/captureMessage — stub the whole
+// reaches for addBreadcrumb/captureException/captureMessage; stub the whole
 // surface it uses, or a logged error throws instead of being recorded.
 vi.mock("@sentry/nextjs", () => ({
   flush: (...args: unknown[]) => flush(...args),
@@ -15,14 +19,11 @@ vi.mock("@sentry/nextjs", () => ({
   captureException: vi.fn(),
   captureMessage: vi.fn(),
 }));
-// Every test injects its own stopCron/releaseLock, so these two are never
-// CALLED here — but `await import("./shutdownHandler")` still evaluates them,
-// and their module scope reaches the network (observed as ECONNREFUSED against
-// localhost:3000, which under full-suite contention blew the 15s timeout while
-// passing in isolation). Stub the imports so module load stays hermetic.
-vi.mock("@/lib/cron", () => ({ stopCronJobs: vi.fn() }));
+// The handler imports these only inside the signal path, so module load stays
+// hermetic and light; the lazy-default test below exercises the calls.
+vi.mock("@/lib/cron", () => ({ stopCronJobs: lazyMocks.stopCronJobs }));
 vi.mock("@/lib/turnSystem", () => ({
-  releaseLocalProcessingLock: vi.fn().mockResolvedValue(true),
+  releaseLocalProcessingLock: lazyMocks.releaseLocalProcessingLock,
 }));
 
 type Handler = (...args: unknown[]) => Promise<void> | void;
@@ -51,6 +52,9 @@ describe("installGracefulShutdown", () => {
     vi.resetModules(); // reset the module-level `shuttingDown` guard between tests
     flush.mockReset();
     flush.mockResolvedValue(true);
+    lazyMocks.stopCronJobs.mockClear();
+    lazyMocks.releaseLocalProcessingLock.mockClear();
+    lazyMocks.releaseLocalProcessingLock.mockResolvedValue(true);
   });
 
   it("registers SIGTERM and SIGINT listeners", async () => {
@@ -117,6 +121,21 @@ describe("installGracefulShutdown", () => {
 
     await fakeProc.handlers.get("SIGTERM")!();
 
+    expect(fakeProc.exit).toHaveBeenCalledWith(0);
+  });
+
+  it("loads the cron and turn-system defaults only when a signal arrives", async () => {
+    const fakeProc = makeFakeProcess();
+    const { installGracefulShutdown } = await import("./shutdownHandler");
+
+    installGracefulShutdown({ process: fakeProc as unknown as NodeJS.Process });
+    expect(lazyMocks.stopCronJobs).not.toHaveBeenCalled();
+    expect(lazyMocks.releaseLocalProcessingLock).not.toHaveBeenCalled();
+
+    await fakeProc.handlers.get("SIGTERM")!();
+
+    expect(lazyMocks.stopCronJobs).toHaveBeenCalledTimes(1);
+    expect(lazyMocks.releaseLocalProcessingLock).toHaveBeenCalledWith("SIGTERM");
     expect(fakeProc.exit).toHaveBeenCalledWith(0);
   });
 

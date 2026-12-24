@@ -1,6 +1,4 @@
 import * as Sentry from "@sentry/nextjs";
-import { stopCronJobs } from "@/lib/cron";
-import { releaseLocalProcessingLock } from "@/lib/turnSystem";
 import { logger } from "../observability/logger";
 
 /*
@@ -13,6 +11,10 @@ import { logger } from "../observability/logger";
  * On signal: stop cron, release this process's turn lock so the next container
  * picks up immediately, flush Sentry, exit. All time-bounded so we never
  * overstay the grace window.
+ *
+ * The cron and turn-system modules are imported only inside the signal path.
+ * Static imports here loaded the whole turn engine into every web process at
+ * boot even when no turn ran there.
  *
  * Use `prependOnceListener`, not `once`: Next's own start-server SIGTERM
  * cleanup ends in `process.exit(143)` and is registered before this module
@@ -31,27 +33,40 @@ function withTimeout(promise: Promise<unknown>, ms: number): Promise<unknown> {
   return Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))]);
 }
 
+async function stopCronLazy(): Promise<void> {
+  const { stopCronJobs } = await import("@/lib/cron");
+  stopCronJobs();
+}
+
+async function releaseLockLazy(reason: string): Promise<boolean> {
+  const { releaseLocalProcessingLock } = await import("@/lib/turnSystem");
+  return releaseLocalProcessingLock(reason);
+}
+
 export interface GracefulShutdownDeps {
   process?: NodeJS.Process;
-  /** Injectable for tests; defaults to the real cron stopper. */
-  stopCron?: () => void;
-  /** Injectable for tests; defaults to the real lock release. */
+  /** Injectable for tests; defaults to a lazy cron stop. */
+  stopCron?: () => void | Promise<void>;
+  /** Injectable for tests; defaults to a lazy turn-lock release. */
   releaseLock?: (reason: string) => Promise<boolean>;
 }
 
 export function installGracefulShutdown(deps: GracefulShutdownDeps = {}): void {
   const proc = deps.process ?? process;
-  const stopCron = deps.stopCron ?? stopCronJobs;
-  const releaseLock = deps.releaseLock ?? releaseLocalProcessingLock;
+  const stopCron = deps.stopCron ?? stopCronLazy;
+  const releaseLock = deps.releaseLock ?? releaseLockLazy;
 
   const handle = (signal: NodeJS.Signals): Promise<void> => {
     if (shuttingDown) return Promise.resolve();
     shuttingDown = true;
-    console.log(`[shutdown] ${signal} received — stopping cron and releasing turn lock`);
+    console.log(`[shutdown] ${signal} received - stopping cron and releasing turn lock`);
 
     return (async () => {
       try {
-        stopCron();
+        await withTimeout(
+          Promise.resolve().then(() => stopCron()),
+          CLEANUP_TIMEOUT_MS
+        );
       } catch (err) {
         logger.error("shutdown", "stopCronJobs failed", err);
       }
@@ -72,7 +87,7 @@ export function installGracefulShutdown(deps: GracefulShutdownDeps = {}): void {
     })();
   };
 
-  // prependOnceListener, not once — see the ORDERING note above. The
+  // prependOnceListener, not once - see the ORDERING note above. The
   // `shuttingDown` guard already makes a repeat signal a no-op, so the
   // once-semantics are belt-and-braces.
   proc.prependOnceListener("SIGTERM", () => handle("SIGTERM"));

@@ -53,21 +53,33 @@ export async function register() {
 
     assertCronOwner(process.env);
 
-    // Auto-seed on startup if the database is empty
+    // Auto-seed on startup if the database is empty. Achievements are checked
+    // on every boot; the full seed module is loaded only when the world still
+    // needs core data, so a populated web process does not retain every seed
+    // dataset.
     if (hostedBackgroundEnabled)
       try {
         const { getDb } = await import("@/lib/mongodb");
         logBootHeap("after mongodb import");
-        const { runSeed } = await import("@/lib/admin/seed/runCoreSeed");
-        // Keep modules that reach MongoDB inside the Node runtime guard.
-        const { getGameStatePresetOrDefault } = await import("@/lib/db/collections/gameState");
         const db = await getDb();
         logBootHeap("after getDb (mongo connection ready)");
-        const result = await runSeed({ db, preset: await getGameStatePresetOrDefault(db) });
-        if (result.seeded) {
-          logger.info("auto-seed", result.message);
+        const { seedCoreAchievements } = await import("@/lib/admin/seed/coreAchievementsSeed");
+        await seedCoreAchievements(db);
+        const { readCoreSeedStatus } = await import("@/lib/admin/seed/coreSeedStatus");
+        const seedStatus = await readCoreSeedStatus(db);
+        if (!seedStatus.complete) {
+          // Keep modules that reach MongoDB inside the Node runtime guard.
+          const { getGameStatePresetOrDefault } = await import("@/lib/db/collections/gameState");
+          const { runSeed } = await import("@/lib/admin/seed/runCoreSeed");
+          const result = await runSeed({
+            db,
+            preset: await getGameStatePresetOrDefault(db),
+          });
+          if (result.seeded) {
+            logger.info("auto-seed", result.message);
+          }
         }
-        logBootHeap("after runSeed");
+        logBootHeap("after runSeed check");
       } catch (err) {
         logger.warn("auto-seed", "Seed skipped", {
           error: err instanceof Error ? err.message : err,

@@ -86,9 +86,23 @@ function summarize(runs) {
   };
 }
 
+/** Script URLs split by whether a modern browser executes them. */
+function scriptStock(html) {
+  const modern = new Set();
+  const legacy = new Set();
+  for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) {
+    const src = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+    if (!src || !/\.js(?:\?|$)/.test(src)) continue;
+    if (/\bnoModule\b/i.test(tag)) legacy.add(src);
+    else modern.add(src);
+  }
+  return { modern: [...modern], legacy: [...legacy] };
+}
+
 function assetStock(html) {
-  const matches = html.match(/\/_next\/static\/[^"'\\\s)]+/g) || [];
-  return [...new Set(matches)].filter((url) => /\.(js|css)$/.test(url));
+  const { modern } = scriptStock(html);
+  const css = [...new Set(html.match(/\/_next\/static\/[^"'\\\s)]+\.css/g) ?? [])];
+  return [...modern, ...css];
 }
 
 function assetBytes(urls) {
@@ -144,6 +158,7 @@ async function measureTarget(label, baseUrl, routes, cookie = "") {
     }
     const assets = assetStock(first.html);
     const stock = assetBytes(assets);
+    const legacyStock = assetBytes(scriptStock(first.html).legacy);
     results.push({
       route,
       first: summarize([first]),
@@ -153,6 +168,8 @@ async function measureTarget(label, baseUrl, routes, cookie = "") {
         cssFiles: stock.cssFiles,
         jsBytes: stock.jsBytes,
         cssBytes: stock.cssBytes,
+        legacyPolyfillFiles: legacyStock.jsFiles,
+        legacyPolyfillBytes: legacyStock.jsBytes,
         missing: stock.missing.length,
       },
     });

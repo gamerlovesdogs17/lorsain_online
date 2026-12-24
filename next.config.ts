@@ -123,6 +123,10 @@ const nextConfig: NextConfig = {
         }
       : {}),
     cpus: buildCpus,
+    // Preloading every page and route at boot holds the full server module
+    // graph in memory for the process lifetime. Load entries on first request
+    // instead so a web process keeps only the routes it serves.
+    preloadEntriesOnStart: false,
     ...(process.env.LORSAIN_ISOLATED_BUILD === "1" ? { webpackMemoryOptimizations: true } : {}),
   },
   ...(process.env.SINGLEPLAYER === "1"
