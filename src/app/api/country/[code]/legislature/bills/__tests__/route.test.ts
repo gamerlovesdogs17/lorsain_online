@@ -70,6 +70,14 @@ describe("GET /api/country/[code]/legislature/bills (UK)", () => {
         if (name === "bills") return billCollection;
         if (name === "characters") return charactersCollection;
         if (name === "users") return usersCollection;
+        if (name === "counters")
+          return {
+            insertOne: vi.fn().mockResolvedValue({ insertedId: "mutation:test" }),
+            deleteOne: vi.fn().mockResolvedValue({ deletedCount: 1 }),
+            findOne: vi.fn().mockResolvedValue(null),
+            updateOne: vi.fn().mockResolvedValue({ matchedCount: 1 }),
+            find: vi.fn().mockReturnValue({ toArray: vi.fn().mockResolvedValue([]) }),
+          };
         if (name === "electedOfficials")
           return {
             find: vi.fn().mockReturnValue({
@@ -329,6 +337,14 @@ describe("POST /api/country/[code]/legislature/bills", () => {
         if (name === "legislationTypes") return legislationTypesCollection;
         if (name === "statePolicies") return statePoliciesCollection;
         if (name === "politicalParties") return partiesCollection;
+        if (name === "counters")
+          return {
+            insertOne: vi.fn().mockResolvedValue({ insertedId: "mutation:test" }),
+            deleteOne: vi.fn().mockResolvedValue({ deletedCount: 1 }),
+            findOne: vi.fn().mockResolvedValue(null),
+            updateOne: vi.fn().mockResolvedValue({ matchedCount: 1 }),
+            find: vi.fn().mockReturnValue({ toArray: vi.fn().mockResolvedValue([]) }),
+          };
         return {
           find: vi.fn().mockReturnValue({
             sort: vi.fn().mockReturnThis(),

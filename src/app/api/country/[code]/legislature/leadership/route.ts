@@ -11,6 +11,7 @@ import { getAuthUser } from "@/lib/auth";
 import { requireBasicAuth } from "@/lib/api/requireAuth";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { getGameState } from "@/lib/gameState";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { isTerenaCountryCode, isTerenaCountryId } from "@/lib/countries/ter/countryScope";
@@ -62,7 +63,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
   }
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     if (!isTerenaCountryCode(code))
@@ -160,3 +161,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

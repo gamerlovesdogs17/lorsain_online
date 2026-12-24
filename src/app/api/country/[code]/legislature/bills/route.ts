@@ -10,6 +10,7 @@ import { getDb } from "@/lib/mongodb";
 import { getAuthUser } from "@/lib/auth"; // Optional auth — intentionally uses getAuthUser() in GET
 import { requireBasicAuth } from "@/lib/api/requireAuth";
 import { handleRouteError, errorResponse, statusResponse } from "@/lib/api/errors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 import { getCharacterByUserId } from "@/lib/db/characterLookup";
 import { parseJsonBody } from "@/lib/api/validate";
 import { proposeBillSchema } from "@/lib/api/schemas/congress";
@@ -62,7 +63,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
 // POST /api/country/[code]/legislature/bills — Propose a national legislature bill.
 // Auth: requireBasicAuth
 // Errors: 400, 401, 403, 404, 409, 429
-export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await params;
     const countryId = code.toUpperCase() as CountryId;
@@ -140,3 +141,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     return handleRouteError(error);
   }
 }
+
+export const POST = withWorldMutationRoute(handlePOST);

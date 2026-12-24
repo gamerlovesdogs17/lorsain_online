@@ -20,6 +20,7 @@ import * as Sentry from "@sentry/nextjs";
 
 import { getDb } from "@/lib/mongodb";
 import { getGameStateCollection } from "@/lib/db/collections";
+import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 
 import { invalidateGameStateCache } from "@/lib/gameState";
 import type { GameHealthSummary } from "@/lib/db/types/gameHealthSnapshot";
@@ -813,6 +814,12 @@ async function processTurnImpl(
     }
     localTurnLock.held = false;
     markServerTurnAnalyticsCommitted({ emit: !localSingleplayer && config?.simSandbox !== true });
+    // A resumed turn can skip a bondTurn that completed before the previous
+    // holder died, so its deferred snapshot cleanup never ran. Drop frozen
+    // bond inputs for completed turns once the turn has committed.
+    await bankMoneyMovesCollection(db)
+      .deleteMany({ kind: "frozen-bond-turn-input", turn: { $lte: context.newTurn } })
+      .catch(() => {});
 
     invalidateGameTimeCache();
     invalidateGameStateCache();
