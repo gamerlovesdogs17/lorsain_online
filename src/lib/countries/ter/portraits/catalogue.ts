@@ -1,0 +1,261 @@
+/**
+ * Pure catalogue and deterministic selection rules for Terena photographic
+ * portraits. The catalogue starts empty until licensed photographs with
+ * provenance and subject consent are imported.
+ */
+export const TERENA_PHOTO_LICENCES = [
+  "CC0-1.0",
+  "public-domain",
+  "CC-BY-4.0",
+  "CC-BY-SA-4.0",
+  "licensed-commercial",
+] as const;
+
+export type TerenaPortraitLicence = (typeof TERENA_PHOTO_LICENCES)[number];
+export type TerenaPortraitGender = "female" | "male" | "other" | "unknown";
+export type TerenaPortraitAgeBand = "young" | "adult" | "senior";
+
+export const TERENA_PHOTO_MIN_WIDTH = 320;
+export const TERENA_PHOTO_MAX_WIDTH = 800;
+export const TERENA_PHOTO_MIN_HEIGHT = 400;
+export const TERENA_PHOTO_MAX_HEIGHT = 1000;
+export const TERENA_PHOTO_MAX_BYTES = 120 * 1024;
+
+export interface TerenaPhotographicPortraitEntry {
+  id: string;
+  path: string;
+  sha256: string;
+  bytes: number;
+  width: number;
+  height: number;
+  gender: TerenaPortraitGender;
+  ageBand: TerenaPortraitAgeBand;
+  licence: TerenaPortraitLicence;
+  licenceUrl?: string;
+  creator: string;
+  sourceUrl: string;
+  provenance: "licensed-photo" | "public-domain-archive";
+  subjectRelease: boolean;
+  realPoliticianLikeness: false;
+  approved: boolean;
+  approvedBy?: string;
+  approvedAt?: string;
+  subjectId?: string;
+  tags?: string[];
+}
+
+export interface TerenaPhotographicPortraitCatalogue {
+  version: string;
+  status: "empty" | "provisional" | "approved";
+  licensingPolicy: string;
+  entries: TerenaPhotographicPortraitEntry[];
+}
+
+const ENTRY_ID = /^TER-P-\d{4}$/;
+const SHA256 = /^[a-f0-9]{64}$/;
+const PATH_FOR_ID = (id: string) => `/portraits/terena-photo/${id}.webp`;
+const GENDERS: readonly TerenaPortraitGender[] = ["female", "male", "other", "unknown"];
+const AGE_BANDS: readonly TerenaPortraitAgeBand[] = ["young", "adult", "senior"];
+const REQUIRED_ATTRIBUTION_LICENCES: readonly TerenaPortraitLicence[] = [
+  "CC-BY-4.0",
+  "CC-BY-SA-4.0",
+  "licensed-commercial",
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isHttpsUrl(value: unknown): value is string {
+  return typeof value === "string" && /^https:\/\/\S+$/.test(value);
+}
+
+/** Problems that make one candidate catalogue entry unusable. */
+export function validateTerenaPhotographicPortraitEntry(candidate: unknown): string[] {
+  if (!isRecord(candidate)) return ["Entry must be an object."];
+  const problems: string[] = [];
+  const id = typeof candidate.id === "string" ? candidate.id : "";
+  if (!ENTRY_ID.test(id)) problems.push("id must match TER-P-0001 style.");
+  if (typeof candidate.path !== "string" || candidate.path !== PATH_FOR_ID(id)) {
+    problems.push("path must be /portraits/terena-photo/<id>.webp.");
+  }
+  if (typeof candidate.sha256 !== "string" || !SHA256.test(candidate.sha256)) {
+    problems.push("sha256 must be 64 lowercase hex characters.");
+  }
+  if (
+    typeof candidate.bytes !== "number" ||
+    !Number.isInteger(candidate.bytes) ||
+    candidate.bytes <= 0 ||
+    candidate.bytes > TERENA_PHOTO_MAX_BYTES
+  ) {
+    problems.push(`bytes must be an integer from 1 to ${TERENA_PHOTO_MAX_BYTES}.`);
+  }
+  const width = typeof candidate.width === "number" ? candidate.width : 0;
+  const height = typeof candidate.height === "number" ? candidate.height : 0;
+  if (
+    !Number.isInteger(width) ||
+    width < TERENA_PHOTO_MIN_WIDTH ||
+    width > TERENA_PHOTO_MAX_WIDTH ||
+    !Number.isInteger(height) ||
+    height < TERENA_PHOTO_MIN_HEIGHT ||
+    height > TERENA_PHOTO_MAX_HEIGHT
+  ) {
+    problems.push("width or height is outside the allowed portrait range.");
+  } else {
+    const ratio = width / height;
+    if (ratio < 0.68 || ratio > 0.9) problems.push("Aspect ratio must stay near four to five.");
+  }
+  if (!GENDERS.includes(candidate.gender as TerenaPortraitGender)) {
+    problems.push("gender is not supported.");
+  }
+  if (!AGE_BANDS.includes(candidate.ageBand as TerenaPortraitAgeBand)) {
+    problems.push("ageBand is not supported.");
+  }
+  if (!TERENA_PHOTO_LICENCES.includes(candidate.licence as TerenaPortraitLicence)) {
+    problems.push("licence is not on the approved list.");
+  }
+  if (
+    candidate.provenance !== "licensed-photo" &&
+    candidate.provenance !== "public-domain-archive"
+  ) {
+    problems.push("provenance must name a licensed photograph or public domain archive.");
+  }
+  if (typeof candidate.creator !== "string" || candidate.creator.trim().length < 2) {
+    problems.push("creator must be named.");
+  }
+  if (!isHttpsUrl(candidate.sourceUrl)) problems.push("sourceUrl must be an https URL.");
+  if (candidate.subjectRelease !== true) {
+    problems.push("subjectRelease must confirm consent for fictional political use.");
+  }
+  if (candidate.realPoliticianLikeness !== false) {
+    problems.push("realPoliticianLikeness must be false.");
+  }
+  if (typeof candidate.approved !== "boolean") problems.push("approved must be boolean.");
+  if (
+    candidate.approved === true &&
+    (typeof candidate.approvedBy !== "string" || !candidate.approvedBy.trim())
+  ) {
+    problems.push("approved entries must name approvedBy.");
+  }
+  if (REQUIRED_ATTRIBUTION_LICENCES.includes(candidate.licence as TerenaPortraitLicence)) {
+    if (!isHttpsUrl(candidate.licenceUrl)) {
+      problems.push("This licence requires an https licenceUrl.");
+    }
+  }
+  if (
+    candidate.subjectId !== undefined &&
+    (typeof candidate.subjectId !== "string" || !candidate.subjectId.trim())
+  ) {
+    problems.push("subjectId must be a non-empty string when present.");
+  }
+  if (
+    candidate.tags !== undefined &&
+    (!Array.isArray(candidate.tags) || candidate.tags.some((tag) => typeof tag !== "string"))
+  ) {
+    problems.push("tags must be a string list when present.");
+  }
+  return problems;
+}
+
+/** Problems across the whole catalogue, including duplicate assets and subjects. */
+export function validateTerenaPhotographicPortraitCatalogue(candidate: unknown): string[] {
+  if (!isRecord(candidate)) return ["Catalogue must be an object."];
+  const problems: string[] = [];
+  if (typeof candidate.version !== "string" || !candidate.version.trim()) {
+    problems.push("Catalogue version is required.");
+  }
+  if (!["empty", "provisional", "approved"].includes(String(candidate.status))) {
+    problems.push("Catalogue status is not supported.");
+  }
+  if (typeof candidate.licensingPolicy !== "string" || !candidate.licensingPolicy.trim()) {
+    problems.push("licensingPolicy is required.");
+  }
+  if (!Array.isArray(candidate.entries)) {
+    problems.push("entries must be an array.");
+    return problems;
+  }
+  const ids = new Set<string>();
+  const paths = new Set<string>();
+  const hashes = new Set<string>();
+  const subjects = new Set<string>();
+  candidate.entries.forEach((entry, index) => {
+    for (const problem of validateTerenaPhotographicPortraitEntry(entry)) {
+      problems.push(`entries[${index}]: ${problem}`);
+    }
+    if (!isRecord(entry)) return;
+    if (typeof entry.id === "string") {
+      if (ids.has(entry.id)) problems.push(`Duplicate portrait id: ${entry.id}`);
+      ids.add(entry.id);
+    }
+    if (typeof entry.path === "string") {
+      if (paths.has(entry.path)) problems.push(`Duplicate portrait path: ${entry.path}`);
+      paths.add(entry.path);
+    }
+    if (typeof entry.sha256 === "string") {
+      if (hashes.has(entry.sha256))
+        problems.push(`Duplicate portrait file digest: ${entry.sha256}`);
+      hashes.add(entry.sha256);
+    }
+    if (typeof entry.subjectId === "string" && entry.subjectId.trim()) {
+      if (entry.approved === true && subjects.has(entry.subjectId)) {
+        problems.push(`Duplicate approved subjectId: ${entry.subjectId}`);
+      }
+      if (entry.approved === true) subjects.add(entry.subjectId);
+    }
+  });
+  if (candidate.status === "approved" && candidate.entries.length === 0) {
+    problems.push("An approved catalogue needs at least one entry.");
+  }
+  return problems;
+}
+
+/** Entries approved for gameplay assignment. */
+export function approvedTerenaPhotographicPortraits(
+  catalogue: TerenaPhotographicPortraitCatalogue
+): TerenaPhotographicPortraitEntry[] {
+  return catalogue.entries.filter((entry) => entry.approved === true);
+}
+
+function stableHash(value: string): number {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * Deterministic portrait for one stable identity. Gender narrows the pool when
+ * a matching approved portrait exists. A persisted avatar path keeps the
+ * original pick when the catalogue later grows.
+ */
+export function selectTerenaPhotographicPortrait(
+  catalogue: TerenaPhotographicPortraitCatalogue,
+  options: { seed: string; gender?: TerenaPortraitGender }
+): TerenaPhotographicPortraitEntry | null {
+  const approved = approvedTerenaPhotographicPortraits(catalogue);
+  if (approved.length === 0) return null;
+  const gender = options.gender;
+  const matching =
+    gender && gender !== "unknown" ? approved.filter((entry) => entry.gender === gender) : approved;
+  const pool = matching.length > 0 ? matching : approved;
+  const index = stableHash(`${catalogue.version}\0${options.seed}`) % pool.length;
+  return pool[index] ?? null;
+}
+
+/** Approved photographic portrait bound to a canonical subject, if one exists. */
+export function terenaPhotographicPortraitForSubject(
+  catalogue: TerenaPhotographicPortraitCatalogue,
+  subjectId: string
+): TerenaPhotographicPortraitEntry | null {
+  const entry = approvedTerenaPhotographicPortraits(catalogue).find(
+    (candidate) => candidate.subjectId === subjectId
+  );
+  return entry ?? null;
+}
+
+/** True when a stored avatar path points into the approved photographic pool. */
+export function isTerenaPhotographicPortraitPath(path: string | null | undefined): boolean {
+  return typeof path === "string" && /^\/portraits\/terena-photo\/TER-P-\d{4}\.webp$/.test(path);
+}

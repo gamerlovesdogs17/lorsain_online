@@ -35,6 +35,7 @@ import { JP_ETHNICITY_WEIGHTS } from "@/lib/countries/jp/data/jpNppEthnicity";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
+import { selectGeneratedPortraitForCountry } from "@/lib/countries/ter/portraits/service";
 
 // ── Politician image pool (country/gender/ethnicity-gated) ───────────────────
 
@@ -537,7 +538,10 @@ export async function generateNPP(
 
   // Assign ethnicity weighted by country demographics, then pick a matching portrait
   const ethnicity = weightedRandomEthnicity(countryId);
-  const avatarUrl = selectPoliticianImage(countryId, gender, ethnicity, name, config.year);
+  const nppId = new ObjectId();
+  const avatarUrl =
+    selectGeneratedPortraitForCountry(countryId, nppId.toHexString(), gender) ||
+    selectPoliticianImage(countryId, gender, ethnicity, name, config.year);
 
   // Generate components
   const personality = generatePersonality(quality);
@@ -546,7 +550,7 @@ export async function generateNPP(
   const favorability = generateFavorability(quality);
 
   const npp: NPP = {
-    _id: new ObjectId(),
+    _id: nppId,
     name,
     gender,
     ethnicity,

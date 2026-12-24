@@ -18,6 +18,7 @@ import { generateDefaultPersonality } from "@/lib/npp/seedHistorical";
 import canonParties from "@/lib/countries/ter/data/terena_parties.json";
 import scenario from "@/lib/countries/ter/data/scenario_terena_2028.json";
 import portraitAtlas from "@/lib/countries/ter/data/portraitAtlas.json";
+import { resolveTerenaStartingPortrait } from "./portraits/service";
 import businessOpening from "./data/terena_corporate_opening_2028.json";
 import { terenaRegularElectionOnOrAfter, terenaAssumptionDate } from "./rules/constitution";
 import { terenaOpeningId } from "./openingIds";
@@ -147,7 +148,10 @@ export async function seedTERCanonicalPopulation(
   const now = options.now;
   const personality = options.makePersonality ?? generateDefaultPersonality;
   const portraits = new Map(
-    portraitAtlas.portraits.map((portrait) => [portrait.id, portrait.path])
+    portraitAtlas.portraits.map((portrait) => [
+      portrait.id,
+      resolveTerenaStartingPortrait(portrait.id, portrait.path),
+    ])
   );
   const docs: NPP[] = missing.map((person, index) => {
     const presidentialFacts = options.isolatedPresidentialFacts

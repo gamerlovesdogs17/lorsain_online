@@ -1,0 +1,9 @@
+Terena photographic portrait pool: no photographs imported yet.
+
+The active Terena portrait set at public/portraits/terena is the earlier
+illustrated Notionists atlas (CC0 1.0), not a photographic pool.
+
+Before any image is added here, read docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md.
+Every photograph needs documented provenance, an allowed licence, a named
+creator and confirmed consent for fictional political use. Recognisable real
+politicians must not be used, and AI-generated images are not permitted.

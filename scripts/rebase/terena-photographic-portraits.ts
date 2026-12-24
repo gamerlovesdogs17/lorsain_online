@@ -1,0 +1,237 @@
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { MongoClient, ObjectId } from "mongodb";
+import {
+  TERENA_PHOTO_MAX_BYTES,
+  validateTerenaPhotographicPortraitCatalogue,
+  validateTerenaPhotographicPortraitEntry,
+  type TerenaPhotographicPortraitCatalogue,
+  type TerenaPhotographicPortraitEntry,
+} from "@/lib/countries/ter/portraits/catalogue";
+import {
+  assignMissingTerenaPortraits,
+  bundledTerenaPhotographicCatalogue,
+  diagnoseTerenaPortraitCoverage,
+  replaceTerenaPortrait,
+} from "@/lib/countries/ter/portraits/service";
+
+const ROOT = process.cwd();
+const CATALOGUE_PATH = path.join(
+  ROOT,
+  "src/lib/countries/ter/data/photographicPortraitCatalogue.json"
+);
+const ASSET_ROOT = path.join(ROOT, "public/portraits/terena-photo");
+
+const args = new Map(
+  process.argv
+    .slice(2)
+    .filter((arg) => arg.startsWith("--"))
+    .map((arg) => {
+      const [key, ...value] = arg.replace(/^--/, "").split("=");
+      return [key, value.join("=") || "true"] as const;
+    })
+);
+const command = process.argv[2]?.startsWith("--") ? "validate" : (process.argv[2] ?? "validate");
+
+function readCatalogueFile(): TerenaPhotographicPortraitCatalogue {
+  return JSON.parse(readFileSync(CATALOGUE_PATH, "utf8")) as TerenaPhotographicPortraitCatalogue;
+}
+
+function writeCatalogue(catalogue: TerenaPhotographicPortraitCatalogue): void {
+  writeFileSync(CATALOGUE_PATH, `${JSON.stringify(catalogue, null, 2)}\n`, "utf8");
+}
+
+function fileSha256(buffer: Buffer): string {
+  return createHash("sha256").update(buffer).digest("hex");
+}
+
+async function validateCatalogueOnDisk(): Promise<void> {
+  const catalogue = readCatalogueFile();
+  const problems = validateTerenaPhotographicPortraitCatalogue(catalogue);
+  if (problems.length > 0) throw new Error(`Invalid catalogue:\n- ${problems.join("\n- ")}`);
+  for (const entry of catalogue.entries) {
+    const assetPath = path.join(ROOT, "public", entry.path.replace(/^\//, ""));
+    if (!existsSync(assetPath)) throw new Error(`Missing asset for ${entry.id}: ${entry.path}`);
+    const buffer = readFileSync(assetPath);
+    if (buffer.length !== entry.bytes) throw new Error(`Byte size mismatch for ${entry.id}`);
+    if (fileSha256(buffer) !== entry.sha256) throw new Error(`SHA-256 mismatch for ${entry.id}`);
+    const meta = await sharp(buffer).metadata();
+    if (meta.format !== "webp" || meta.width !== entry.width || meta.height !== entry.height) {
+      throw new Error(`Image metadata mismatch for ${entry.id}`);
+    }
+  }
+  console.log(
+    `Validated ${catalogue.entries.length} photographic portrait entries (${catalogue.status}).`
+  );
+}
+
+interface ImportManifestRow {
+  id: string;
+  sourceFile: string;
+  gender: TerenaPhotographicPortraitEntry["gender"];
+  ageBand: TerenaPhotographicPortraitEntry["ageBand"];
+  licence: TerenaPhotographicPortraitEntry["licence"];
+  licenceUrl?: string;
+  creator: string;
+  sourceUrl: string;
+  provenance: TerenaPhotographicPortraitEntry["provenance"];
+  subjectRelease: boolean;
+  realPoliticianLikeness: boolean;
+  approved: boolean;
+  approvedBy?: string;
+  approvedAt?: string;
+  subjectId?: string;
+  tags?: string[];
+}
+
+async function importPortraits(): Promise<void> {
+  const manifestPath = args.get("manifest");
+  const sourceDir = args.get("source-dir");
+  if (!manifestPath || !sourceDir) {
+    throw new Error("import needs --manifest=<file> and --source-dir=<folder>.");
+  }
+  const raw = JSON.parse(readFileSync(path.resolve(manifestPath), "utf8")) as unknown;
+  const rows = (
+    Array.isArray(raw) ? raw : (raw as { entries?: unknown }).entries
+  ) as ImportManifestRow[];
+  if (!Array.isArray(rows) || rows.length === 0) throw new Error("Import manifest has no entries.");
+  const catalogue = readCatalogueFile();
+  const replace = args.get("replace") === "true";
+  const added: TerenaPhotographicPortraitEntry[] = [];
+  for (const row of rows) {
+    if (!row || typeof row !== "object") throw new Error("Manifest row is not an object.");
+    const id = String(row.id ?? "");
+    const targetPath = `/portraits/terena-photo/${id}.webp`;
+    const existingIndex = catalogue.entries.findIndex((entry) => entry.id === id);
+    if (existingIndex >= 0 && !replace) {
+      throw new Error(`Portrait ${id} already exists. Pass --replace to update it.`);
+    }
+    const source = path.join(path.resolve(sourceDir), path.basename(String(row.sourceFile ?? "")));
+    if (!existsSync(source)) throw new Error(`Missing source image for ${id}: ${source}`);
+    const output = await sharp(source)
+      .rotate()
+      .resize(480, 600, { fit: "cover", position: "attention" })
+      .webp({ quality: 74 })
+      .toBuffer();
+    if (output.length > TERENA_PHOTO_MAX_BYTES) {
+      throw new Error(`Optimized image for ${id} exceeds ${TERENA_PHOTO_MAX_BYTES} bytes.`);
+    }
+    const meta = await sharp(output).metadata();
+    const entry: TerenaPhotographicPortraitEntry = {
+      id: row.id,
+      path: targetPath,
+      sha256: fileSha256(output),
+      bytes: output.length,
+      width: meta.width ?? 0,
+      height: meta.height ?? 0,
+      gender: row.gender,
+      ageBand: row.ageBand,
+      licence: row.licence,
+      ...(row.licenceUrl ? { licenceUrl: row.licenceUrl } : {}),
+      creator: row.creator,
+      sourceUrl: row.sourceUrl,
+      provenance: row.provenance,
+      subjectRelease: row.subjectRelease,
+      realPoliticianLikeness: row.realPoliticianLikeness as false,
+      approved: row.approved,
+      ...(row.approvedBy ? { approvedBy: row.approvedBy } : {}),
+      ...(row.approvedAt ? { approvedAt: row.approvedAt } : {}),
+      ...(row.subjectId ? { subjectId: row.subjectId } : {}),
+      ...(row.tags ? { tags: row.tags } : {}),
+    };
+    const problems = validateTerenaPhotographicPortraitEntry(entry);
+    if (problems.length > 0) throw new Error(`Invalid entry ${id}:\n- ${problems.join("\n- ")}`);
+    mkdirSync(ASSET_ROOT, { recursive: true });
+    writeFileSync(path.join(ASSET_ROOT, `${id}.webp`), output);
+    if (existingIndex >= 0) catalogue.entries[existingIndex] = entry;
+    else catalogue.entries.push(entry);
+    added.push(entry);
+  }
+  catalogue.entries.sort((a, b) => a.id.localeCompare(b.id));
+  catalogue.status = catalogue.entries.every((entry) => entry.approved)
+    ? "approved"
+    : "provisional";
+  catalogue.version =
+    args.get("version") ?? `${new Date().toISOString().slice(0, 10)}-${catalogue.entries.length}`;
+  const problems = validateTerenaPhotographicPortraitCatalogue(catalogue);
+  if (problems.length > 0)
+    throw new Error(`Catalogue invalid after import:\n- ${problems.join("\n- ")}`);
+  writeCatalogue(catalogue);
+  console.log(
+    `Imported ${added.length} portrait(s). Catalogue now has ${catalogue.entries.length}.`
+  );
+}
+
+async function withDatabase<T>(work: (db: import("mongodb").Db) => Promise<T>): Promise<T> {
+  const database = args.get("database");
+  if (!database || !/^lorsain-2-dev-terena-[a-z0-9-]+$/.test(database)) {
+    throw new Error("Use --database=lorsain-2-dev-terena-<suffix> for a local disposable world.");
+  }
+  const base = args.get("mongo-base") ?? "mongodb://127.0.0.1:27018";
+  if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(base)) {
+    throw new Error("Portrait maintenance only connects to local MongoDB.");
+  }
+  const client = new MongoClient(`${base}/?replicaSet=rs0`, { serverSelectionTimeoutMS: 6000 });
+  try {
+    await client.connect();
+    const hello = await client.db("admin").command({ hello: 1 });
+    if (hello.setName !== "rs0" || hello.isWritablePrimary !== true) {
+      throw new Error("Portrait maintenance requires the local writable rs0 primary.");
+    }
+    return await work(client.db(database));
+  } finally {
+    await client.close();
+  }
+}
+
+async function main(): Promise<void> {
+  switch (command) {
+    case "validate":
+      await validateCatalogueOnDisk();
+      break;
+    case "import":
+      await importPortraits();
+      break;
+    case "diagnose":
+      await withDatabase(async (db) => {
+        console.log(JSON.stringify(await diagnoseTerenaPortraitCoverage(db), null, 2));
+      });
+      break;
+    case "assign":
+      await withDatabase(async (db) => {
+        const result = await assignMissingTerenaPortraits(db, {
+          dryRun: args.get("apply") !== "true",
+          catalogue: bundledTerenaPhotographicCatalogue(),
+        });
+        console.log(JSON.stringify(result, null, 2));
+      });
+      break;
+    case "replace": {
+      const nppId = args.get("npp-id");
+      const portraitId = args.get("portrait-id");
+      if (!nppId || !ObjectId.isValid(nppId) || !portraitId) {
+        throw new Error("replace needs --npp-id=<ObjectId> and --portrait-id=<TER-P-0001>.");
+      }
+      await withDatabase(async (db) => {
+        const result = await replaceTerenaPortrait(db, {
+          nppId: new ObjectId(nppId),
+          portraitId,
+          dryRun: args.get("apply") !== "true",
+          catalogue: bundledTerenaPhotographicCatalogue(),
+        });
+        console.log(JSON.stringify(result, null, 2));
+        if (!result.ok) process.exitCode = 1;
+      });
+      break;
+    }
+    default:
+      throw new Error("Unknown command. Use validate, import, diagnose, assign or replace.");
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});
