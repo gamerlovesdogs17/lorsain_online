@@ -1,4 +1,8 @@
 import type { Db } from "mongodb";
+import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
+import { financialTxLogCollection } from "@/lib/db/repositories/financialTxLog";
+import { indexFundTransactionsCollection } from "@/lib/db/repositories/indexFundTransactions";
+import { ledgerEntriesCollection } from "@/lib/db/repositories/ledgerEntries";
 import { createPlannedIndexes, type IndexPlan } from "../indexPlans";
 import type { Migration } from "../types";
 
@@ -57,13 +61,24 @@ function isMissingIndex(error: unknown): boolean {
   );
 }
 
+export type StorageIndexCollection =
+  "financialTxLog" | "ledgerEntries" | "bankMoneyMoves" | "indexFundTransactions";
+
 export async function dropIndexIfPresent(
   db: Db,
-  collection: string,
+  collection: StorageIndexCollection,
   name: string
 ): Promise<boolean> {
+  const col =
+    collection === "financialTxLog"
+      ? financialTxLogCollection(db)
+      : collection === "ledgerEntries"
+        ? ledgerEntriesCollection(db)
+        : collection === "bankMoneyMoves"
+          ? bankMoneyMovesCollection(db)
+          : indexFundTransactionsCollection(db);
   try {
-    await db.collection(collection).dropIndex(name);
+    await col.dropIndex(name);
     return true;
   } catch (error) {
     if (isMissingIndex(error)) return false;
