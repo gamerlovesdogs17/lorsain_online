@@ -4,6 +4,7 @@ import { migration as terenaNppNativePoliticalRecords } from "./entries/2026-12-
 import { migration as terenaLawCodeBaseline } from "./entries/2026-12-23-terena-law-code-baseline";
 import { migration as terenaLawCodeReconcile } from "./entries/2026-12-24-terena-law-code-reconcile";
 import { migration as terenaOpeningInstitutions } from "./entries/2026-12-24-terena-opening-institutions";
+import { migration as storageIndexHygiene } from "./entries/2026-12-24-storage-index-hygiene";
 import { migration as federalAppropriationsSponsors } from "./entries/2026-12-07-federal-appropriations-sponsors";
 import { migration as appropriationsPeriodIndexes } from "./entries/2026-12-07-appropriations-period-indexes";
 import { migration as cabinetDirectivesIndex } from "./entries/2026-12-01-cabinet-directives-index";
@@ -199,6 +200,8 @@ export const REQUIRED_STARTUP_INDEX_MIGRATIONS: readonly Migration[] = [
   // History and archive reads: resolved elections and civil society milestones.
   terenaHistoryReadIndexes,
   terenaNppNativePoliticalRecords,
+  // Redundant log indexes and fund transaction index names align on every boot.
+  storageIndexHygiene,
 ];
 
 export async function ensureAppropriationsIndexes(db: Db): Promise<RunSummary> {

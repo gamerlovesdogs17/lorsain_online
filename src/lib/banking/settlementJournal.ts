@@ -893,7 +893,13 @@ export async function recoverProjections(
   options: FinishOptions = {}
 ): Promise<SettlementResult> {
   const journal = bankMoneyMovesCollection<
-    { _id: string; kind: string; turn?: number } & JournalExtension
+    {
+      _id: string;
+      kind: string;
+      turn?: number;
+      projectionsCompletedAt?: unknown;
+      receiptCompactedAt?: unknown;
+    } & JournalExtension
   >(db);
   // Recovery re-applies the projections and re-arms the settlement shape they
   // belong to. The legs and the frozen event are not read here, and the legs
@@ -908,6 +914,8 @@ export async function recoverProjections(
         status: 1,
         error: 1,
         projections: 1,
+        projectionsCompletedAt: 1,
+        receiptCompactedAt: 1,
         locSettlement: 1,
         legacyInterestBatch: 1,
         atomicDocument: 1,
@@ -933,6 +941,9 @@ export async function recoverProjections(
       status: "rejected",
       error: record.error ?? "Original settlement was rejected",
     };
+  if (record?.receiptCompactedAt || record?.projectionsCompletedAt) {
+    return result;
+  }
   if (!record || !record.projections) {
     return { ...result, status: "rejected", error: "no journal record with projections" };
   }

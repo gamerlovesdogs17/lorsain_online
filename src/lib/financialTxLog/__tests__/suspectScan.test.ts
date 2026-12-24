@@ -44,7 +44,9 @@ function setupDb(window: MinimalTx[], snapshots: unknown[] = [], rates: unknown[
   }
   db.collectionMocks.systemSettings.findOne.mockResolvedValue(null);
   db.collectionMocks.financialTxLog.find.mockReturnValue(makeCursor(window));
-  db.collectionMocks.financialTxLog.createIndex.mockResolvedValue("financialTxLog_turn_desc");
+  db.collectionMocks.financialTxLog.createIndex.mockResolvedValue(
+    "financialTxLog_turn_createdAt_id"
+  );
   db.collectionMocks.financialTxLog.updateMany.mockResolvedValue({ modifiedCount: 0 });
   db.collectionMocks.exchangeRates.find.mockReturnValue(makeCursor(rates));
   db.collectionMocks.portfolioHistory.find.mockReturnValue(makeCursor(snapshots));

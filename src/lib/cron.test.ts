@@ -30,10 +30,25 @@ vi.mock("./cron/backupFireGuard", () => ({
   shouldFireBackupTurn: vi.fn(),
 }));
 
-const { mockRunShareFillRecoveryPass, mockRunPatreonReconcile, mockGetDb } = vi.hoisted(() => ({
+const {
+  mockRunShareFillRecoveryPass,
+  mockRunPatreonReconcile,
+  mockGetDb,
+  mockPruneMoneyJournals,
+  mockPruneProducerReceipts,
+} = vi.hoisted(() => ({
   mockRunShareFillRecoveryPass: vi.fn(),
   mockRunPatreonReconcile: vi.fn(),
   mockGetDb: vi.fn(),
+  mockPruneMoneyJournals: vi.fn(),
+  mockPruneProducerReceipts: vi.fn(),
+}));
+
+vi.mock("@/lib/retention/moneyJournalPrune", () => ({
+  pruneMoneyJournals: mockPruneMoneyJournals,
+}));
+vi.mock("@/lib/retention/producerReceiptPrune", () => ({
+  pruneProducerReceipts: mockPruneProducerReceipts,
 }));
 
 // Mock the share-fill recovery driver so sweep tests observe scheduling and
@@ -201,6 +216,41 @@ describe("cron jobs", () => {
         ([schedule]) => schedule === PATREON_RECONCILIATION_SCHEDULE
       );
       expect(registration?.[2]).toMatchObject({ timezone: "UTC" });
+    });
+
+    it("runs money-journal and producer receipt pruning on the turn-worker minute schedule", async () => {
+      vi.stubEnv("CRON_OWNER", "worker");
+      vi.stubEnv("AHD_TURN_WORKER_PROCESS", "1");
+      vi.stubEnv("SINGLEPLAYER", undefined);
+      vi.stubEnv("NODE_ENV", "production");
+      const dbStub = { marker: "worker-db" };
+      mockGetDb.mockResolvedValue(dbStub);
+      mockInitializeGameState.mockResolvedValue(undefined);
+      mockGetGameState.mockResolvedValue({ currentTurn: 600, isActive: true });
+      mockPruneMoneyJournals.mockResolvedValue({
+        cutoff: -120,
+        ledgerCutoff: 432,
+        ledgerEntries: 5000,
+        bankMoneyMoves: 0,
+        compactedMoneyMoves: 25,
+      });
+      mockPruneProducerReceipts.mockResolvedValue({
+        cutoff: 528,
+        prunedTurns: 20,
+        deletedChunks: 0,
+      });
+      const { initializeCronJobs, MONEY_JOURNAL_PRUNE_SCHEDULE } = await import("./cron");
+      await initializeCronJobs();
+
+      const pruneCallbacks = mockSchedule.mock.calls.filter(
+        ([expression]) => expression === MONEY_JOURNAL_PRUNE_SCHEDULE
+      );
+      const pruneCallback = pruneCallbacks.at(-1)?.[1] as (() => Promise<void>) | undefined;
+      expect(pruneCallback).toBeTypeOf("function");
+      await pruneCallback!();
+
+      expect(mockPruneMoneyJournals).toHaveBeenCalledWith(dbStub);
+      expect(mockPruneProducerReceipts).toHaveBeenCalledWith(dbStub);
     });
 
     it.each(["web", "none"])(

@@ -15,6 +15,7 @@ import {
   nppAnnualIncomeAnchor,
   nppAccrualDampingMultiplier,
   processNPPFundInvestments,
+  NPP_FUND_INVESTMENT_INTERVAL,
 } from "./nppInvesting";
 import type { IndexFund } from "@/lib/db/types/indexFund";
 import type { NPP } from "@/lib/db/types/npp";
@@ -261,6 +262,45 @@ describe("nppInvesting", () => {
 
       expect(result.nppsProcessed).toBe(1);
       expect(accrualIncsFrom(dbm)).toHaveLength(1);
+    });
+
+    it("uses the 12-turn interval for both the cohort stride and the budget multiplier", async () => {
+      expect(NPP_FUND_INVESTMENT_INTERVAL).toBe(12);
+      const currentTurn = 24;
+      const due = makeNppDoc();
+      while (
+        staggerPhase(String(due._id), NPP_FUND_INVESTMENT_INTERVAL) !==
+        currentTurn % NPP_FUND_INVESTMENT_INTERVAL
+      )
+        due._id = new ObjectId();
+      const waiting = makeNppDoc();
+      while (
+        staggerPhase(String(waiting._id), NPP_FUND_INVESTMENT_INTERVAL) ===
+        currentTurn % NPP_FUND_INVESTMENT_INTERVAL
+      )
+        waiting._id = new ObjectId();
+
+      const singleDb = await setup([{ ...due }, { ...waiting }], []);
+      const single = await processNPPFundInvestments(singleDb as never, {
+        currentTurn,
+        budgetMultiplier: 1,
+        cohortInterval: NPP_FUND_INVESTMENT_INTERVAL,
+      });
+      const singleIncs = accrualIncsFrom(singleDb);
+
+      const intervalDb = await setup([{ ...due }, { ...waiting }], []);
+      const interval = await processNPPFundInvestments(intervalDb as never, {
+        currentTurn,
+        budgetMultiplier: NPP_FUND_INVESTMENT_INTERVAL,
+        cohortInterval: NPP_FUND_INVESTMENT_INTERVAL,
+      });
+
+      expect(single.nppsProcessed).toBe(1);
+      expect(interval.nppsProcessed).toBe(1);
+      expect(singleIncs).toHaveLength(1);
+      expect(accrualIncsFrom(intervalDb)).toHaveLength(1);
+      expect(interval.totalInvested).toBeGreaterThan(single.totalInvested * 10);
+      expect(interval.totalInvested).toBeLessThanOrEqual(single.totalInvested * 12 * 1.2);
     });
 
     it("uses preloaded investing inputs and returns the fund credits", async () => {

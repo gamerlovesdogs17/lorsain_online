@@ -36,7 +36,7 @@ interface ScanConfig {
 
 const SUSPECT_SCAN_BUDGET_MS = 90_000;
 const SUSPECT_SCAN_YIELD_EVERY = 250;
-const FINANCIAL_TX_TURN_INDEX_NAME = "financialTxLog_turn_desc";
+const FINANCIAL_TX_TURN_INDEX_NAME = "financialTxLog_turn_createdAt_id";
 
 let financialTxTurnIndexPromise: Promise<string> | null = null;
 
@@ -68,11 +68,13 @@ function createBudgetGuard(currentTurn: number, getWindowSize: () => number) {
 
 async function ensureFinancialTxTurnIndex(col: Collection<FinancialTxLogEntry>): Promise<void> {
   if (!financialTxTurnIndexPromise) {
-    // The archived migration script added this index, but live data can lag a deploy.
     // Ensure the turn-range scan can heal itself on the next invocation instead of
     // repeatedly full-scanning the ledger until someone notices and runs a script.
     financialTxTurnIndexPromise = col
-      .createIndex({ turn: -1 }, { background: true, name: FINANCIAL_TX_TURN_INDEX_NAME })
+      .createIndex(
+        { turn: -1, createdAt: -1, _id: -1 },
+        { background: true, name: FINANCIAL_TX_TURN_INDEX_NAME }
+      )
       .catch((error) => {
         financialTxTurnIndexPromise = null;
         throw error;

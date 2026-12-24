@@ -130,14 +130,6 @@ export async function seedBankingIndexes(db: Db, log: (msg: string) => void) {
   await ensureIndex(
     db,
     MONEY_MOVE_COLLECTION,
-    { turn: -1 },
-    { name: "bankMoneyMoves_turn_desc", background: true },
-    log
-  );
-
-  await ensureIndex(
-    db,
-    MONEY_MOVE_COLLECTION,
     { turn: 1, kind: 1, status: 1 },
     { name: "bankMoneyMoves_turn_kind_status", background: true },
     log

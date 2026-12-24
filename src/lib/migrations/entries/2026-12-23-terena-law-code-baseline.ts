@@ -1,12 +1,8 @@
 import type { Db } from "mongodb";
 import type { LegislationType } from "@/lib/db/types/legislation";
 import type { Migration, MigrationResult } from "../types";
-import { getEraContext } from "@/lib/era/context";
-import { getCatalog } from "@/lib/politicalLegislation/catalog";
-import { getProjectedPoliticalLegislationTypes } from "@/lib/admin/seed/seedPoliticalLegislation";
 import { legislationTypesCollection } from "@/lib/db/repositories/legislationTypes";
 import { statesCollection } from "@/lib/db/repositories/states";
-import { seedTerenaLegislationBaseline } from "@/lib/countries/ter/legislation/seedBaseline";
 
 /**
  * Install or complete the Terena law book in an existing Terena world. Each
@@ -28,6 +24,9 @@ export const migration: Migration = {
       return { documentsScanned: 0, notes: ["No Terena state record; skipped."] };
     }
 
+    const { getCatalog } = await import("@/lib/politicalLegislation/catalog");
+    const { getProjectedPoliticalLegislationTypes } =
+      await import("@/lib/admin/seed/seedPoliticalLegislation");
     const catalogue = getCatalog("TER", 2028);
     const ids = catalogue.map((law) => law.id);
     const collection = legislationTypesCollection<LegislationType>(db);
@@ -57,6 +56,9 @@ export const migration: Migration = {
       typesInserted = result.upsertedCount;
     }
 
+    const { getEraContext } = await import("@/lib/era/context");
+    const { seedTerenaLegislationBaseline } =
+      await import("@/lib/countries/ter/legislation/seedBaseline");
     const { year } = await getEraContext(db);
     const result = await seedTerenaLegislationBaseline(
       db,

@@ -185,7 +185,7 @@ async function compactSettledMoneyMoves(
     { ...filter, _id: { $in: rows.map((row) => row._id) } },
     {
       $unset: { projections: "", legs: "" },
-      $set: { receiptCompactedAt: new Date() },
+      $set: { receiptCompactedAt: new Date(), receiptCompacted: true },
     }
   );
   return result.modifiedCount ?? 0;

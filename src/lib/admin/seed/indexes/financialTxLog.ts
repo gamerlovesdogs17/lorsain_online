@@ -82,14 +82,6 @@ export async function seedFinancialTxLogIndexes(db: Db, log: (msg: string) => vo
   await ensureIndex(
     db,
     "financialTxLog",
-    { turn: -1 },
-    { name: "financialTxLog_turn_desc", background: true },
-    log
-  );
-
-  await ensureIndex(
-    db,
-    "financialTxLog",
     { type: 1, _id: -1 },
     { name: "financialTxLog_type_id", background: true },
     log

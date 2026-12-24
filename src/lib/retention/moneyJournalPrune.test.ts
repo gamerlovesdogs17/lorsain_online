@@ -174,8 +174,48 @@ describe("pruneMoneyJournals", () => {
     expect(byId.get("old-settled")?.projections).toBeUndefined();
     expect(byId.get("old-settled")?.legs).toBeUndefined();
     expect(byId.get("old-settled")?.receiptCompactedAt).toBeInstanceOf(Date);
+    expect(byId.get("old-settled")?.receiptCompacted).toBe(true);
     expect(byId.get("recent-settled")?.projections).toHaveLength(1);
     expect(byId.get("unfinished")?.projections).toHaveLength(1);
+  });
+
+  it("keeps authoritative stub fields that recovery and reconciliation read", async () => {
+    const kind = "terena_background_cycle";
+    await db.collection("bankMoneyMoves").insertOne({
+      _id: "stub-check",
+      kind,
+      status: "applied",
+      turn: CURRENT_TURN - 30,
+      event: { kind: "terena.background", command: "background.cycle" },
+      source: { collection: "treasury", id: "TER" },
+      idempotencyKey: "background:TER:1",
+      projections: [{ collection: "characters" }],
+      legs: [{ kind: "credit", amount: 10 }],
+      projectionsCompletedAt: new Date(),
+    } as never);
+
+    await pruneMoneyJournals(db);
+    const stub = await db.collection("bankMoneyMoves").findOne({ _id: "stub-check" as never });
+    expect(stub).toMatchObject({
+      _id: "stub-check",
+      kind,
+      status: "applied",
+      event: { kind: "terena.background", command: "background.cycle" },
+      source: { collection: "treasury", id: "TER" },
+      idempotencyKey: "background:TER:1",
+      receiptCompacted: true,
+    });
+    expect(stub).not.toHaveProperty("projections");
+    expect(stub).not.toHaveProperty("legs");
+
+    const { recoverProjections } = await import("@/lib/banking/settlementJournal");
+    const recovered = await recoverProjections(db, "stub-check");
+    expect(recovered).toMatchObject({ status: "applied", newlyAppliedProjections: [] });
+    const { resumeMoneyMove } = await import("@/lib/banking/moneyMove");
+    expect(await resumeMoneyMove(db, "stub-check")).toMatchObject({
+      status: "applied",
+      applied: [],
+    });
   });
 
   it("does nothing before the world is older than the window", async () => {

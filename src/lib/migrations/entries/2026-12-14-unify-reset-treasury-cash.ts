@@ -1,5 +1,4 @@
 import type { Db } from "mongodb";
-import { reconcileLegacyTreasuryCashIntoReset } from "@/lib/resetFinance/reconcileLegacyTreasuryCash";
 import type { Migration, MigrationResult } from "../types";
 
 export const migration: Migration = {
@@ -8,6 +7,8 @@ export const migration: Migration = {
     "Fold any remaining non-zero legacy federalBudget.treasuryCashLocal balances into active resetNationalTreasuries.cash rows and zero legacy treasuryCashLocal.",
   idempotent: true,
   execute: async (db: Db, ctx): Promise<MigrationResult> => {
+    const { reconcileLegacyTreasuryCashIntoReset } =
+      await import("@/lib/resetFinance/reconcileLegacyTreasuryCash");
     return reconcileLegacyTreasuryCashIntoReset(db, { dryRun: ctx.dryRun });
   },
 };

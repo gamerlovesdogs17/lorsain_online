@@ -1149,7 +1149,7 @@ async function executeMoneyMove(
   if (record.status === "applied")
     return {
       status: "applied",
-      applied: record.legs.flatMap((leg, i) => (leg.applied ? [i] : [])),
+      applied: (record.legs ?? []).flatMap((leg, i) => (leg.applied ? [i] : [])),
     };
   if (record.moneyMoveBindingError) {
     await completeMoneyMove(db, key, [], record.moneyMoveBindingError, "rejected");

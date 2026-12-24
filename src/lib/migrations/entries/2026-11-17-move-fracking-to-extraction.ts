@@ -14,7 +14,6 @@ import { corporationsCollection } from "@/lib/db/repositories/corporations";
 import { unitYieldForSupply } from "@/lib/corporations/rules/capacityEconomy";
 import { rescaleOtherOpexAnchorForRetool } from "@/lib/corporations/physicalPnl";
 import { seedPlantLedger } from "@/lib/corporations/plantLedger";
-import { emitTx } from "@/lib/financialTxLog/emit";
 import { financialTxLogCollection } from "@/lib/db/repositories/financialTxLog";
 
 /**
@@ -136,6 +135,7 @@ async function refundRetoolFee(
   if (!Number.isFinite(amount) || amount < 0) throw new Error("Invalid retool refund total");
   if (amount === 0) return { refunded: false, amount: 0 };
   // The sector id doubles as the refund row id, so a rerun converges instead of paying twice.
+  const { emitTx } = await import("@/lib/financialTxLog/emit");
   const outcome = await emitTx(
     db,
     {

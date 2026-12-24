@@ -96,14 +96,14 @@ export async function seedIndexFundIndexes(db: Db, log: (msg: string) => void) {
     db,
     "indexFundTransactions",
     { fundId: 1, createdAt: -1 },
-    { background: true, name: "indexFundTransactions_fund_createdAt" },
+    { background: true, name: "idx_indexFundTransactions_fund_created" },
     log
   );
   await ensureIndex(
     db,
     "indexFundTransactions",
     { characterId: 1, createdAt: -1 },
-    { sparse: true, background: true, name: "indexFundTransactions_character_createdAt" },
+    { sparse: true, background: true, name: "idx_indexFundTransactions_character_created" },
     log
   );
 

@@ -27,14 +27,6 @@ export async function seedLedgerIndexes(db: Db, log: (msg: string) => void) {
   );
   await ensureIndex(
     db,
-    "ledgerEntries",
-    { balanced: 1 },
-    { name: "ledgerEntries_balanced", background: true },
-    log
-  );
-
-  await ensureIndex(
-    db,
     "balanceSnapshots",
     { turn: 1 },
     { name: "balanceSnapshots_turn", unique: true, background: true },
