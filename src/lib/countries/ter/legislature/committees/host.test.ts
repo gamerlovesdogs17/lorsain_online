@@ -402,6 +402,26 @@ describe("Terena Assembly committees host", () => {
     expect(finance.assignmentWindow?.termCycle).toBe(2042);
   });
 
+  it("adopts the first Assembly term cycle on legacy cycle-0 committees without replacing members", async () => {
+    const { db } = seedAssembly();
+    await syncTerenaCommittees(db, { now: NOW, currentTurn: 501 });
+    const before = await committeeDoc(db, "finance-budget");
+    expect(before.members.length).toBeGreaterThan(0);
+    await db
+      .collection(TERENA_COMMITTEES_COLLECTION)
+      .updateMany({}, { $set: { termCycle: 0, "assignmentWindow.termCycle": 0 } });
+    const upgraded = await syncTerenaCommittees(db, { now: NOW, currentTurn: 503 });
+    expect(upgraded.termCycle).toBe(2038);
+    const finance = await committeeDoc(db, "finance-budget");
+    expect(finance.termCycle).toBe(2038);
+    expect(finance.assignmentWindow?.termCycle).toBe(2038);
+    expect(finance.assignmentWindow?.openedTurn).toBe(501);
+    expect(finance.members.map((member) => member.memberId)).toEqual(
+      before.members.map((member) => member.memberId)
+    );
+    expect(finance.termArchive ?? []).toHaveLength(0);
+  });
+
   it("lets NPC committee members record bounded reviews and periodic oversight questions", async () => {
     const { db, billId } = seedAssembly();
     await syncTerenaCommittees(db, { now: NOW, currentTurn: 501 });

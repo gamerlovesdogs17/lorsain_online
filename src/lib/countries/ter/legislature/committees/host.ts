@@ -442,7 +442,12 @@ export async function syncTerenaCommittees(
   const keptByCommittee = new Map<TerenaCommitteeId, TerenaCommitteeMember[]>();
   for (const definition of TERENA_ASSEMBLY_COMMITTEES) {
     const existing = existingById.get(definition.id);
-    const termChanged = !existing || existing.termCycle !== roster.termCycle;
+    // Opening and legacy fixtures can store cycle 0 before Assembly seats carry
+    // term metadata. Adopt the first real cycle without replacing assignments.
+    const openingCycleUpgrade =
+      existing != null && existing.termCycle === 0 && roster.termCycle > 0;
+    const termChanged =
+      !existing || (existing.termCycle !== roster.termCycle && !openingCycleUpgrade);
     const kept: TerenaCommitteeMember[] = [];
     if (!termChanged && existing) {
       for (const prior of existing.members) {
@@ -469,12 +474,16 @@ export async function syncTerenaCommittees(
   let changed = 0;
   for (const definition of TERENA_ASSEMBLY_COMMITTEES) {
     const existing = existingById.get(definition.id);
-    const termChanged = !existing || existing.termCycle !== roster.termCycle;
+    const openingCycleUpgrade =
+      existing != null && existing.termCycle === 0 && roster.termCycle > 0;
+    const termChanged =
+      !existing || (existing.termCycle !== roster.termCycle && !openingCycleUpgrade);
     const members = [...(keptByCommittee.get(definition.id) ?? [])];
+    const windowMatchesTerm =
+      existing?.assignmentWindow != null &&
+      (existing.assignmentWindow.termCycle === roster.termCycle || openingCycleUpgrade);
     const window: TerenaCommitteeAssignmentWindow =
-      termChanged ||
-      !existing?.assignmentWindow ||
-      existing.assignmentWindow.termCycle !== roster.termCycle
+      termChanged || !existing?.assignmentWindow || !windowMatchesTerm
         ? {
             openedTurn: input.currentTurn,
             closesTurn: input.currentTurn + TERENA_COMMITTEE_ASSIGNMENT_WINDOW_TURNS,
@@ -483,6 +492,7 @@ export async function syncTerenaCommittees(
           }
         : {
             ...existing.assignmentWindow,
+            termCycle: roster.termCycle,
             closed:
               existing.assignmentWindow.closed ||
               input.currentTurn >= existing.assignmentWindow.closesTurn,
