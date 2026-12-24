@@ -66,11 +66,49 @@ try {
     }
   }
 
-  // Clone the qualified source world without writing to it.
+  // Clone the qualified source world without writing to it, including indexes.
+  const INDEX_OPTIONS = [
+    "name",
+    "unique",
+    "sparse",
+    "expireAfterSeconds",
+    "partialFilterExpression",
+    "collation",
+    "hidden",
+    "wildcardProjection",
+    "weights",
+    "default_language",
+    "language_override",
+    "textIndexVersion",
+    "2dsphereIndexVersion",
+    "bits",
+    "min",
+    "max",
+  ] as const;
+  let copiedIndexes = 0;
   for (const entry of sourceCollections) {
     const rows = await src.collection(entry.name).find({}).toArray();
     if (rows.length > 0) await dst.collection(entry.name).insertMany(rows);
     else await dst.createCollection(entry.name).catch(() => {});
+    let sourceIndexes: Row[] = [];
+    try {
+      sourceIndexes = (await src.collection(entry.name).listIndexes().toArray()) as Row[];
+    } catch {
+      sourceIndexes = [];
+    }
+    const specs: Row[] = [];
+    for (const index of sourceIndexes) {
+      if (index.name === "_id_" || !index.key || typeof index.key !== "object") continue;
+      const spec: Row = { key: index.key };
+      for (const key of INDEX_OPTIONS) {
+        if (index[key] !== undefined) spec[key] = index[key];
+      }
+      specs.push(spec);
+    }
+    if (specs.length > 0) {
+      await dst.collection(entry.name).createIndexes(specs as never);
+      copiedIndexes += specs.length;
+    }
   }
 
   const now = new Date();
@@ -78,6 +116,12 @@ try {
     .collection("gameState")
     .findOne({ _id: "current" as never })) as Row | null;
   const turn = typeof state?.currentTurn === "number" ? state.currentTurn : 1;
+  await dst
+    .collection("gameState")
+    .updateOne(
+      { _id: "current" as never },
+      { $set: { isActive: false, isProcessing: false, nextScheduledTurn: null, updatedAt: now } }
+    );
   const password = `Owner-${randomBytes(6).toString("hex")}!`;
   const passwordHash = await bcrypt.hash(password, 10);
 
@@ -495,7 +539,9 @@ try {
     sourceDatabase: SOURCE,
     turn,
     url: "http://127.0.0.1:3019",
+    startCommand: `LORSAIN_ISOLATED_BUILD=1 MONGODB_URI="${MONGO_BASE}/${DATABASE}?replicaSet=rs0" npx next start -p 3019`,
     mongodbUri: `${MONGO_BASE}/${DATABASE}?replicaSet=rs0`,
+    copiedIndexes,
     password,
     accounts: accounts.map((account) => ({
       role: account.key,
@@ -518,7 +564,8 @@ try {
     notes: [
       "Disposable owner-testing world. Do not use it as a production or preserved world.",
       "Credentials are stored only in this ignored local file.",
-      "Start the app against this database on an isolated port; do not repoint .env.local for the owner's normal world.",
+      "The cloned world is paused so the owner starts turns when ready.",
+      "Start the app against this database with startCommand on isolated port 3019; do not repoint .env.local for the owner's normal world.",
     ],
   };
   await mkdir(path.dirname(HANDOFF), { recursive: true });

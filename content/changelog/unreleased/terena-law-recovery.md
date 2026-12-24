@@ -15,6 +15,6 @@ areas: [fullstack]
 - The Terena Code reads the law in force separately from its recent history, so an older active law stays authoritative and appears first in that law's history.
 - Shared bill proposal and legislature data components now live in shared folders instead of a country route folder.
 - Situation Room links highlight the crisis named in the query.
-- Constitutional Court cards show that serving Justices hold no party, and a serving Justice cannot join a party.
-- World backups record a digest of every collection. A reset now checks the backup and the unchanged world inside its exclusive admission step, and fails if anything changed.
-- Added a local script that prepares a disposable owner-testing world with ready player, staff and political-role accounts.
+- Constitutional Court cards show that serving Justices hold no party. Serving Justices stay independent when they join a party, ratify a charter, move in a party split or go through membership repair; seating a Justice clears party membership.
+- World backups record a digest of every collection and the index list. A reset checks the backup and the unchanged world inside its admission claim, and fails if anything changed. A new local restore script rebuilds an empty database from a verified backup, including indexes, then confirms document counts, digest and world fingerprint.
+- Added a local script that prepares a disposable, paused owner-testing world with copied indexes and ready player, staff and political-role accounts.
