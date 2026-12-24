@@ -1,0 +1,50 @@
+
+# Lorsain Online 2.0 — closed-alpha deployment
+# Do not sync until database, secrets and hosting costs are approved.
+
+services:
+  - type: web
+    name: lorsain-web
+    runtime: node
+    branch: rebase/ahd-integration
+    region: ohio
+    plan: 1c-2g
+    rootDir: .
+    buildCommand: npm ci --include=dev && npm run build
+    preDeployCommand: "true"
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+
+    disk:
+      name: portraits
+      mountPath: /var/data/portraits
+      sizeGB: 5
+
+    envVars:
+      - fromGroup: lorsain-v2
+      - key: HEAP_WATCHDOG_RSS_CAP_BYTES
+        value: "1200000000"
+      - key: TERENA_RESET_BACKUP_DIR
+        value: /var/data/portraits/backups
+
+  - type: worker
+    name: lorsain-worker
+    runtime: node
+    branch: rebase/ahd-integration
+    region: ohio
+    plan: 0.5c-512mb
+    rootDir: .
+    buildCommand: npm ci --include=dev && node scripts/build-turn-worker.mjs
+    preDeployCommand: "true"
+    startCommand: node --optimize-for-size --max-old-space-size=400 --max-semi-space-size=32 .cache/turn-worker/turn-worker.mjs
+    autoDeployTrigger: off
+
+    envVars:
+      - fromGroup: lorsain-v2
+      - key: UV_THREADPOOL_SIZE
+        value: "12"
+      - key: HEAP_WATCHDOG_RSS_CAP_BYTES
+        value: "470000000"
+      - key: RETENTION_ENABLED
+        value: "0"
