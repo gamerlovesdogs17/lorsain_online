@@ -140,3 +140,34 @@ After-build measurements are pending the integrated production build. The saved 
 - Authenticated player or staff page timings and API latency.
 - Turn-processing time, phase round trips, worker memory, election and legislation processing.
 - Long-horizon database growth under production retention, and Render runtime behaviour under its 512 MB or 2 GB limits.
+
+## After-build measurements (2026-12-24T05:02Z, isolated production build `f9350dda0`)
+
+Measured with `scripts/rebase/measure-baseline.mjs` against the isolated build on port 3019 and `lorsain-2-dev-terena-owner-test-20261224-v2` (4 runs per page, warm medians, loopback only). The signed-in row used `owner.player@lorsain.test`. Raw results: ignored `.cache/perf-after.json`.
+
+Signed-in response size and warm median before -> after:
+
+| Route            | Before bytes | After bytes | Before warm | After warm |
+| ---------------- | -----------: | ----------: | ----------: | ---------: |
+| `/`              |      398,194 |     121,092 |     34.6 ms |    16.8 ms |
+| `/assembly`      |      638,045 |     341,713 |     64.8 ms |    28.6 ms |
+| `/assembly/code` |      855,056 |     558,810 |     66.3 ms |    36.6 ms |
+| `/court`         |      406,899 |     103,578 |     37.4 ms |    16.9 ms |
+| `/politics`      |      488,265 |     181,022 |     53.7 ms |    51.7 ms |
+| `/profile`       |      521,889 |     234,415 |     82.8 ms |    59.0 ms |
+
+Public page response size and warm median after the changes:
+
+| Route                   | Warm median | HTML/RSC bytes | Referenced JS |
+| ----------------------- | ----------: | -------------: | ------------: |
+| `/`                     |       44 ms |        162,262 |     852.9 KiB |
+| `/country/ter`          |     33.1 ms |        333,325 |   1,128.6 KiB |
+| `/assembly`             |     33.3 ms |        342,542 |     915.0 KiB |
+| `/assembly/code`        |     38.4 ms |        559,639 |     824.4 KiB |
+| `/assembly/legislation` |     13.6 ms |        111,786 |   1,556.0 KiB |
+| `/court`                |     14.1 ms |        104,430 |     839.8 KiB |
+| `/parties`              |     13.3 ms |         98,255 |     837.0 KiB |
+
+`/assembly/legislation` still references 33 JS chunks totaling about 1.56 MiB, and `/country/ter` references about 1.13 MiB; client bundle composition remains the main follow-up. Native turn processing on the disposable Windows clone took 4.0-9.9 s reported duration for turns 4-11 (turn 11 wall time 7.7 s), with one process and local MongoDB. This is a single-user measurement, not a production worker benchmark.
+
+Not measured on this build: true cold page load after process restart, browser time-to-interactive and hydration metrics, API latency under load, worker heap over a full horizon, and Linux/Render 512 MB or 2 GB container behavior. The final rebuilt bundle must be rechecked for cold starts after the last code commit.
