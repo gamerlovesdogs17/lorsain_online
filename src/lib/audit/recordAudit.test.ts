@@ -190,4 +190,28 @@ describe("money mirror policy", () => {
     const [docs] = db.collectionMocks.actionAuditLog.insertMany.mock.calls[0];
     expect(docs).toHaveLength(1);
   });
+
+  it("drops routine successful turn.phase rows but keeps slow and failed phases", async () => {
+    const phase = (durationMs: number, outcome: "ok" | "error" = "ok") =>
+      baseEntry({
+        source: "turn",
+        category: "system",
+        action: "turn.phase",
+        phase: "economy",
+        outcome,
+        meta: { durationMs },
+        actor: { kind: "system" },
+        subject: { type: "turnPhase", id: "economy", name: "economy" },
+      });
+    recordAudit(phase(25));
+    recordAudit(phase(1_500));
+    recordAudit(phase(10, "error"));
+
+    await flushRecordAuditBufferForTest();
+    const [docs] = db.collectionMocks.actionAuditLog.insertMany.mock.calls[0];
+    expect(docs).toHaveLength(2);
+    expect(docs.map((doc: { meta?: { durationMs?: number } }) => doc.meta?.durationMs)).toEqual([
+      1_500, 10,
+    ]);
+  });
 });

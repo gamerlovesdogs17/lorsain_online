@@ -19,10 +19,38 @@
  */
 import type { Db, Document } from "mongodb";
 import { TX_TTL_TURNS } from "@/lib/db/types/financialTxLog";
+import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 
-/** Turns of money-journal history kept live, matching `financialTxLog`. */
+/** Turns of money-move history kept live, matching `financialTxLog`. */
 export const MONEY_JOURNAL_RETENTION_TURNS = TX_TTL_TURNS;
+
+/**
+ * `ledgerEntries` is a shadow ledger with current-turn reconciliation and a
+ * 48-turn turnover reader, so it does not need the forensic log's full window.
+ */
+export const LEDGER_ENTRY_RETENTION_TURNS = 168;
+
+/**
+ * Terminal, fully projected moves whose receipts stay as idempotency stubs.
+ * Their arrays are replay input only while a transition can still be retried;
+ * after {@link COMPACT_SAFE_TURNS} turns only the outcome fields are needed.
+ */
+const COMPACTED_MONEY_MOVE_KINDS: readonly string[] = Object.freeze([
+  "terena_background_cycle",
+  "terena_market_advance",
+  "terena_market_return",
+  "producer-economy",
+  "sovereign_coupon_funded_batch_payout",
+  "treasury_corporation_payment",
+  "fund_float_sell",
+  "producer_household_bank_deposit",
+  "producer_household_spending_power_transfer",
+  "terena_recurring_primary",
+  "terena_background_tax",
+]);
+const COMPACT_SAFE_TURNS = 24;
+const MONEY_MOVE_COMPACT_BATCH = 25;
 
 /** Money-move kinds safe to prune once terminal and older than the window. */
 const PRUNABLE_MONEY_MOVE_KINDS: readonly string[] = Object.freeze([
@@ -60,13 +88,16 @@ const MONEY_MOVE_PRUNE_BATCH = 500;
 export interface MoneyJournalPruneOptions {
   ledgerBatch?: number;
   moneyMoveBatch?: number;
+  compactBatch?: number;
 }
 
 export interface MoneyJournalPruneResult {
   skipped?: "turn-processing" | "no-game-state";
   cutoff: number;
+  ledgerCutoff: number;
   ledgerEntries: number;
   bankMoneyMoves: number;
+  compactedMoneyMoves: number;
 }
 
 function ledgerEntriesPruneFilter(cutoff: number): Document {
@@ -115,7 +146,7 @@ async function deleteOldestBatch(
   filter: Document,
   batch: number
 ): Promise<number> {
-  const col = db.collection(collection);
+  const col = db.collection<Document>(collection);
   const rows = await col
     .find(filter, { projection: { _id: 1 } })
     .sort({ turn: 1 })
@@ -127,8 +158,42 @@ async function deleteOldestBatch(
 }
 
 /**
- * Delete one batch of money-journal rows older than
- * {@link MONEY_JOURNAL_RETENTION_TURNS} from each journal. Skips while a turn
+ * Replace the replay input of settled high-volume moves with a small receipt
+ * stub once the transition can no longer be retried within its turn.
+ */
+async function compactSettledMoneyMoves(
+  db: Db,
+  currentTurn: number,
+  batch: number
+): Promise<number> {
+  const filter: Document = {
+    kind: { $in: [...COMPACTED_MONEY_MOVE_KINDS] },
+    status: "applied",
+    turn: { $lt: currentTurn - COMPACT_SAFE_TURNS },
+    projectionsCompletedAt: { $exists: true },
+    treasuryReserveRecoveryPending: { $ne: true },
+    $or: [{ "projections.0": { $exists: true } }, { "legs.0": { $exists: true } }],
+  };
+  const col = bankMoneyMovesCollection(db);
+  const rows = await col
+    .find(filter, { projection: { _id: 1 } })
+    .sort({ turn: 1 })
+    .limit(batch)
+    .toArray();
+  if (rows.length === 0) return 0;
+  const result = await col.updateMany(
+    { ...filter, _id: { $in: rows.map((row) => row._id) } },
+    {
+      $unset: { projections: "", legs: "" },
+      $set: { receiptCompactedAt: new Date() },
+    }
+  );
+  return result.modifiedCount ?? 0;
+}
+
+/**
+ * Delete one batch of money-move and shadow-ledger rows older than their
+ * windows and compact one batch of settled move receipts. Skips while a turn
  * holds the processing lock so it never competes with the turn for the
  * database. Runs every minute; each run is one short batch per collection.
  */
@@ -142,25 +207,50 @@ export async function pruneMoneyJournals(
   );
   const currentTurn = state?.currentTurn;
   if (typeof currentTurn !== "number" || !Number.isFinite(currentTurn)) {
-    return { skipped: "no-game-state", cutoff: 0, ledgerEntries: 0, bankMoneyMoves: 0 };
+    return {
+      skipped: "no-game-state",
+      cutoff: 0,
+      ledgerCutoff: 0,
+      ledgerEntries: 0,
+      bankMoneyMoves: 0,
+      compactedMoneyMoves: 0,
+    };
   }
   const cutoff = currentTurn - MONEY_JOURNAL_RETENTION_TURNS;
+  const ledgerCutoff = currentTurn - LEDGER_ENTRY_RETENTION_TURNS;
   if (state?.isProcessing) {
-    return { skipped: "turn-processing", cutoff, ledgerEntries: 0, bankMoneyMoves: 0 };
+    return {
+      skipped: "turn-processing",
+      cutoff,
+      ledgerCutoff,
+      ledgerEntries: 0,
+      bankMoneyMoves: 0,
+      compactedMoneyMoves: 0,
+    };
   }
-  if (cutoff <= 0) return { cutoff, ledgerEntries: 0, bankMoneyMoves: 0 };
 
-  const bankMoneyMoves = await deleteOldestBatch(
+  const bankMoneyMoves =
+    cutoff > 0
+      ? await deleteOldestBatch(
+          db,
+          "bankMoneyMoves",
+          bankMoneyMovesPruneFilter(cutoff),
+          opts.moneyMoveBatch ?? MONEY_MOVE_PRUNE_BATCH
+        )
+      : 0;
+  const ledgerEntries =
+    ledgerCutoff > 0
+      ? await deleteOldestBatch(
+          db,
+          "ledgerEntries",
+          ledgerEntriesPruneFilter(ledgerCutoff),
+          opts.ledgerBatch ?? LEDGER_PRUNE_BATCH
+        )
+      : 0;
+  const compactedMoneyMoves = await compactSettledMoneyMoves(
     db,
-    "bankMoneyMoves",
-    bankMoneyMovesPruneFilter(cutoff),
-    opts.moneyMoveBatch ?? MONEY_MOVE_PRUNE_BATCH
+    currentTurn,
+    opts.compactBatch ?? MONEY_MOVE_COMPACT_BATCH
   );
-  const ledgerEntries = await deleteOldestBatch(
-    db,
-    "ledgerEntries",
-    ledgerEntriesPruneFilter(cutoff),
-    opts.ledgerBatch ?? LEDGER_PRUNE_BATCH
-  );
-  return { cutoff, ledgerEntries, bankMoneyMoves };
+  return { cutoff, ledgerCutoff, ledgerEntries, bankMoneyMoves, compactedMoneyMoves };
 }

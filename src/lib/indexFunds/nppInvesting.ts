@@ -102,10 +102,11 @@ export function nppAccrualDampingMultiplier(
  * writes for essentially every non-retired NPP). On the turns it runs, each
  * NPP invests N turns' worth of budget in one chunk (see the budgetMultiplier
  * in processNPPFundInvestments), so total investment over time is unchanged;
- * only the write cadence drops to 1/N. Matches nppActionProcessing's own
- * 4-turn cadence.
+ * only the write cadence drops to 1/N. A longer interval cuts the transaction
+ * log, shadow-ledger and audit rows this pass produces without changing its
+ * long-run budget.
  */
-export const NPP_FUND_INVESTMENT_INTERVAL = 4;
+export const NPP_FUND_INVESTMENT_INTERVAL = 12;
 
 // ── NPP risk archetypes and fund allocation ──────────────────────────
 

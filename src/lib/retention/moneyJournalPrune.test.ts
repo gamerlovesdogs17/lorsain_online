@@ -1,11 +1,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "mongodb";
 import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
-import { MONEY_JOURNAL_RETENTION_TURNS, pruneMoneyJournals } from "./moneyJournalPrune";
+import {
+  LEDGER_ENTRY_RETENTION_TURNS,
+  MONEY_JOURNAL_RETENTION_TURNS,
+  pruneMoneyJournals,
+} from "./moneyJournalPrune";
 
 const CURRENT_TURN = MONEY_JOURNAL_RETENTION_TURNS + 400;
 const OLD = CURRENT_TURN - MONEY_JOURNAL_RETENTION_TURNS - 1;
 const RECENT = CURRENT_TURN - MONEY_JOURNAL_RETENTION_TURNS;
+const LEDGER_OLD = CURRENT_TURN - LEDGER_ENTRY_RETENTION_TURNS - 1;
+const LEDGER_RECENT = CURRENT_TURN - LEDGER_ENTRY_RETENTION_TURNS;
 
 let db: Db;
 
@@ -24,8 +30,8 @@ beforeEach(async () => {
 describe("pruneMoneyJournals", () => {
   it("deletes ledger entries older than the window and keeps the window", async () => {
     await db.collection("ledgerEntries").insertMany([
-      { _id: "old", turn: OLD },
-      { _id: "edge", turn: RECENT },
+      { _id: "old", turn: LEDGER_OLD },
+      { _id: "edge", turn: LEDGER_RECENT },
       { _id: "new", turn: CURRENT_TURN },
     ] as never);
 
@@ -94,8 +100,9 @@ describe("pruneMoneyJournals", () => {
   });
 
   it("deletes one batch of the oldest rows per run", async () => {
+    const turns = [LEDGER_OLD, LEDGER_OLD - 1, LEDGER_OLD - 4, LEDGER_OLD - 2, LEDGER_OLD - 3];
     await db.collection("ledgerEntries").insertMany(
-      [OLD, OLD - 1, OLD - 4, OLD - 2, OLD - 3].map((turn) => ({
+      turns.map((turn) => ({
         _id: `t${turn}`,
         turn,
       })) as never
@@ -103,7 +110,7 @@ describe("pruneMoneyJournals", () => {
 
     const first = await pruneMoneyJournals(db, { ledgerBatch: 3 });
     expect(first.ledgerEntries).toBe(3);
-    expect(await ids("ledgerEntries")).toEqual([`t${OLD - 1}`, `t${OLD}`]);
+    expect(await ids("ledgerEntries")).toEqual([`t${turns[1]}`, `t${turns[0]}`]);
 
     const second = await pruneMoneyJournals(db, { ledgerBatch: 3 });
     expect(second.ledgerEntries).toBe(2);
@@ -125,6 +132,50 @@ describe("pruneMoneyJournals", () => {
 
     expect(result.bankMoneyMoves).toBe(2);
     expect(await ids("bankMoneyMoves")).toEqual([`m${OLD}`]);
+  });
+
+  it("compacts settled high-volume move receipts only after the safe replay window", async () => {
+    const kind = "terena_background_cycle";
+    const completedAt = new Date();
+    await db.collection("bankMoneyMoves").insertMany([
+      {
+        _id: "old-settled",
+        kind,
+        status: "applied",
+        turn: CURRENT_TURN - 30,
+        projections: [{ collection: "characters" }],
+        legs: [{ kind: "debit" }],
+        projectionsCompletedAt: completedAt,
+      },
+      {
+        _id: "recent-settled",
+        kind,
+        status: "applied",
+        turn: CURRENT_TURN - 2,
+        projections: [{ collection: "characters" }],
+        legs: [{ kind: "debit" }],
+        projectionsCompletedAt: completedAt,
+      },
+      {
+        _id: "unfinished",
+        kind,
+        status: "applied",
+        turn: CURRENT_TURN - 30,
+        projections: [{ collection: "characters" }],
+        legs: [{ kind: "debit" }],
+      },
+    ] as never);
+
+    const result = await pruneMoneyJournals(db);
+
+    expect(result.compactedMoneyMoves).toBe(1);
+    const rows = await db.collection("bankMoneyMoves").find({}).toArray();
+    const byId = new Map(rows.map((row) => [String(row._id), row]));
+    expect(byId.get("old-settled")?.projections).toBeUndefined();
+    expect(byId.get("old-settled")?.legs).toBeUndefined();
+    expect(byId.get("old-settled")?.receiptCompactedAt).toBeInstanceOf(Date);
+    expect(byId.get("recent-settled")?.projections).toHaveLength(1);
+    expect(byId.get("unfinished")?.projections).toHaveLength(1);
   });
 
   it("does nothing before the world is older than the window", async () => {

@@ -48,6 +48,7 @@ const MAX_DELTA_ENTRIES = 8;
  * See `moneyMirrorPolicy.ts` for why the money mirror is narrowed at all.
  */
 const FULL_SYSTEM_MONEY_MIRROR = runtimeConfig.auditMirrorSystemMoney();
+const TURN_PHASE_AUDIT_SLOW_MS = 1_000;
 
 /**
  * Drop the routine system money rows no detector reads. This lives at enqueue
@@ -62,6 +63,12 @@ const FULL_SYSTEM_MONEY_MIRROR = runtimeConfig.auditMirrorSystemMoney();
  * keep its forensics.
  */
 function shouldKeepAuditEntry(entry: ActionAuditInput, normalized: NormalizedAuditEntry): boolean {
+  if (normalized.source === "turn" && normalized.action === "turn.phase") {
+    const meta = normalized.meta as { durationMs?: unknown } | undefined;
+    const durationMs = typeof meta?.durationMs === "number" ? meta.durationMs : 0;
+    if ((normalized.outcome ?? "ok") === "ok" && durationMs < TURN_PHASE_AUDIT_SLOW_MS)
+      return false;
+  }
   if (normalized.category !== "money") return true;
   const actorKind = entry.actor?.kind ?? getAuditRequestContext()?.actor?.kind;
   return shouldMirrorMoneyAudit({
