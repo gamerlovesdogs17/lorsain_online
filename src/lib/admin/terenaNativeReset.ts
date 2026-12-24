@@ -528,13 +528,16 @@ export async function resetTerenaNativeWorld(
           elections,
           bills,
         };
-        await createAdminLog({
-          category: "system",
-          action: "terena_native_reset",
-          username: db.databaseName,
-          adminUsername: options.adminUsername,
-          details: `Initialized native Terena 2028 world from verified backup ${backupId}. Retained player accounts: ${options.retainPlayerAccounts}. ${counts.npps} NPPs, ${counts.electedOfficials} officials, ${counts.elections} elections.`,
-        });
+        await createAdminLog(
+          {
+            category: "system",
+            action: "terena_native_reset",
+            username: db.databaseName,
+            adminUsername: options.adminUsername,
+            details: `Initialized native Terena 2028 world from verified backup ${backupId}. Retained player accounts: ${options.retainPlayerAccounts}. ${counts.npps} NPPs, ${counts.electedOfficials} officials, ${counts.elections} elections.`,
+          },
+          db
+        );
         return {
           status: 200,
           body: {
@@ -559,13 +562,16 @@ export async function resetTerenaNativeWorld(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     logs.push(`Reset failed: ${message}`);
-    await createAdminLog({
-      category: "system",
-      action: "terena_native_reset",
-      username: db.databaseName,
-      adminUsername: options.adminUsername,
-      details: `Native Terena reset failed after backup ${backupId}: ${message}`,
-    }).catch(() => {});
+    await createAdminLog(
+      {
+        category: "system",
+        action: "terena_native_reset",
+        username: db.databaseName,
+        adminUsername: options.adminUsername,
+        details: `Native Terena reset failed after backup ${backupId}: ${message}`,
+      },
+      db
+    ).catch(() => {});
     return {
       status: 500,
       body: {
