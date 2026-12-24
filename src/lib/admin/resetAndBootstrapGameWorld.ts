@@ -33,6 +33,7 @@ import { bootstrapGameWorld, type BootstrapMode } from "@/lib/admin/bootstrapGam
 import { finalizeResetGameWorld } from "@/lib/admin/finalizeResetGameWorld";
 import { seedHistoricalOfficials } from "@/lib/npp/seedHistorical";
 import { enableMaintenanceMode } from "@/lib/maintenanceStatus";
+import { invalidateShellBootstrap } from "@/lib/layout/shellBootstrap";
 import {
   closeResetRunLog,
   createResetRunRecord,
@@ -803,6 +804,7 @@ export async function resetAndBootstrapGameWorld(
       }
 
       phaseReached = "complete";
+      invalidateShellBootstrap();
       if (run.status(false) !== "succeeded") readiness.status = "blocked";
       return { reset, bootstrap, postSeedOfficials, logs, status: run.status(false), readiness };
     } catch (error) {

@@ -3,6 +3,10 @@ import type { Db } from "mongodb";
 import { withSessionDb, boundSession } from "@/lib/db/sessionDb";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { errorResponse } from "./errors";
+import {
+  withWorldMutationCustody,
+  WorldMaintenanceBusyError,
+} from "@/lib/admin/worldMaintenanceCustody";
 
 class CommandRefused extends Error {
   constructor(readonly response: Response) {
@@ -17,8 +21,8 @@ export async function withAtomicEconomicCommand(
   db: Db,
   work: (transactionDb: Db) => Promise<EconomicCommandOutcome>
 ): Promise<Response> {
-  try {
-    return await withSessionDb(db, async (transactionDb) => {
+  const run = () =>
+    withSessionDb(db, async (transactionDb) => {
       const refusal = await fenceEconomicTurn(transactionDb);
       if (refusal) throw new CommandRefused(errorResponse(refusal.status, refusal.error));
       const outcome = await work(transactionDb);
@@ -32,7 +36,15 @@ export async function withAtomicEconomicCommand(
       if (!response.ok) throw new CommandRefused(response);
       return response;
     });
+  try {
+    // Reset admission drains in-flight mutations before teardown. A bound
+    // session is already inside an admitted transaction.
+    return boundSession(db)
+      ? await run()
+      : await withWorldMutationCustody(db, run, { owner: "economic-command" });
   } catch (error) {
+    if (error instanceof WorldMaintenanceBusyError && !boundSession(db))
+      return errorResponse(409, error.message);
     if (error instanceof CommandRefused && !boundSession(db)) return error.response;
     if (error instanceof AtomicResultRefused && !boundSession(db)) {
       const outer = error.result as Record<string, unknown>;

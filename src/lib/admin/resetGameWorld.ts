@@ -19,6 +19,7 @@ import { resetGameConfig, resetGameState } from "./resetWorld/resetGameState";
 import type { ResetGameWorldOptions, ResetGameWorldResult } from "./resetWorld/types";
 import { getRuntimeCollectionNames } from "./seed/seedManifest";
 import { resolveStartingPartiesMode } from "./startingParties";
+import { invalidateShellBootstrap } from "@/lib/layout/shellBootstrap";
 
 export { PRESERVED_ACTIVITY_LOG_TYPES } from "./resetContract/rules/preservedFields";
 export { RUNTIME_WIPE_SPECIAL_CASES };
@@ -151,6 +152,7 @@ async function resetGameWorldInScope(
 
   await resetWorldCounters(db);
   await clearReferenceCollections(db);
+  invalidateShellBootstrap();
 
   log("Teardown complete. Bootstrap builds the new world, then finalize cleans up");
 

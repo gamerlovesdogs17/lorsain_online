@@ -18,6 +18,7 @@ function knownTurnSteps(): Set<string> {
     if (!file.endsWith(".ts") || file.endsWith(".test.ts")) continue;
     const text = readFileSync(join(dir, file), "utf8");
     for (const m of text.matchAll(/runPhase\(\s*"(\w+)"/g)) names.add(m[1]);
+    for (const m of text.matchAll(/\[\s*"(\w+)",\s*\(\)\s*=>/g)) names.add(m[1]);
   }
   return names;
 }
@@ -62,6 +63,10 @@ describe("rerun-safe list", () => {
       "treasuryTurn",
       "savingsInterestTurn",
       "pensionTurn",
+      "frontierRaces",
+      "justiceActionReset",
+      "demographicEffects",
+      "leadershipPartyEligibility",
     ]);
     expect(isRerunSafeWhenInterrupted("bondTurn")).toBe(false);
   });

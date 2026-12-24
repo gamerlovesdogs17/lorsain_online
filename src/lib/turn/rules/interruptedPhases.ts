@@ -61,6 +61,14 @@ export const RERUN_SAFE_WHEN_INTERRUPTED: Readonly<Record<string, string>> = {
     "per-account accrual stamped with the turn in the same update, the quarterly credit is one receipted transaction; killed at every write and rerun the balances match an uninterrupted turn (forex path; diagnostic ledger rows and counters can come up short, never doubled)",
   pensionTurn:
     "employer debits carry a per-agreement per-turn stamp, each charge, benefit payment and fund investment is stamped on the scheme, fund-side writes finish forward behind per-turn witnesses; killed at every write and rerun it matches an uninterrupted turn (ledger rows can come up short, never doubled)",
+  frontierRaces:
+    "whole phase runs inside one Mongo transaction with guarded winner and licence claims; a crash rolls it back or a replay cannot award twice",
+  justiceActionReset:
+    "one conditional update stamps lastJusticeActionAccrualTurn with the increment, so replay is a no-op",
+  demographicEffects:
+    "state demographic writes and the era checkpoint each settle through withTurnValueSettlement, which stores the receipt in the same transaction; replay returns the stored result",
+  leadershipPartyEligibility:
+    "vacancy reconciliation checks the holder's current party and opens a leadership race only when none is active, so replay leaves the same vacancies and race",
 };
 
 export function isRerunSafeWhenInterrupted(phase: string): boolean {

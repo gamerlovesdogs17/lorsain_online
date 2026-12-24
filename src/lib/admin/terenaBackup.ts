@@ -14,6 +14,7 @@ import { BSON, type Db, type Document } from "mongodb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electionsCollection } from "@/lib/db/repositories/elections";
+import { isWorldCustodyDocument } from "./worldMaintenanceCustody";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { usersCollection } from "@/lib/db/repositories/users";
@@ -193,8 +194,9 @@ function worldDigestFromEntries(
   return hash.digest("hex");
 }
 
-/** Admission lock metadata is not world content and must not enter a snapshot. */
-function canonicalWorldDocument(name: string, doc: Document): Document {
+/** Admission lock and custody metadata are not world content and must not enter a snapshot. */
+function canonicalWorldDocument(name: string, doc: Document): Document | null {
+  if (isWorldCustodyDocument(name, doc as Record<string, unknown>)) return null;
   if (name !== "gameState" || doc._id !== "current" || !("resetAdmissionId" in doc)) return doc;
   const canonical = { ...doc };
   delete canonical.resetAdmissionId;
@@ -210,6 +212,7 @@ export async function computeTerenaWorldDigest(db: Db): Promise<string> {
     let documents = 0;
     for await (const doc of rawWorldCollection(db, name).find({}).sort({ _id: 1 })) {
       const canonical = canonicalWorldDocument(name, doc);
+      if (!canonical) continue;
       hash.update(Buffer.from(`${BSON.EJSON.stringify(canonical, { relaxed: false })}\n`, "utf8"));
       documents += 1;
     }
@@ -263,6 +266,7 @@ export async function createTerenaWorldBackup(
         const cursor = rawWorldCollection(db, name).find({}).sort({ _id: 1 });
         for await (const doc of cursor) {
           const canonical = canonicalWorldDocument(name, doc);
+          if (!canonical) continue;
           const line = `${BSON.EJSON.stringify(canonical, { relaxed: false })}\n`;
           const buffer = Buffer.from(line, "utf8");
           hash.update(buffer);

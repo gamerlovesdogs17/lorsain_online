@@ -107,6 +107,7 @@ import { publishPlatformEvent } from "@/lib/platformEvents";
 import type { CompletedTurnPhaseObservation, TurnPhaseRuntime } from "@/simulation/engine/types";
 import { completedMarketUpdateAt, completedTurnStatus } from "@/simulation/engine/turnCompletion";
 import { startTurnMemorySampler, type TurnMemoryPeak } from "@/lib/turn/turnMemory";
+import { isTurnLoopStopRequested, turnLoopStopReason } from "@/lib/turn/turnLoopStop";
 import { captureTurnPosthog } from "@/lib/analytics/turnPosthog";
 import { currentTurnBuild } from "@/lib/turn/turnBuild";
 import { NPP_ENGINE_VERSION } from "@/lib/nppAutonomy/engineVersion";
@@ -181,6 +182,16 @@ async function processTurnImpl(
     retryAttempt?: { attempt: number; of: number; afterPhase: string | null };
   } = {}
 ): Promise<TurnProcessResult> {
+  if (isTurnLoopStopRequested()) {
+    logger.info("Turn System", "Skipped: graceful stop requested for this worker");
+    return {
+      success: true,
+      turn: 0,
+      message: `Skipped: ${turnLoopStopReason() ?? "graceful stop requested"}`,
+      warnings: [],
+      health: null,
+    };
+  }
   const warnings: string[] = [];
   if (options.retryAttempt) {
     const r = options.retryAttempt;

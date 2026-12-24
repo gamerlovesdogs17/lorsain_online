@@ -3,6 +3,7 @@ import { getDb } from "@/lib/mongodb";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { normalizeMaintenanceMode, type MaintenanceMode } from "@/lib/maintenanceStatus";
+import { readActiveWorldMaintenanceLease } from "./worldMaintenanceCustody";
 
 export interface WorldWriteSnapshot {
   resetAdmissionId: string | null;
@@ -102,8 +103,15 @@ export async function loadWorldWriteSnapshot(db: Db): Promise<WorldWriteSnapshot
     ),
     gameConfigCollection(db).findOne({ _id: "default" }, { projection: { maintenanceMode: 1 } }),
   ]);
+  let resetAdmissionId = normalizeResetAdmissionId(state?.resetAdmissionId);
+  // An exclusive custody lease blocks writes as well, including when a process
+  // died after taking custody and left only the expiring lease behind.
+  if (!resetAdmissionId) {
+    const lease = await readActiveWorldMaintenanceLease(db);
+    if (lease) resetAdmissionId = `maintenance-lease:${lease.kind}`;
+  }
   return {
-    resetAdmissionId: normalizeResetAdmissionId(state?.resetAdmissionId),
+    resetAdmissionId,
     processingKind: normalizeProcessingKind(state?.processingKind),
     maintenanceMode: normalizeMaintenanceMode(config?.maintenanceMode),
   };
