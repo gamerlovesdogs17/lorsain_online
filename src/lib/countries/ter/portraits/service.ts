@@ -1,4 +1,4 @@
-import type { Db, Filter, ObjectId } from "mongodb";
+import type { Db, Document, Filter, ObjectId } from "mongodb";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import type { NPP, NPPGender } from "@/lib/db/types/npp";
 import rawCatalogue from "@/lib/countries/ter/data/photographicPortraitCatalogue.json";
@@ -89,6 +89,8 @@ export interface TerenaPortraitCoverage {
   approvedPool: number;
   catalogueStatus: string;
   catalogueProblems: string[];
+  reservePool: number;
+  missingBeforeReplacement: number;
 }
 
 function portraitFolder(
@@ -116,6 +118,10 @@ export async function diagnoseTerenaPortraitCoverage(db: Db): Promise<TerenaPort
     approvedPool: approvedTerenaPhotographicPortraits(catalogueState.catalogue).length,
     catalogueStatus: catalogueState.catalogue.status,
     catalogueProblems: catalogueState.problems,
+    reservePool: approvedTerenaPhotographicPortraits(catalogueState.catalogue).filter(
+      (entry) => !entry.subjectId
+    ).length,
+    missingBeforeReplacement: 0,
   };
   for (const row of rows) {
     const folder = portraitFolder(row.avatarUrl);
@@ -124,12 +130,16 @@ export async function diagnoseTerenaPortraitCoverage(db: Db): Promise<TerenaPort
     else if (folder === "missing") coverage.missing += 1;
     else coverage.other += 1;
   }
+  coverage.missingBeforeReplacement = coverage.missing + coverage.legacyIllustrated;
   return coverage;
 }
 
-const MISSING_AVATAR_FILTER = {
-  $or: [{ avatarUrl: { $exists: false } }, { avatarUrl: null }, { avatarUrl: "" }],
-} as Filter<NPP>;
+const MISSING_AVATAR_CLAUSES: Filter<Document>[] = [
+  { avatarUrl: { $exists: false } },
+  { avatarUrl: null },
+  { avatarUrl: "" },
+];
+const MISSING_AVATAR_FILTER = { $or: MISSING_AVATAR_CLAUSES } as Filter<NPP>;
 
 export interface TerenaPortraitAssignmentResult {
   poolSize: number;
@@ -137,6 +147,33 @@ export interface TerenaPortraitAssignmentResult {
   assigned: number;
   skippedNoPool: number;
   dryRun: boolean;
+  missing: number;
+  legacyIllustrated: number;
+  reservePool: number;
+}
+
+export type TerenaPortraitTargetMode = "missing" | "missing-and-illustrated" | "all-non-human";
+
+const LEGACY_AVATAR_FILTER = { avatarUrl: { $regex: "^/portraits/terena/" } };
+
+function targetAvatarFilter(mode: TerenaPortraitTargetMode): Filter<NPP> {
+  if (mode === "all-non-human") {
+    return {
+      $or: [
+        ...MISSING_AVATAR_CLAUSES,
+        LEGACY_AVATAR_FILTER,
+        { avatarUrl: { $not: { $regex: "^/portraits/terena-photo/" } } },
+      ],
+    } as Filter<NPP>;
+  }
+  if (mode === "missing-and-illustrated") {
+    return { $or: [...MISSING_AVATAR_CLAUSES, LEGACY_AVATAR_FILTER] } as Filter<NPP>;
+  }
+  return MISSING_AVATAR_FILTER;
+}
+
+function genderForPortrait(value: unknown): "female" | "male" | "unknown" {
+  return value === "female" ? "female" : value === "male" ? "male" : "unknown";
 }
 
 /**
@@ -155,12 +192,22 @@ export async function assignMissingTerenaPortraits(
   const catalogue = options.catalogue ?? bundledTerenaPhotographicCatalogue();
   const approved = approvedTerenaPhotographicPortraits(catalogue);
   const dryRun = options.dryRun === true;
+  const reservePool = approved.filter((entry) => !entry.subjectId).length;
   if (approved.length === 0) {
-    return { poolSize: 0, scanned: 0, assigned: 0, skippedNoPool: 0, dryRun };
+    return {
+      poolSize: 0,
+      scanned: 0,
+      assigned: 0,
+      skippedNoPool: 0,
+      dryRun,
+      missing: 0,
+      legacyIllustrated: 0,
+      reservePool,
+    };
   }
   let query = nppsCollection(db).find(
     { countryId: "TER", retiredAt: null, ...MISSING_AVATAR_FILTER },
-    { projection: { _id: 1, gender: 1 } }
+    { projection: { _id: 1, gender: 1, avatarUrl: 1 } }
   );
   if (typeof options.limit === "number" && Number.isInteger(options.limit) && options.limit > 0) {
     query = query.limit(options.limit);
@@ -170,11 +217,15 @@ export async function assignMissingTerenaPortraits(
     updateOne: { filter: Record<string, unknown>; update: { $set: Record<string, unknown> } };
   }> = [];
   let skippedNoPool = 0;
+  let missing = 0;
+  const legacyIllustrated = 0;
   const now = new Date();
   for (const row of rows) {
+    const folder = row.avatarUrl ? "other" : "missing";
+    if (folder === "missing") missing += 1;
     const path = selectTerenaPhotographicPortrait(catalogue, {
       seed: String(row._id),
-      gender: row.gender === "female" ? "female" : row.gender === "male" ? "male" : "unknown",
+      gender: genderForPortrait(row.gender),
     })?.path;
     if (!path) {
       skippedNoPool += 1;
@@ -188,7 +239,16 @@ export async function assignMissingTerenaPortraits(
     });
   }
   if (dryRun || updates.length === 0) {
-    return { poolSize: approved.length, scanned: rows.length, assigned: 0, skippedNoPool, dryRun };
+    return {
+      poolSize: approved.length,
+      scanned: rows.length,
+      assigned: 0,
+      skippedNoPool,
+      dryRun,
+      missing,
+      legacyIllustrated,
+      reservePool,
+    };
   }
   const result = await nppsCollection(db).bulkWrite(updates as never[]);
   return {
@@ -197,6 +257,156 @@ export async function assignMissingTerenaPortraits(
     assigned: result.modifiedCount,
     skippedNoPool,
     dryRun,
+    missing,
+    legacyIllustrated,
+    reservePool,
+  };
+}
+
+/**
+ * Assign or repair Terena NPC portraits. Only the NPP repository is touched;
+ * human characters and uploaded portraits are never read or changed.
+ */
+export async function assignTerenaPhotographicPortraits(
+  db: Db,
+  options: {
+    mode?: TerenaPortraitTargetMode;
+    dryRun?: boolean;
+    limit?: number;
+    includeRetired?: boolean;
+    catalogue?: TerenaPhotographicPortraitCatalogue;
+  } = {}
+): Promise<TerenaPortraitAssignmentResult> {
+  const mode = options.mode ?? "missing";
+  const catalogue = options.catalogue ?? bundledTerenaPhotographicCatalogue();
+  const approved = approvedTerenaPhotographicPortraits(catalogue);
+  const dryRun = options.dryRun === true;
+  const reservePool = approved.filter((entry) => !entry.subjectId).length;
+  if (approved.length === 0) {
+    return {
+      poolSize: 0,
+      scanned: 0,
+      assigned: 0,
+      skippedNoPool: 0,
+      dryRun,
+      missing: 0,
+      legacyIllustrated: 0,
+      reservePool,
+    };
+  }
+  const avatarFilter = targetAvatarFilter(mode);
+  const baseFilter: Filter<NPP> = {
+    countryId: "TER",
+    ...(options.includeRetired ? {} : { retiredAt: null }),
+    $and: [avatarFilter],
+  };
+  let query = nppsCollection(db).find(baseFilter, {
+    projection: { _id: 1, gender: 1, avatarUrl: 1 },
+  });
+  if (typeof options.limit === "number" && Number.isInteger(options.limit) && options.limit > 0) {
+    query = query.limit(options.limit);
+  }
+  const rows = await query.toArray();
+  let skippedNoPool = 0;
+  let missing = 0;
+  let legacyIllustrated = 0;
+  const now = new Date();
+  const updates: Array<{
+    updateOne: { filter: Record<string, unknown>; update: { $set: Record<string, unknown> } };
+  }> = [];
+  for (const row of rows) {
+    const path = typeof row.avatarUrl === "string" ? row.avatarUrl : "";
+    if (!path) missing += 1;
+    else if (path.startsWith("/portraits/terena/")) legacyIllustrated += 1;
+    const selected = selectTerenaPhotographicPortrait(catalogue, {
+      seed: String(row._id),
+      gender: genderForPortrait(row.gender),
+    })?.path;
+    if (!selected) {
+      skippedNoPool += 1;
+      continue;
+    }
+    updates.push({
+      updateOne: {
+        filter: { _id: row._id, countryId: "TER" },
+        update: { $set: { avatarUrl: selected, updatedAt: now } },
+      },
+    });
+  }
+  if (dryRun || updates.length === 0) {
+    return {
+      poolSize: approved.length,
+      scanned: rows.length,
+      assigned: 0,
+      skippedNoPool,
+      dryRun,
+      missing,
+      legacyIllustrated,
+      reservePool,
+    };
+  }
+  const result = await nppsCollection(db).bulkWrite(updates as never[]);
+  return {
+    poolSize: approved.length,
+    scanned: rows.length,
+    assigned: result.modifiedCount,
+    skippedNoPool,
+    dryRun,
+    missing,
+    legacyIllustrated,
+    reservePool,
+  };
+}
+
+export interface TerenaPortraitRepairResult {
+  missing: TerenaPortraitAssignmentResult;
+  illustrated: TerenaPortraitAssignmentResult;
+  coverageBefore: TerenaPortraitCoverage;
+  coverageAfter: TerenaPortraitCoverage;
+}
+
+/** Administrator repair: fill missing NPC portraits, optionally replace atlas art, then report coverage. */
+export async function repairTerenaPortraits(
+  db: Db,
+  options: {
+    replaceIllustrated?: boolean;
+    includeRetired?: boolean;
+    dryRun?: boolean;
+    limit?: number;
+    catalogue?: TerenaPhotographicPortraitCatalogue;
+  } = {}
+): Promise<TerenaPortraitRepairResult> {
+  const catalogue = options.catalogue ?? bundledTerenaPhotographicCatalogue();
+  const coverageBefore = await diagnoseTerenaPortraitCoverage(db);
+  const missing = await assignMissingTerenaPortraits(db, {
+    dryRun: options.dryRun,
+    limit: options.limit,
+    catalogue,
+  });
+  const approved = approvedTerenaPhotographicPortraits(catalogue);
+  const illustrated = options.replaceIllustrated
+    ? await assignTerenaPhotographicPortraits(db, {
+        mode: "missing-and-illustrated",
+        dryRun: options.dryRun,
+        limit: options.limit,
+        includeRetired: options.includeRetired,
+        catalogue,
+      })
+    : {
+        poolSize: approved.length,
+        scanned: 0,
+        assigned: 0,
+        skippedNoPool: 0,
+        dryRun: options.dryRun === true,
+        missing: 0,
+        legacyIllustrated: 0,
+        reservePool: approved.filter((entry) => !entry.subjectId).length,
+      };
+  return {
+    missing,
+    illustrated,
+    coverageBefore,
+    coverageAfter: options.dryRun ? coverageBefore : await diagnoseTerenaPortraitCoverage(db),
   };
 }
 

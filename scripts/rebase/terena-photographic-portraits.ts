@@ -1,10 +1,19 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { MongoClient, ObjectId } from "mongodb";
 import {
   TERENA_PHOTO_MAX_BYTES,
+  TERENA_PHOTO_TARGET_MAX_BYTES,
   validateTerenaPhotographicPortraitCatalogue,
   validateTerenaPhotographicPortraitEntry,
   type TerenaPhotographicPortraitCatalogue,
@@ -12,8 +21,10 @@ import {
 } from "@/lib/countries/ter/portraits/catalogue";
 import {
   assignMissingTerenaPortraits,
+  assignTerenaPhotographicPortraits,
   bundledTerenaPhotographicCatalogue,
   diagnoseTerenaPortraitCoverage,
+  repairTerenaPortraits,
   replaceTerenaPortrait,
 } from "@/lib/countries/ter/portraits/service";
 
@@ -75,8 +86,10 @@ interface ImportManifestRow {
   licence: TerenaPhotographicPortraitEntry["licence"];
   licenceUrl?: string;
   creator: string;
-  sourceUrl: string;
+  sourceUrl?: string;
   provenance: TerenaPhotographicPortraitEntry["provenance"];
+  generatedWith?: string;
+  generatedAt?: string;
   subjectRelease: boolean;
   realPoliticianLikeness: boolean;
   approved: boolean;
@@ -100,9 +113,20 @@ async function importPortraits(): Promise<void> {
   const catalogue = readCatalogueFile();
   const replace = args.get("replace") === "true";
   const added: TerenaPhotographicPortraitEntry[] = [];
+  const prepared: Array<{
+    id: string;
+    output: Buffer;
+    finalPath: string;
+    existingIndex: number;
+  }> = [];
+  const seenIds = new Set<string>();
+
+  // Prepare and validate every entry before touching the asset folder.
   for (const row of rows) {
     if (!row || typeof row !== "object") throw new Error("Manifest row is not an object.");
     const id = String(row.id ?? "");
+    if (seenIds.has(id)) throw new Error(`Manifest has duplicate portrait id ${id}.`);
+    seenIds.add(id);
     const targetPath = `/portraits/terena-photo/${id}.webp`;
     const existingIndex = catalogue.entries.findIndex((entry) => entry.id === id);
     if (existingIndex >= 0 && !replace) {
@@ -110,17 +134,10 @@ async function importPortraits(): Promise<void> {
     }
     const source = path.join(path.resolve(sourceDir), path.basename(String(row.sourceFile ?? "")));
     if (!existsSync(source)) throw new Error(`Missing source image for ${id}: ${source}`);
-    const output = await sharp(source)
-      .rotate()
-      .resize(480, 600, { fit: "cover", position: "attention" })
-      .webp({ quality: 74 })
-      .toBuffer();
-    if (output.length > TERENA_PHOTO_MAX_BYTES) {
-      throw new Error(`Optimized image for ${id} exceeds ${TERENA_PHOTO_MAX_BYTES} bytes.`);
-    }
+    const output = await optimizePortrait(source, id);
     const meta = await sharp(output).metadata();
     const entry: TerenaPhotographicPortraitEntry = {
-      id: row.id,
+      id,
       path: targetPath,
       sha256: fileSha256(output),
       bytes: output.length,
@@ -131,8 +148,10 @@ async function importPortraits(): Promise<void> {
       licence: row.licence,
       ...(row.licenceUrl ? { licenceUrl: row.licenceUrl } : {}),
       creator: row.creator,
-      sourceUrl: row.sourceUrl,
+      ...(row.sourceUrl ? { sourceUrl: row.sourceUrl } : {}),
       provenance: row.provenance,
+      ...(row.generatedWith ? { generatedWith: row.generatedWith } : {}),
+      ...(row.generatedAt ? { generatedAt: row.generatedAt } : {}),
       subjectRelease: row.subjectRelease,
       realPoliticianLikeness: row.realPoliticianLikeness as false,
       approved: row.approved,
@@ -143,10 +162,14 @@ async function importPortraits(): Promise<void> {
     };
     const problems = validateTerenaPhotographicPortraitEntry(entry);
     if (problems.length > 0) throw new Error(`Invalid entry ${id}:\n- ${problems.join("\n- ")}`);
-    mkdirSync(ASSET_ROOT, { recursive: true });
-    writeFileSync(path.join(ASSET_ROOT, `${id}.webp`), output);
     if (existingIndex >= 0) catalogue.entries[existingIndex] = entry;
     else catalogue.entries.push(entry);
+    prepared.push({
+      id,
+      output,
+      finalPath: path.join(ASSET_ROOT, `${id}.webp`),
+      existingIndex,
+    });
     added.push(entry);
   }
   catalogue.entries.sort((a, b) => a.id.localeCompare(b.id));
@@ -158,10 +181,55 @@ async function importPortraits(): Promise<void> {
   const problems = validateTerenaPhotographicPortraitCatalogue(catalogue);
   if (problems.length > 0)
     throw new Error(`Catalogue invalid after import:\n- ${problems.join("\n- ")}`);
-  writeCatalogue(catalogue);
+
+  mkdirSync(ASSET_ROOT, { recursive: true });
+  const backups = new Map<string, Buffer | null>();
+  const written: string[] = [];
+  try {
+    for (const item of prepared) {
+      const tempPath = `${item.finalPath}.tmp-${process.pid}`;
+      backups.set(item.finalPath, existsSync(item.finalPath) ? readFileSync(item.finalPath) : null);
+      writeFileSync(tempPath, item.output);
+      renameSync(tempPath, item.finalPath);
+      written.push(item.finalPath);
+    }
+    const tempCatalogue = `${CATALOGUE_PATH}.tmp-${process.pid}`;
+    writeFileSync(tempCatalogue, `${JSON.stringify(catalogue, null, 2)}\n`, "utf8");
+    renameSync(tempCatalogue, CATALOGUE_PATH);
+  } catch (error) {
+    for (const file of written) {
+      const previous = backups.get(file);
+      if (previous) writeFileSync(file, previous);
+      else rmSync(file, { force: true });
+    }
+    throw error;
+  }
   console.log(
     `Imported ${added.length} portrait(s). Catalogue now has ${catalogue.entries.length}.`
   );
+}
+
+async function optimizePortrait(source: string, id: string): Promise<Buffer> {
+  let last: Buffer | null = null;
+  for (const quality of [92, 88, 84, 80, 74, 68, 62, 56, 50, 44, 38, 32, 26, 20, 14]) {
+    const output = await sharp(source)
+      .rotate()
+      .resize(480, 600, { fit: "cover", position: "attention" })
+      .webp({ quality, effort: 6 })
+      .toBuffer();
+    last = output;
+    if (output.length >= 15 * 1024 && output.length <= TERENA_PHOTO_TARGET_MAX_BYTES) {
+      return output;
+    }
+    if (output.length <= TERENA_PHOTO_TARGET_MAX_BYTES) return output;
+  }
+  if (last && last.length <= TERENA_PHOTO_MAX_BYTES) {
+    console.warn(
+      `Portrait ${id} is ${last.length} bytes, above the 40 KB target but within the hard limit.`
+    );
+    return last;
+  }
+  throw new Error(`Optimized image for ${id} exceeds ${TERENA_PHOTO_TARGET_MAX_BYTES} bytes.`);
 }
 
 async function withDatabase<T>(work: (db: import("mongodb").Db) => Promise<T>): Promise<T> {
@@ -208,6 +276,30 @@ async function main(): Promise<void> {
         console.log(JSON.stringify(result, null, 2));
       });
       break;
+    case "assign-existing":
+    case "migrate":
+      await withDatabase(async (db) => {
+        const result = await assignTerenaPhotographicPortraits(db, {
+          mode: "missing-and-illustrated",
+          dryRun: args.get("apply") !== "true",
+          limit: args.get("limit") ? Number(args.get("limit")) : undefined,
+          includeRetired: args.get("include-retired") === "true",
+          catalogue: bundledTerenaPhotographicCatalogue(),
+        });
+        console.log(JSON.stringify(result, null, 2));
+      });
+      break;
+    case "repair":
+      await withDatabase(async (db) => {
+        const result = await repairTerenaPortraits(db, {
+          replaceIllustrated: args.get("replace-illustrated") === "true",
+          includeRetired: args.get("include-retired") === "true",
+          dryRun: args.get("apply") !== "true",
+          catalogue: bundledTerenaPhotographicCatalogue(),
+        });
+        console.log(JSON.stringify(result, null, 2));
+      });
+      break;
     case "replace": {
       const nppId = args.get("npp-id");
       const portraitId = args.get("portrait-id");
@@ -227,7 +319,9 @@ async function main(): Promise<void> {
       break;
     }
     default:
-      throw new Error("Unknown command. Use validate, import, diagnose, assign or replace.");
+      throw new Error(
+        "Unknown command. Use validate, import, diagnose, assign, assign-existing, migrate, repair or replace."
+      );
   }
 }
 

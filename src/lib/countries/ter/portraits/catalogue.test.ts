@@ -56,7 +56,7 @@ describe("Terena photographic portrait catalogue rules", () => {
     );
   });
 
-  it("rejects missing consent, real politician likeness and AI-like provenance", () => {
+  it("rejects missing consent, real politician likeness and unknown provenance", () => {
     expect(
       validateTerenaPhotographicPortraitEntry(entry("TER-P-0001", { subjectRelease: false })).join(
         " "
@@ -72,6 +72,33 @@ describe("Terena photographic portrait catalogue rules", () => {
         entry("TER-P-0001", { provenance: "ai-generated" as "licensed-photo" })
       ).join(" ")
     ).toContain("provenance");
+  });
+
+  it("accepts a generated fictional portrait without fabricated consent or source URL", () => {
+    const generated = entry("TER-P-0009", {
+      licence: "generated-fictional-work",
+      provenance: "generated-fictional",
+      subjectRelease: false,
+      sourceUrl: undefined,
+      generatedWith: "test generator",
+      generatedAt: "2026-12-24",
+      creator: "Test generator",
+    });
+    expect(validateTerenaPhotographicPortraitEntry(generated)).toEqual([]);
+    expect(
+      validateTerenaPhotographicPortraitEntry({ ...generated, subjectRelease: true }).join(" ")
+    ).toContain("subjectRelease");
+    expect(
+      validateTerenaPhotographicPortraitEntry({ ...generated, generatedWith: "" }).join(" ")
+    ).toContain("generatedWith");
+    expect(
+      validateTerenaPhotographicPortraitEntry({ ...generated, licence: "CC0-1.0" }).join(" ")
+    ).toContain("generated-fictional-work");
+    expect(
+      validateTerenaPhotographicPortraitEntry(
+        entry("TER-P-0010", { licence: "generated-fictional-work" })
+      ).join(" ")
+    ).not.toEqual("");
   });
 
   it("enforces id, path, digest, size, aspect and attribution metadata", () => {
@@ -150,10 +177,14 @@ describe("Terena photographic portrait catalogue rules", () => {
     expect(isTerenaPhotographicPortraitPath("/portraits/terena/NPC001.webp")).toBe(false);
   });
 
-  it("ships a valid bundled catalogue with no photographs yet", () => {
+  it("ships a valid bundled catalogue with generated fictional pilot portraits", () => {
     const state = terenaPhotographicCatalogueState();
     expect(state.problems).toEqual([]);
-    expect(state.catalogue.status).toBe("empty");
-    expect(state.catalogue.entries).toEqual([]);
+    expect(state.catalogue.status).toBe("approved");
+    expect(state.catalogue.entries.length).toBeGreaterThanOrEqual(8);
+    expect(state.catalogue.entries.every((item) => item.provenance === "generated-fictional")).toBe(
+      true
+    );
+    expect(state.catalogue.entries.every((item) => item.bytes <= 40 * 1024)).toBe(true);
   });
 });

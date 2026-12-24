@@ -1,9 +1,11 @@
-Terena photographic portrait pool: no photographs imported yet.
+Terena photographic portrait pool: 8 generated fictional pilot portraits (TER-P-0001 to TER-P-0008).
 
-The active Terena portrait set at public/portraits/terena is the earlier
-illustrated Notionists atlas (CC0 1.0), not a photographic pool.
+These are synthetic fictional people made with the Codebuff generate_image tool.
+They are not photographs of real people, do not depict or intend to resemble any
+real politician or celebrity, and have no subject release because no real
+subject exists. The catalogue records them with provenance
+"generated-fictional" and licence "generated-fictional-work".
 
-Before any image is added here, read docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md.
-Every photograph needs documented provenance, an allowed licence, a named
-creator and confirmed consent for fictional political use. Recognisable real
-politicians must not be used, and AI-generated images are not permitted.
+Files are 480 x 600 WebP, sourced from the 2026-12-24 pilot batch. See
+docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md for the catalogue rules, the
+licensed-photo provenance path and the process to add a larger batch.

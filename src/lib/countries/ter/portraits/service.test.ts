@@ -4,7 +4,9 @@ import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemor
 import type { TerenaPhotographicPortraitCatalogue } from "./catalogue";
 import {
   assignMissingTerenaPortraits,
+  assignTerenaPhotographicPortraits,
   diagnoseTerenaPortraitCoverage,
+  repairTerenaPortraits,
   replaceTerenaPortrait,
   resolveTerenaStartingPortrait,
 } from "./service";
@@ -89,8 +91,10 @@ describe("Terena photographic portrait service", () => {
       legacyIllustrated: 1,
       photographic: 0,
       other: 0,
-      approvedPool: 0,
-      catalogueStatus: "empty",
+      approvedPool: 8,
+      catalogueStatus: "approved",
+      reservePool: 8,
+      missingBeforeReplacement: 2,
     });
   });
 
@@ -131,12 +135,64 @@ describe("Terena photographic portrait service", () => {
 
   it("does nothing while the approved photographic pool is empty", async () => {
     const { db, memory, missingFemale } = fixture();
-    const result = await assignMissingTerenaPortraits(db, { catalogue: undefined });
+    const empty = { ...fixtureCatalogue(), status: "empty" as const, entries: [] };
+    const result = await assignMissingTerenaPortraits(db, { catalogue: empty });
     expect(result.poolSize).toBe(0);
     expect(
       memory.collection("npps").docs.find((doc) => String(doc._id) === missingFemale.toHexString())
         ?.avatarUrl
     ).toBeUndefined();
+  });
+
+  it("replaces illustrated NPC portraits, keeps human portraits, and repairs reserve rows", async () => {
+    const { db, memory, existingMale } = fixture();
+    const humanId = new ObjectId();
+    memory.seed("characters", [
+      { _id: humanId, name: "Human Player", avatarUrl: "/uploads/human.png" },
+    ]);
+    const retiredId = new ObjectId();
+    memory.seed("npps", [
+      {
+        _id: retiredId,
+        countryId: "TER",
+        name: "Reserve One",
+        gender: "male",
+        avatarUrl: "/portraits/terena/NPC002.webp",
+        retiredAt: new Date("2026-01-01"),
+      },
+    ]);
+    const pool = fixtureCatalogue();
+    const dry = await assignTerenaPhotographicPortraits(db, {
+      mode: "missing-and-illustrated",
+      dryRun: true,
+      catalogue: pool,
+    });
+    expect(dry).toMatchObject({ scanned: 2, assigned: 0, missing: 1, legacyIllustrated: 1 });
+    const migrated = await assignTerenaPhotographicPortraits(db, {
+      mode: "missing-and-illustrated",
+      catalogue: pool,
+    });
+    expect(migrated.assigned).toBe(2);
+    expect(migrated.reservePool).toBe(1);
+    const docs = memory.collection("npps").docs;
+    expect(docs.find((row) => String(row._id) === existingMale.toHexString())?.avatarUrl).toMatch(
+      /^\/portraits\/terena-photo\//
+    );
+    expect(docs.find((row) => String(row._id) === retiredId.toHexString())?.avatarUrl).toBe(
+      "/portraits/terena/NPC002.webp"
+    );
+    const withRetired = await assignTerenaPhotographicPortraits(db, {
+      mode: "missing-and-illustrated",
+      includeRetired: true,
+      catalogue: pool,
+    });
+    expect(withRetired.assigned).toBeGreaterThanOrEqual(1);
+    expect(docs.find((row) => String(row._id) === retiredId.toHexString())?.avatarUrl).toMatch(
+      /^\/portraits\/terena-photo\//
+    );
+    expect(memory.collection("characters").docs[0]?.avatarUrl).toBe("/uploads/human.png");
+    const repaired = await repairTerenaPortraits(db, { catalogue: pool });
+    expect(repaired.coverageAfter.photographic).toBeGreaterThanOrEqual(2);
   });
 
   it("replaces one portrait only with an approved catalogue id", async () => {
