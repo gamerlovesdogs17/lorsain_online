@@ -153,6 +153,12 @@ async function main() {
       }),
       9
     );
+    const committeeDocs = await db.collection("terenaAssemblyCommittees").find({}).toArray();
+    assert.equal(committeeDocs.length, 6);
+    assert(
+      committeeDocs.every((committee) => committee.members?.length === 15),
+      "All six opening Assembly committees must have fifteen members"
+    );
     assert.equal(await db.collection("bonds").countDocuments(), 64);
     const budget = await db.collection("federalBudget").findOne({ countryId: "TER" });
     assert.equal(budget?.treasuryCashLocal, 50_000_000_000);

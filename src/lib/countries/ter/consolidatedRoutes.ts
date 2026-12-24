@@ -1,12 +1,14 @@
 import { isTerenaCountry } from "./countryId";
 
-export type TerenaConsolidatedPage = "overview" | "legislature" | "parties" | "executive";
+export type TerenaConsolidatedPage =
+  "overview" | "legislature" | "parties" | "executive" | "elections";
 
 const PAGE_TARGETS: Record<TerenaConsolidatedPage, string> = {
   overview: "/politics",
   legislature: "/assembly/legislation",
   parties: "/parties",
   executive: "/government",
+  elections: "/elections",
 };
 
 /**
