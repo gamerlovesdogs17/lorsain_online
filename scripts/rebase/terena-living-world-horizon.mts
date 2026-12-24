@@ -548,6 +548,7 @@ async function main() {
   process.env.MONGO_DB_NAME = database;
   process.env.DISABLE_DEV_BACKGROUND = "1";
   process.env.CRON_OWNER = "none";
+  process.env.AHD_TURN_RESILIENCE_STAGE = "2";
   for (const key of ["AUTH_SECRET", "ADMIN_REGISTRATION_KEY", "CRON_SECRET", "INTERNAL_API_KEY"])
     process.env[key] = randomBytes(32).toString("hex");
 

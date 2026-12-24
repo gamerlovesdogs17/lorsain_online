@@ -182,7 +182,7 @@ export interface AcquireWorldMaintenanceOptions {
   now?: Date;
 }
 
-/** Count live mutation registrations; expired ones are ignored and overwritten. */
+/** Count live mutation registrations; expired ones are ignored. */
 async function liveMutationTickets(db: Db, now: Date): Promise<number> {
   const rows = await countersCollection<CounterDocument>(db)
     .find({ kind: MUTATION_TICKET_KIND })

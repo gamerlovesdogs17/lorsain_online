@@ -267,6 +267,12 @@ Checks observed on this batch:
 - Signed-in Playwright interactions on the rebuilt port 3019 app (`docs/rebase/evidence/terena-browser-interactions-20261224.json`): administrator control pages returned 200 and rendered the portrait coverage; Assembly member opened the lazy `Propose a bill` modal, stayed signed in after reload, loaded the coalition directory and saw no error; an intercepted coalition API failure showed the reload message; ordinary player pages returned 200; desktop 1440 and mobile 390 had no horizontal overflow; 0 console, page or HTTP errors. Screenshots are in ignored `.cache/acceptance-impl/`.
 - Server sample on the rebuilt port 3019: `heapUsed` 478,707,104 bytes, RSS 695,259,136 bytes, working set 772 MB.
 
+Independent audit follow-up on this batch:
+
+- The single independent audit confirmed the ten-year evidence, 539/539 owner-test photographs, catalogue validation, upgrade acceptance, lifecycle log, browser evidence and build. It found that the four rerun-safe phases were inactive because the horizon script and worlds had no resilience stage. `scripts/rebase/terena-living-world-horizon.mts` now sets `AHD_TURN_RESILIENCE_STAGE=2` (the horizon worlds have `simSandbox: true`), so future runs use the rerun-safe paths and phases. This was not exercised by a fresh horizon or a kill drill.
+- Corrected the recovery report claim that restore inherits maintenance custody: `restoreTerenaBackupDirectory` still relies on the empty-target refusal, and wrapping restore in the lease remains open. Corrected the expired-registration comment and removed the duplicated JSDoc block in `interruptedPhases.ts`.
+- Not fixed after the audit: `countryElections` and `internationalOrganizations` remain non-replay-safe; only `withAtomicEconomicCommand` routes carry mutation registrations; there is no real-Mongo concurrent or kill drill; the rebuilt compiled worker bundle was not smoke-run in this session; duplicate assignment loops in the portrait service and oversized Court/Executive components remain.
+
 Remaining blockers after this batch:
 
 - No fresh five-, ten- or 25-year horizon was run on this batch; the 25-year world still sits at Turn 108. Qualification results above cover earlier revisions.
