@@ -53,6 +53,9 @@ const CORE_COLLECTIONS = [
   "countryGameStates",
   "gameState",
 ];
+// Startup migrations may add or normalize the bundled Terena law book. Every
+// pre-existing record in these collections must still exist afterwards.
+const LAW_BOOK_COLLECTIONS = ["enactedLaws", "legislationTypes", "statePolicies"] as const;
 const HISTORY_INDEX_NAMES: Record<string, string> = {
   elections: "elections_history_country_status_endTurn",
   civilSocietyCivicEvents: "civilSocietyCivicEvents_history_country_status_endTurn",
@@ -336,6 +339,22 @@ async function main() {
     );
     const coreBefore = await fingerprint(targetDb, CORE_COLLECTIONS);
     const macroBefore = await collectionHash(targetDb, "macroTelemetry");
+    const lawBookIdsBefore = Object.fromEntries(
+      await Promise.all(
+        LAW_BOOK_COLLECTIONS.map(
+          async (name) =>
+            [
+              name,
+              (
+                await targetDb
+                  .collection(name)
+                  .find({}, { projection: { _id: 1 } })
+                  .toArray()
+              ).map((row) => row._id),
+            ] as const
+        )
+      )
+    );
     report.baseline = {
       currentTurn: baselineTurn,
       collections: Object.keys(countsBefore).length,
@@ -451,13 +470,29 @@ async function main() {
       coreBefore,
       await fingerprint(db, CORE_COLLECTIONS)
     );
-    const countDelta = Object.keys(countsBefore).filter(
-      (name) => countsBefore[name] !== countsAfterUpgrade[name]
+    const countChanges = Object.keys(countsBefore)
+      .filter((name) => countsBefore[name] !== countsAfterUpgrade[name])
+      .map((name) => ({ name, before: countsBefore[name], after: countsAfterUpgrade[name] }));
+    const unexpectedCountChanges = countChanges.filter(
+      (row) =>
+        !(LAW_BOOK_COLLECTIONS as readonly string[]).includes(row.name) ||
+        row.after < (row.before ?? 0)
     );
+    const missingLawBookRecords: string[] = [];
+    for (const name of LAW_BOOK_COLLECTIONS) {
+      const ids = lawBookIdsBefore[name];
+      if (ids.length === 0) continue;
+      const present = await targetDb
+        .collection(name)
+        .countDocuments({ _id: { $in: ids as never[] } });
+      if (present !== ids.length) missingLawBookRecords.push(`${name}: ${present}/${ids.length}`);
+    }
     const stateAfterUpgrade = await db.collection("gameState").findOne({ _id: "current" as never });
     const preservation = {
       changedCoreCollections: changedByMigration,
-      changedCollectionCounts: countDelta,
+      countChanges,
+      unexpectedCountChanges,
+      missingLawBookRecords,
       baselineTurn,
       currentTurnAfterUpgrade: stateAfterUpgrade?.currentTurn,
       currentTurnPreserved: stateAfterUpgrade?.currentTurn === baselineTurn,
@@ -465,7 +500,9 @@ async function main() {
     steps.push({ step: "preservation-after-migrations", ...preservation });
     check(
       "players, characters, parties, elections, officials, organizations and history preserved",
-      changedByMigration.length === 0 && countDelta.length === 0,
+      changedByMigration.length === 0 &&
+        unexpectedCountChanges.length === 0 &&
+        missingLawBookRecords.length === 0,
       preservation
     );
     check("current turn preserved through migration", preservation.currentTurnPreserved === true);
