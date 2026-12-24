@@ -44,7 +44,9 @@ export default async function ProvinceAssemblyPage({
   const character = auth ? await getCharacterByUserId(db, auth.userId).catch(() => null) : null;
   let data = null;
   try {
-    data = await readProvincialDisplayData(db, character?._id.toHexString() ?? null);
+    data = await readProvincialDisplayData(db, character?._id.toHexString() ?? null, {
+      provinceId,
+    });
   } catch {
     data = null;
   }

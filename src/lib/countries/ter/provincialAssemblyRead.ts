@@ -1,9 +1,10 @@
-import { ObjectId, type Db } from "mongodb";
+import { ObjectId, type Db, type Document } from "mongodb";
 import geography from "./data/terena_geography.json";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
+import { countryGameStatesCollection } from "@/lib/db/repositories/countryGameStates";
 import { readTerenaProvincialInstitutions } from "./provincialAssemblies";
 import { terenaPartySpectrumOrder } from "./politics/rules";
 import { terenaCivilDateAtTurn } from "./rules/presidentialElection";
@@ -88,6 +89,8 @@ export type ProvinceAssemblyView = {
   decidedMotions: ProvincialMotionView[];
 };
 
+type ArchivedProvincialMotionRow = Document & { motion?: TerenaProvincialMotion };
+
 export type ProvincialDisplayData = {
   turn: number;
   date: string;
@@ -132,9 +135,10 @@ function partyKey(partyId: string | null | undefined): string {
  */
 export async function readProvincialDisplayData(
   db: Db,
-  viewerCharacterId: string | null
+  viewerCharacterId: string | null,
+  options: { provinceId?: string } = {}
 ): Promise<ProvincialDisplayData> {
-  const [institutions, game] = await Promise.all([
+  const [institutions, game, archivedRows] = await Promise.all([
     readTerenaProvincialInstitutions(db),
     gameStateCollection(db)
       .findOne(
@@ -142,7 +146,28 @@ export async function readProvincialDisplayData(
         { projection: { currentTurn: 1, startingYear: 1, preIteration: 1, preIterationTurns: 1 } }
       )
       .catch(() => null),
+    options.provinceId
+      ? countryGameStatesCollection<ArchivedProvincialMotionRow>(db)
+          .find(
+            { kind: "provincial-motion-archive", provinceId: options.provinceId },
+            { projection: { motion: 1 } }
+          )
+          .toArray()
+      : [],
   ]);
+  const archivedMotions: TerenaProvincialMotion[] = [];
+  for (const row of archivedRows) {
+    const motion = row.motion;
+    if (motion && typeof motion.id === "string" && typeof motion.provinceId === "string") {
+      archivedMotions.push(motion);
+    }
+  }
+  const motionById = new Map<string, TerenaProvincialMotion>();
+  for (const motion of institutions.motions) motionById.set(motion.id, motion);
+  for (const motion of archivedMotions) {
+    if (!motionById.has(motion.id)) motionById.set(motion.id, motion);
+  }
+  const allMotions = [...motionById.values()];
   const turn = game?.currentTurn ?? 1;
   const date = terenaCivilDateAtTurn(turn, game?.startingYear ?? 2028, {
     preIterationActive: game?.preIteration?.active,
@@ -363,9 +388,7 @@ export async function readProvincialDisplayData(
     );
     const presidingView = resolvedDelegates.find((delegate) => delegate.isPresidingOfficer) ?? null;
     const priorityRecord = institutions.priorities[province.id] ?? null;
-    const provinceMotions = institutions.motions.filter(
-      (motion) => motion.provinceId === province.id
-    );
+    const provinceMotions = allMotions.filter((motion) => motion.provinceId === province.id);
     const openMotions = provinceMotions
       .filter((motion) => motion.status === "open")
       .map(motionView)

@@ -1,0 +1,20 @@
+administrator login 200 me 200 userRole ?
+moderator login 200 me 200 userRole ?
+ordinary-player login 200 me 200 userRole ?
+assembly-member-and-committee-chair login 200 me 200 userRole ?
+party-leader login 200 me 200 userRole ?
+minister login 200 me 200 userRole ?
+governor login 200 me 200 userRole ?
+route / 200 bytes 398194 errorUi false
+route /parties 200 bytes 404819 errorUi false
+route /country/ter/parties/coalition 200 bytes 404785 errorUi false
+route /court 200 bytes 415485 errorUi false
+route /assembly/committees 200 bytes 581866 errorUi false
+route /assembly/leadership 200 bytes 452438 errorUi false
+route /situation-room 200 bytes 414848 errorUi false
+route /provinces 200 bytes 505715 errorUi false
+route /provinces/P01 200 bytes 433695 errorUi false
+route /control/world/terena-world 200 bytes 425195 errorUi false
+legacy-elections 200 location null hasMetaRefresh false
+elections-shell 200 location null redirectsToCountry true
+LOGIN_VERIFY_OK
