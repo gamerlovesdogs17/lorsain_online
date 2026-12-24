@@ -7,6 +7,7 @@
  */
 import { createHash, randomBytes } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
+import { createInterface } from "node:readline";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { BSON, type Db } from "mongodb";
@@ -34,12 +35,16 @@ export interface TerenaWorldFingerprint {
   bills: number;
 }
 
+type TerenaBackupIndex = Record<string, unknown>;
+
 export interface TerenaBackupCollection {
   name: string;
   file: string;
   documents: number;
   bytes: number;
   sha256: string;
+  /** Index specifications recorded for restore; absent on backups from older builds. */
+  indexes?: TerenaBackupIndex[];
 }
 
 export interface TerenaBackupManifest {
@@ -140,6 +145,44 @@ async function finishStream(stream: NodeJS.WritableStream): Promise<void> {
   });
 }
 
+const BACKUP_INDEX_OPTIONS = [
+  "name",
+  "unique",
+  "sparse",
+  "expireAfterSeconds",
+  "partialFilterExpression",
+  "collation",
+  "hidden",
+  "wildcardProjection",
+  "weights",
+  "default_language",
+  "language_override",
+  "textIndexVersion",
+  "2dsphereIndexVersion",
+  "bits",
+  "min",
+  "max",
+] as const;
+
+async function readCollectionIndexes(db: Db, name: string): Promise<TerenaBackupIndex[]> {
+  try {
+    const rows = await rawWorldCollection(db, name).listIndexes().toArray();
+    const specs: TerenaBackupIndex[] = [];
+    for (const row of rows) {
+      if (row.name === "_id_" || !row.key || typeof row.key !== "object") continue;
+      const spec: Record<string, unknown> = { key: row.key };
+      for (const key of BACKUP_INDEX_OPTIONS) {
+        const value = Reflect.get(row, key);
+        if (value !== undefined) spec[key] = value;
+      }
+      specs.push(spec);
+    }
+    return specs;
+  } catch {
+    return [];
+  }
+}
+
 function worldDigestFromEntries(
   entries: Array<{ name: string; sha256: string; documents: number }>
 ): string {
@@ -205,7 +248,8 @@ export async function createTerenaWorldBackup(
         stream.destroy();
         throw error;
       }
-      collections.push({ name, file, documents, bytes, sha256: hash.digest("hex") });
+      const indexes = await readCollectionIndexes(db, name);
+      collections.push({ name, file, documents, bytes, sha256: hash.digest("hex"), indexes });
       totalDocuments += documents;
       totalBytes += bytes;
       options.log?.(`Backed up ${name}: ${documents} document(s)`);
@@ -378,4 +422,137 @@ export async function listRecentTerenaBackups(
   }
   summaries.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return summaries.slice(0, Math.max(0, limit));
+}
+
+export interface TerenaRestoreResult {
+  databaseName: string;
+  backupId: string;
+  sourceDatabaseName: string;
+  collections: number;
+  documents: number;
+  indexesCreated: number;
+  worldDigest: string;
+  fingerprintMatches: boolean;
+  warnings: string[];
+}
+
+const RESTORE_BATCH_SIZE = 500;
+
+function assertRestoreCollectionName(name: string): void {
+  if (
+    !name ||
+    name.length > 120 ||
+    name.startsWith("system.") ||
+    name.includes("$") ||
+    name.includes("\0")
+  ) {
+    throw new Error(`Backup contains an unsupported collection name: ${name}`);
+  }
+}
+
+/** Restore one verified backup into a database that has no user collections yet. */
+export async function restoreTerenaBackupDirectory(options: {
+  db: Db;
+  backupRoot: string;
+  backupId: string;
+  log?: (message: string) => void;
+}): Promise<TerenaRestoreResult> {
+  const { db, backupRoot, backupId } = options;
+  const verification = await verifyTerenaBackupDirectory(backupRoot, backupId);
+  if (!verification.ok || !verification.manifest) {
+    throw new Error(`Backup verification failed: ${verification.failures.join("; ")}`);
+  }
+  const manifest: TerenaBackupManifest = verification.manifest;
+  const existing = (await db.listCollections({}, { nameOnly: true }).toArray()).filter(
+    (entry) => !entry.name.startsWith("system.")
+  );
+  if (existing.length > 0) {
+    throw new Error(
+      `Restore target ${db.databaseName} is not empty (${existing.length} collection(s)). Use a new empty database.`
+    );
+  }
+
+  const warnings: string[] = [];
+  let documents = 0;
+  let indexesCreated = 0;
+  for (const entry of manifest.collections) {
+    assertRestoreCollectionName(entry.name);
+    const collection = rawWorldCollection(db, entry.name);
+    await db.createCollection(entry.name);
+    const filePath = path.join(verification.directory, entry.file);
+    const lines = createInterface({
+      input: createReadStream(filePath, { encoding: "utf8" }),
+      crlfDelay: Infinity,
+    });
+    let batch: Document[] = [];
+    let inserted = 0;
+    for await (const line of lines) {
+      if (!line.trim()) continue;
+      const doc = BSON.EJSON.parse(line, { relaxed: false }) as Document;
+      batch.push(doc);
+      if (batch.length >= RESTORE_BATCH_SIZE) {
+        await collection.insertMany(batch);
+        inserted += batch.length;
+        batch = [];
+      }
+    }
+    if (batch.length > 0) {
+      await collection.insertMany(batch);
+      inserted += batch.length;
+    }
+    if (inserted !== entry.documents) {
+      throw new Error(
+        `Restore count mismatch for ${entry.name}: manifest ${entry.documents}, inserted ${inserted}.`
+      );
+    }
+    documents += inserted;
+    if (Array.isArray(entry.indexes)) {
+      if (entry.indexes.length > 0) {
+        await collection.createIndexes(entry.indexes as never);
+        indexesCreated += entry.indexes.length;
+      }
+      const restoredIndexes = await collection.listIndexes().toArray();
+      if (restoredIndexes.length !== entry.indexes.length + 1) {
+        throw new Error(
+          `Restore index mismatch for ${entry.name}: expected ${entry.indexes.length + 1}, found ${restoredIndexes.length}.`
+        );
+      }
+    } else {
+      warnings.push(`Backup did not record indexes for ${entry.name}; only the _id index exists.`);
+    }
+    options.log?.(`Restored ${entry.name}: ${inserted} document(s)`);
+  }
+
+  const totalDocuments = await Promise.all(
+    manifest.collections.map((entry) => rawWorldCollection(db, entry.name).countDocuments())
+  ).then((counts) => counts.reduce((sum, count) => sum + count, 0));
+  if (totalDocuments !== manifest.totalDocuments) {
+    throw new Error(
+      `Restore total count mismatch: manifest ${manifest.totalDocuments}, restored ${totalDocuments}.`
+    );
+  }
+
+  const [worldDigest, fingerprint] = await Promise.all([
+    computeTerenaWorldDigest(db),
+    readTerenaWorldFingerprint(db),
+  ]);
+  if (worldDigest !== manifest.worldDigest) {
+    throw new Error("Restored world digest does not match the backup manifest.");
+  }
+  const fingerprintMatches = JSON.stringify(fingerprint) === JSON.stringify(manifest.world);
+  if (!fingerprintMatches) {
+    throw new Error("Restored world fingerprint does not match the backup manifest.");
+  }
+
+  return {
+    databaseName: db.databaseName,
+    backupId: manifest.backupId,
+    sourceDatabaseName: manifest.databaseName,
+    collections: manifest.collections.length,
+    documents: totalDocuments,
+    indexesCreated,
+    worldDigest,
+    fingerprintMatches,
+    warnings,
+  };
 }

@@ -88,6 +88,35 @@ describe("Terena pre-reset backup", () => {
     });
   });
 
+  it("fails and removes the backup when the world changes during the backup", async () => {
+    const { db, memory } = fixtureDb();
+    const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));
+    tempDirs.push(root);
+    let billsCollectionCalls = 0;
+    const wrapped = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop === "collection") {
+          return (name: string, ...rest: unknown[]) => {
+            if (name === "bills") {
+              billsCollectionCalls += 1;
+              // Call 1 is the fingerprint count, call 2 streams the backup file,
+              // call 3 is the final digest. Mutate just before the digest pass.
+              if (billsCollectionCalls === 3) {
+                memory.seed("bills", [{ _id: new ObjectId(), title: "Late bill" }]);
+              }
+            }
+            return (target.collection as (...args: unknown[]) => unknown)(name, ...rest);
+          };
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    await expect(createTerenaWorldBackup(wrapped, { backupRoot: root })).rejects.toThrow(
+      /changed while the backup/
+    );
+    expect(await listRecentTerenaBackups(root)).toEqual([]);
+  });
+
   it("detects tampered files and missing backups during verification", async () => {
     const { db } = fixtureDb();
     const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));
