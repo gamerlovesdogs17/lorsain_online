@@ -1357,7 +1357,11 @@ export async function processTerenaAssemblyLifecycle(
   });
 }
 
-export async function processTerenaAssemblyLifecyclePhase(now: Date, currentTurn?: number) {
-  const db = await import("@/lib/mongodb").then((mod) => mod.getDb());
+export async function processTerenaAssemblyLifecyclePhase(
+  now: Date,
+  currentTurn?: number,
+  dbOverride?: Db
+) {
+  const db: Db = dbOverride ?? (await (await import("@/lib/mongodb")).getDb());
   return processTerenaAssemblyLifecycle(db, now, currentTurn ?? 0);
 }

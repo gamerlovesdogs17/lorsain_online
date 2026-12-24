@@ -229,7 +229,9 @@ export interface CountryInstitutions {
 // Match the turn registry entry so country folders can declare phases independently.
 export interface CountryElectionPhaseEntry {
   name: string;
-  fn: (gameNow: Date, currentTurn?: number) => Promise<unknown>;
+  fn: (gameNow: Date, currentTurn?: number, db?: Db) => Promise<unknown>;
+  /** When true the phase receives a bound transaction database and a durable receipt. */
+  transactional?: boolean;
 }
 
 export interface CountryCandidateFilingProvider {

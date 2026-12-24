@@ -35,17 +35,20 @@ export const TER_ELECTIONS: CountryElections = {
   electionPhases: [
     {
       name: "terPresidentialLifecycle",
-      fn: async (now, currentTurn) => {
-        await ensureTerenaPresidentialElection(now, currentTurn);
-        await processTerenaNpcNominationPhase(now, currentTurn);
-        return processTerenaPresidentialPhase(now, currentTurn);
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
+        const db = tx ?? (await getDb());
+        await ensureTerenaPresidentialElection(now, currentTurn, db);
+        await processTerenaNpcNominationPhase(now, currentTurn, db);
+        return processTerenaPresidentialPhase(now, currentTurn, db);
       },
     },
     {
       name: "terenaPoliticalActivity",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena political activity needs a turn");
-        const db = await getDb();
+        const db = tx ?? (await getDb());
         const campaign = await processTerenaCampaignActivity(db, now, currentTurn);
         const political = await processTerenaPoliticalActivity(db, now, currentTurn);
         return { ...political, campaignEndorsements: campaign.created };
@@ -53,9 +56,10 @@ export const TER_ELECTIONS: CountryElections = {
     },
     {
       name: "terenaNpcParity",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena NPC parity needs a turn");
-        const db = await getDb();
+        const db = tx ?? (await getDb());
         const scope = ["TER"] as const;
         const campaign = await processNpcCampaignManagement(db, {
           now,
@@ -84,8 +88,7 @@ export const TER_ELECTIONS: CountryElections = {
         });
         const coalitions = await processNpcBillCoalitions(db, { now, currentTurn });
         const amendments = await processNpcCommitteeAmendments(db, { now, currentTurn });
-        const portraits =
-          currentTurn % 4 === 0 ? await reconcileTerenaLeadershipPortraits(db, { now }) : null;
+        const portraits = await reconcileTerenaLeadershipPortraits(db, { now });
         return {
           campaign,
           party,
@@ -101,62 +104,75 @@ export const TER_ELECTIONS: CountryElections = {
     },
     {
       name: "terenaAssemblyLifecycle",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena Assembly lifecycle needs a turn");
-        return processTerenaAssemblyLifecyclePhase(now, currentTurn);
+        return processTerenaAssemblyLifecyclePhase(now, currentTurn, tx);
       },
     },
     {
       name: "terenaAssemblyLeadership",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena Assembly leadership needs a turn");
-        return processTerenaAssemblyLeadershipLifecycle(await getDb(), { now, currentTurn });
+        return processTerenaAssemblyLeadershipLifecycle(tx ?? (await getDb()), {
+          now,
+          currentTurn,
+        });
       },
     },
     {
       name: "terenaAssemblyCommittees",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena Assembly committees need a turn");
-        return processTerenaCommitteeTurn(await getDb(), { now, currentTurn });
+        return processTerenaCommitteeTurn(tx ?? (await getDb()), { now, currentTurn });
       },
     },
     {
       name: "terenaProvincialInstitutions",
-      fn: async (now) => processTerenaProvincialAssemblyPhase(now),
+      transactional: true,
+      fn: async (now, currentTurn, tx) =>
+        processTerenaProvincialAssemblyPhase(now, currentTurn, tx),
     },
     {
       name: "terenaGovernors",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena governors need a turn");
-        return processTerenaGovernorLifecycle(await getDb(), now, currentTurn);
+        return processTerenaGovernorLifecycle(tx ?? (await getDb()), now, currentTurn);
       },
     },
     {
       name: "terenaExecutiveAccountability",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena executive accountability needs a turn");
-        return processTerenaCensureLifecycle(await getDb(), now, currentTurn);
+        return processTerenaCensureLifecycle(tx ?? (await getDb()), now, currentTurn);
       },
     },
     {
       name: "terenaExecutiveLifecycle",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena executive lifecycle needs a turn");
-        return processTerenaExecutiveLifecycle(await getDb(), now, currentTurn);
+        return processTerenaExecutiveLifecycle(tx ?? (await getDb()), now, currentTurn);
       },
     },
     {
       name: "terenaJudiciary",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena judiciary needs a turn");
-        return processTerenaJudiciaryPhase(now, currentTurn);
+        return processTerenaJudiciaryPhase(now, currentTurn, tx);
       },
     },
     {
       name: "terenaAccountability",
-      fn: async (now, currentTurn) => {
+      transactional: true,
+      fn: async (now, currentTurn, tx) => {
         if (currentTurn == null) throw new Error("Terena accountability needs a turn");
-        return processTerenaAccountabilityLifecycle(await getDb(), now, currentTurn);
+        return processTerenaAccountabilityLifecycle(tx ?? (await getDb()), now, currentTurn);
       },
     },
   ],

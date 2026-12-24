@@ -73,6 +73,35 @@ export function maybeInjectTurnFault(phase: string, substep: string | null): voi
   throw armed.spec.stop ? new TurnMustStopError(phase, error) : error;
 }
 
+export type RecoveryDrillSpec = { phase: string; point: string | null };
+
+type GlobalWithRecoveryDrill = typeof globalThis & {
+  _lorsainRecoveryDrill?: RecoveryDrillSpec;
+};
+
+/** Rehearsal-only process termination armed by a drill worker, never by production env. */
+export function armRecoveryDrill(spec: RecoveryDrillSpec | null): void {
+  (globalThis as GlobalWithRecoveryDrill)._lorsainRecoveryDrill = spec ?? undefined;
+}
+
+export function parseRecoveryDrillSpec(raw: string | undefined | null): RecoveryDrillSpec | null {
+  const text = (raw ?? "").trim();
+  if (!text) return null;
+  const sep = text.indexOf(":");
+  const phase = sep === -1 ? text : text.slice(0, sep);
+  const point = sep === -1 ? null : text.slice(sep + 1);
+  if (!phase) return null;
+  return { phase, point: point || null };
+}
+
+/** Terminate this process at a named drill point. The kill signal is not catchable. */
+export function maybeTerminateForRecoveryDrill(phase: string, point: string | null): void {
+  const armed = (globalThis as GlobalWithRecoveryDrill)._lorsainRecoveryDrill;
+  if (!armed || armed.phase !== phase) return;
+  if (armed.point !== null && armed.point !== point) return;
+  process.kill(process.pid, "SIGKILL");
+}
+
 /** Message plus the first stack frames, bounded for storage on a turn log. */
 export function describeTurnError(err: unknown, stackLines = 6): string {
   if (!(err instanceof Error)) return String(err);

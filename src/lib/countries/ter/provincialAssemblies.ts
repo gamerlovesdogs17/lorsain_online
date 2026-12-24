@@ -650,9 +650,13 @@ function voteForProvincialMotion(
  * delegates cast their open ballots and resolve closed motions, and open a
  * standing provincial priority when the province has no open business.
  */
-export async function processTerenaProvincialAssemblyPhase(now: Date, currentTurn?: number) {
+export async function processTerenaProvincialAssemblyPhase(
+  now: Date,
+  currentTurn?: number,
+  dbOverride?: Db
+) {
   const { getDb } = await import("@/lib/mongodb");
-  const db = await getDb();
+  const db = dbOverride ?? (await getDb());
   if (!db.client) return 0;
   const state = await gameStateCollection(db).findOne(
     { _id: "current" },

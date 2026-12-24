@@ -146,8 +146,12 @@ async function loadHostSnapshot(tx: Db) {
   return { state, election, parties, candidates, npps, characters, officials, organizations };
 }
 
-export async function ensureTerenaPresidentialElection(now: Date, currentTurn?: number) {
-  const db = await getDb();
+export async function ensureTerenaPresidentialElection(
+  now: Date,
+  currentTurn?: number,
+  dbOverride?: Db
+) {
+  const db = dbOverride ?? (await getDb());
   assertTerenaConstitutionalTarget(db);
   if (!Number.isFinite(now.getTime())) throw new Error("Invalid presidential scheduling timestamp");
   return withSessionDb(db, async (tx) => {
@@ -717,8 +721,12 @@ async function certifyTerenaNpcNominations(db: Db, now: Date, turn: number) {
 }
 
 /** Automatic NPC decisions use the ordinary native nomination commands and never bypass their custody. */
-export async function processTerenaNpcNominationHost(now: Date, currentTurn?: number) {
-  const db = await getDb();
+export async function processTerenaNpcNominationHost(
+  now: Date,
+  currentTurn?: number,
+  dbOverride?: Db
+) {
+  const db = dbOverride ?? (await getDb());
   assertTerenaConstitutionalTarget(db);
   if (!Number.isFinite(now.getTime())) throw new Error("Invalid nomination host timestamp");
   const state = await gameStateCollection(db).findOne(
@@ -780,6 +788,10 @@ export async function processTerenaNpcNominationHost(now: Date, currentTurn?: nu
   return { filingActions: 0, supportActions: 0, certificationActions: 0 };
 }
 
-export async function processTerenaNpcNominationPhase(now: Date, currentTurn?: number) {
-  return processTerenaNpcNominationHost(now, currentTurn ?? 0);
+export async function processTerenaNpcNominationPhase(
+  now: Date,
+  currentTurn?: number,
+  dbOverride?: Db
+) {
+  return processTerenaNpcNominationHost(now, currentTurn ?? 0, dbOverride);
 }

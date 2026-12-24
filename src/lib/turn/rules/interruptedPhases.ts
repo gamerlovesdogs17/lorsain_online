@@ -69,6 +69,10 @@ export const RERUN_SAFE_WHEN_INTERRUPTED: Readonly<Record<string, string>> = {
     "state demographic writes and the era checkpoint each settle through withTurnValueSettlement, which stores the receipt in the same transaction; replay returns the stored result",
   leadershipPartyEligibility:
     "vacancy reconciliation checks the holder's current party and opens a leadership race only when none is active, so replay leaves the same vacancies and race",
+  countryElections:
+    "each transactional family commits with a per-turn settlement receipt, so completed families skip on replay and a killed family rolls back",
+  internationalOrganizations:
+    "each resolver step commits with a per-turn settlement receipt and dues and tribute settle per organization behind turn receipts, so replay continues unfinished work without duplicate money or records",
 };
 
 export function isRerunSafeWhenInterrupted(phase: string): boolean {

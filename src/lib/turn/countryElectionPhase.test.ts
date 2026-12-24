@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TurnPhaseTelemetryMap } from "@/lib/db/types";
+import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemoryDb";
 import { createTurnPhaseRuntime } from "@/simulation/engine/turnPhaseRuntime";
 import { TurnMustStopError } from "@/lib/turn/turnMustStop";
 import {
@@ -88,6 +89,69 @@ describe("runCountryElectionEntries", () => {
         1
       )
     ).rejects.toBe(stop);
+  });
+});
+
+describe("durable country election family receipts", () => {
+  it("skips a completed family on replay and runs it again on the next turn", async () => {
+    const { db, memory } = createTransactionalMemoryDb();
+    memory.seed("gameState", [{ _id: "current", resetWorldId: "receipt-test" }]);
+    const calls: Array<{ name: string; turn?: number; wrote: boolean }> = [];
+    const makeEntry = (name: string): CountryElectionEntry => ({
+      name,
+      transactional: true,
+      fn: async (_now, turn, tx) => {
+        calls.push({ name, turn, wrote: Boolean(tx) });
+        await tx!.collection("receiptEffects").insertOne({ name, turn });
+      },
+    });
+    const now = new Date("2027-01-01T00:00:00Z");
+    await runCountryElectionEntries([makeEntry("a"), makeEntry("b")], now, 5, db);
+    await runCountryElectionEntries([makeEntry("a"), makeEntry("b")], now, 5, db);
+    expect(calls.map((c) => `${c.name}:${c.turn}`)).toEqual(["a:5", "b:5"]);
+    expect(calls.every((c) => c.wrote)).toBe(true);
+    expect(memory.collection("receiptEffects").docs).toHaveLength(2);
+    const receipts = memory
+      .collection("bankMoneyMoves")
+      .docs.filter((row) => row.phase === "country-elections");
+    expect(receipts).toHaveLength(2);
+    await runCountryElectionEntries([makeEntry("a"), makeEntry("b")], now, 6, db);
+    expect(calls.filter((c) => c.turn === 6)).toHaveLength(2);
+  });
+
+  it("rolls back a failed family, retries it, and keeps the completed sibling receipt", async () => {
+    const { db, memory } = createTransactionalMemoryDb();
+    memory.seed("gameState", [{ _id: "current", resetWorldId: "receipt-test" }]);
+    let badCalls = 0;
+    let goodCalls = 0;
+    const good: CountryElectionEntry = {
+      name: "good",
+      transactional: true,
+      fn: async (_now, turn, tx) => {
+        goodCalls += 1;
+        await tx!.collection("receiptGood").insertOne({ turn });
+      },
+    };
+    const bad: CountryElectionEntry = {
+      name: "bad",
+      transactional: true,
+      fn: async (_now, turn, tx) => {
+        badCalls += 1;
+        await tx!.collection("receiptBad").insertOne({ turn });
+        if (badCalls === 1) throw new Error("interrupted");
+      },
+    };
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await expect(runCountryElectionEntries([good, bad], new Date(), 8, db)).rejects.toThrow(
+      /bad: interrupted/
+    );
+    expect(memory.collection("receiptGood").docs).toHaveLength(1);
+    expect(memory.collection("receiptBad").docs).toHaveLength(0);
+    await runCountryElectionEntries([good, bad], new Date(), 8, db);
+    expect(goodCalls).toBe(1);
+    expect(badCalls).toBe(2);
+    expect(memory.collection("receiptGood").docs).toHaveLength(1);
+    expect(memory.collection("receiptBad").docs).toHaveLength(1);
   });
 });
 

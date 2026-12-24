@@ -48,7 +48,11 @@ import {
   turnLockFenceActive,
   turnLockFenceFilter,
 } from "@/lib/turn/turnLockHolder";
-import { describeTurnError, maybeInjectTurnFault } from "@/lib/turn/faultInjection";
+import {
+  describeTurnError,
+  maybeInjectTurnFault,
+  maybeTerminateForRecoveryDrill,
+} from "@/lib/turn/faultInjection";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 
 /**
@@ -684,6 +688,7 @@ export function createTurnPhaseRuntime(input: {
           if (stopError) throw stopError;
           assertLockHeld(`before executing phase "${name}"`);
           beginPhaseProfiling(name);
+          maybeTerminateForRecoveryDrill(name, "start");
           maybeInjectTurnFault(name, null);
           Sentry.addBreadcrumb({
             category: "turn.phase",

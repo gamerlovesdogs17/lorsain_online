@@ -9,13 +9,17 @@ export const TURN_LOCK_FAST_STALE_MS = 3 * 60 * 1000;
 export type TurnResilienceStageInput = {
   configStage: number | null | undefined;
   simSandbox: boolean;
-  /** Raw env override; honoured only for a sandbox world. */
+  /** Explicit operator override, applied to sandbox and hosted worlds alike. */
   envStage: string | null | undefined;
 };
 
-/** 0 (or absent) is today's behaviour. */
+/**
+ * 0 (or absent) is today's behaviour. An explicit rollout env value overrides
+ * the stored config, so a hosted worker can enable resilience without editing
+ * the world document first. Invalid values fall through to config.
+ */
 export function resolveTurnResilienceStage(input: TurnResilienceStageInput): number {
-  if (input.simSandbox && input.envStage != null && input.envStage !== "") {
+  if (input.envStage != null && input.envStage !== "") {
     const fromEnv = Number(input.envStage);
     if (Number.isFinite(fromEnv) && fromEnv >= 0) return Math.floor(fromEnv);
   }

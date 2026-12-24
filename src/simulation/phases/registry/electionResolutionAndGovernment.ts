@@ -292,7 +292,7 @@ export function getElectionResolutionAndGovernmentPhases(): TurnPhaseAdapter[] {
               const entries = selectCountryElectionEntries(COUNTRY_ELECTION_PHASES, inPlay);
               countryElections.push(
                 runtime.runPhase("countryElections", () =>
-                  runCountryElectionEntries(entries, gameNow, newTurn)
+                  runCountryElectionEntries(entries, gameNow, newTurn, db)
                 )
               );
             }

@@ -67,6 +67,8 @@ describe("rerun-safe list", () => {
       "justiceActionReset",
       "demographicEffects",
       "leadershipPartyEligibility",
+      "countryElections",
+      "internationalOrganizations",
     ]);
     expect(isRerunSafeWhenInterrupted("bondTurn")).toBe(false);
   });

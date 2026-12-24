@@ -585,6 +585,10 @@ export async function processTerenaPresidentialTransition(
   });
 }
 
-export async function processTerenaPresidentialPhase(now: Date, currentTurn?: number) {
-  return processTerenaPresidentialTransition(await getDb(), now, currentTurn);
+export async function processTerenaPresidentialPhase(
+  now: Date,
+  currentTurn?: number,
+  dbOverride?: Db
+) {
+  return processTerenaPresidentialTransition(dbOverride ?? (await getDb()), now, currentTurn);
 }

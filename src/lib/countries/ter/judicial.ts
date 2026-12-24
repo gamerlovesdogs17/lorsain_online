@@ -1035,6 +1035,42 @@ export async function getTerenaCourtReadModel(db: Db) {
     if (!raw) return null;
     return partyNames.get(raw) ?? (/^\d+$/.test(raw) ? "Independent" : raw);
   };
+  const pendingNominations = judicial.nominations.filter(
+    (row) => row.status === "pending_confirmation"
+  );
+  const nppIds = new Map<string, ObjectId>();
+  const characterIds = new Map<string, ObjectId>();
+  for (const row of officials) {
+    if (row.nppId) nppIds.set(row.nppId.toHexString(), row.nppId);
+    if (row.characterId) characterIds.set(row.characterId.toHexString(), row.characterId);
+  }
+  for (const row of pendingNominations) {
+    const id = ObjectId.isValid(row.nomineeId) ? new ObjectId(row.nomineeId) : null;
+    if (!id) continue;
+    if (row.nomineeKind === "npp") nppIds.set(row.nomineeId, id);
+    else characterIds.set(row.nomineeId, id);
+  }
+  const [nppAvatars, characterAvatars] = await Promise.all([
+    nppIds.size > 0
+      ? nppsCollection(db)
+          .find({ _id: { $in: [...nppIds.values()] } }, { projection: { _id: 1, avatarUrl: 1 } })
+          .toArray()
+      : [],
+    characterIds.size > 0
+      ? charactersCollection(db)
+          .find(
+            { _id: { $in: [...characterIds.values()] } },
+            { projection: { _id: 1, avatarUrl: 1 } }
+          )
+          .toArray()
+      : [],
+  ]);
+  const nppAvatarById = new Map(
+    nppAvatars.map((row) => [row._id.toHexString(), row.avatarUrl ?? null])
+  );
+  const characterAvatarById = new Map(
+    characterAvatars.map((row) => [row._id.toHexString(), row.avatarUrl ?? null])
+  );
   const seats = Array.from({ length: TERENA_COURT_SEATS }, (_, seatIndex) => {
     const row = officials.find((item) => item.courtSeatIndex === seatIndex);
     const occupied =
@@ -1045,6 +1081,12 @@ export async function getTerenaCourtReadModel(db: Db) {
       chief: row?.courtChief === true || seatIndex === TERENA_COURT_CHIEF_SEAT,
       occupied,
       holderName: occupied ? (row.characterName ?? null) : null,
+      holderAvatarUrl:
+        occupied && row
+          ? ((row.nppId ? nppAvatarById.get(row.nppId.toHexString()) : null) ??
+            (row.characterId ? characterAvatarById.get(row.characterId.toHexString()) : null) ??
+            null)
+          : null,
       holderIdentity: occupied && row ? holderIdentity(row) : null,
       party: occupied ? partyName(row.party ?? null) : null,
       termEnds: isoDate(row?.termEnds),
@@ -1056,21 +1098,27 @@ export async function getTerenaCourtReadModel(db: Db) {
   return {
     seats,
     vacancies: seats.filter((seat) => !seat.occupied).length,
-    nominations: judicial.nominations
-      .filter((row) => row.status === "pending_confirmation")
-      .map((row) => ({
-        ...row,
-        party: partyName(row.party) ?? "Independent",
-        closesDate: terenaCivilDateAtTurn(row.closesTurn, 2028),
-      })),
+    nominations: pendingNominations.map((row) => ({
+      ...row,
+      party: partyName(row.party) ?? "Independent",
+      nomineeAvatarUrl:
+        (row.nomineeKind === "npp"
+          ? nppAvatarById.get(row.nomineeId)
+          : characterAvatarById.get(row.nomineeId)) ?? null,
+      closesDate: terenaCivilDateAtTurn(row.closesTurn, 2028),
+    })),
     cases: judicial.cases,
     history: judicial.history,
   };
 }
 
-export async function processTerenaJudiciaryPhase(now: Date, currentTurn?: number) {
+export async function processTerenaJudiciaryPhase(
+  now: Date,
+  currentTurn?: number,
+  dbOverride?: Db
+) {
   const { getDb } = await import("@/lib/mongodb");
-  const db = await getDb();
+  const db = dbOverride ?? (await getDb());
   const state = await gameStateCollection(db).findOne(
     { _id: "current" },
     {

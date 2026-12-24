@@ -91,10 +91,21 @@ describe("resolveTurnResilienceStage", () => {
       resolveTurnResilienceStage({ configStage: 1, simSandbox: false, envStage: undefined })
     ).toBe(1);
   });
-  it("honours the env override only in a sandbox", () => {
+  it("honours an explicit env override in sandbox and hosted worlds", () => {
     expect(resolveTurnResilienceStage({ configStage: 0, simSandbox: true, envStage: "1" })).toBe(1);
     expect(resolveTurnResilienceStage({ configStage: 0, simSandbox: false, envStage: "1" })).toBe(
-      0
+      1
+    );
+    expect(resolveTurnResilienceStage({ configStage: 1, simSandbox: false, envStage: "2" })).toBe(
+      2
+    );
+  });
+  it("ignores an invalid env override and keeps the stored config", () => {
+    expect(resolveTurnResilienceStage({ configStage: 1, simSandbox: false, envStage: "x" })).toBe(
+      1
+    );
+    expect(resolveTurnResilienceStage({ configStage: 1, simSandbox: false, envStage: "-1" })).toBe(
+      1
     );
   });
 });

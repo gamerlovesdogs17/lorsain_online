@@ -112,6 +112,26 @@ import { organizationMembershipsCollection } from "@/lib/db/repositories/organiz
 import { withSettlementReadSnapshot } from "@/lib/banking/settlementReadSnapshot";
 import { KeyedQueue, runInLanes } from "./settlementLanes";
 import type { Document } from "mongodb";
+import { withTurnValueSettlement } from "@/lib/turn/withTurnValueSettlement";
+import { maybeTerminateForRecoveryDrill } from "@/lib/turn/faultInjection";
+
+const ORGANIZATION_RECEIPT_PHASE = "international-organizations";
+
+/** Commit one resolver step with a durable per-turn receipt in the same transaction. */
+async function receiptedOrganizationStep<T>(
+  db: Db,
+  currentTurn: number,
+  step: string,
+  work: (tx: Db) => Promise<T>
+): Promise<T> {
+  const result = !db.client
+    ? await work(db)
+    : await withTurnValueSettlement(db, ORGANIZATION_RECEIPT_PHASE, currentTurn, (tx) => work(tx), {
+        sourceKey: `${step}:${currentTurn}`,
+      });
+  maybeTerminateForRecoveryDrill("internationalOrganizations", `step:${step}`);
+  return result;
+}
 
 /*
  * Voting roster for one ballot. Shadow/off preserve the player-only baseline.
@@ -207,7 +227,10 @@ async function processOrganizations(db: Db, currentTurn: number) {
   // Auto-found orgs whose founding year has arrived BEFORE any vote/proposal
   // handling, so a newly founded org exists for this turn's steps.
   const openingWork = [
-    reconcileEuropeanTreatyLive(db, currentTurn).then(() => foundDueOrganizations(db, currentTurn)),
+    receiptedOrganizationStep(db, currentTurn, "opening", async (tx) => {
+      await reconcileEuropeanTreatyLive(tx, currentTurn);
+      return foundDueOrganizations(tx, currentTurn);
+    }),
     loadOrganizationCashContext(db, currentTurn),
     loadCountryTiers(db),
   ] as const;
@@ -224,20 +247,32 @@ async function processOrganizations(db: Db, currentTurn: number) {
   // Background countries (#5702) vote by script, once per ballot, before any
   // ballot is tallied. One tier read; nothing more in a world without them.
   const [autonomousVotesCast, backgroundVotesCast] = await Promise.all([
-    castAutonomousOrgVotes(db, currentTurn),
-    castBackgroundOrgVotes(db, currentTurn, tiers),
+    receiptedOrganizationStep(db, currentTurn, "autonomous-votes", (tx) =>
+      castAutonomousOrgVotes(tx, currentTurn)
+    ),
+    receiptedOrganizationStep(db, currentTurn, "background-votes", (tx) =>
+      castBackgroundOrgVotes(tx, currentTurn, tiers)
+    ),
   ]);
-  const proposalsResolved = await resolveExpiredMembershipProposals(db, currentTurn);
-  const legislationResolved = await resolveExpiredOrganizationLegislation(
+  const proposalsResolved = await receiptedOrganizationStep(db, currentTurn, "proposals", (tx) =>
+    resolveExpiredMembershipProposals(tx, currentTurn)
+  );
+  const legislationResolved = await receiptedOrganizationStep(
     db,
     currentTurn,
-    cashContext,
-    tiers
+    "legislation",
+    (tx) => resolveExpiredOrganizationLegislation(tx, currentTurn, cashContext, tiers)
   );
-  await reconcileAutonomousWarEntryBills(db);
+  await receiptedOrganizationStep(db, currentTurn, "war-entry-bills", (tx) =>
+    reconcileAutonomousWarEntryBills(tx)
+  );
   const resolutions = [
-    resolveExpiredLeadershipElections(db, currentTurn, tiers),
-    expireActiveLegislation(db, currentTurn),
+    receiptedOrganizationStep(db, currentTurn, "leadership-elections", (tx) =>
+      resolveExpiredLeadershipElections(tx, currentTurn, tiers)
+    ),
+    receiptedOrganizationStep(db, currentTurn, "legislation-expiry", (tx) =>
+      expireActiveLegislation(tx, currentTurn)
+    ),
   ] as const;
   const [electionsResolved, expiries] = await Promise.all(resolutions).catch(
     async (error: unknown) => {
@@ -245,7 +280,10 @@ async function processOrganizations(db: Db, currentTurn: number) {
       throw error;
     }
   );
+  // Dues and tribute already settle per organization behind turn receipts, so a
+  // replay can continue unpaid cohorts without wrapping the whole batch again.
   const { duesCharged, tributeCharged } = await chargeAllOrganizationContributions(db, cashContext);
+  maybeTerminateForRecoveryDrill("internationalOrganizations", "step:contributions");
   return {
     organizationsFounded,
     proposalsResolved,
