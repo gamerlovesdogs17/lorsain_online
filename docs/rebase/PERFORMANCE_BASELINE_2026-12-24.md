@@ -1,0 +1,113 @@
+# Application performance and hosting baseline (2026-12-24)
+
+Branch: `rebase/ahd-integration`, measured at `f35fe8953` with later uncommitted follow-up work present in the working tree.
+Environment: local Windows machine, loopback only, no network, no TLS and no CDN. Measurements are a reproducible engineering baseline, not a production latency guarantee.
+
+## Method
+
+- Reusable read-only script: `scripts/rebase/measure-baseline.mjs`. Run with `node scripts/rebase/measure-baseline.mjs --write`. It performs no database writes, no sign-in and no server restarts. Raw output from this run is in the ignored local file `.cache/baseline-measure.json`.
+- Primary target: `http://127.0.0.1:3019`, the isolated production build serving disposable database `lorsain-2-dev-terena-owner-test-20261224-v2`.
+- Preview target: `http://127.0.0.1:3017`, older isolated build serving `lorsain-2-dev-terena-processing-internal-alpha-20261223-p1`.
+- For each page the script sends one first request, then four warm requests. "First" means the first request in this run against a server that was already warm from earlier work; it is not a true cold process start. Warm figures are the median of four requests.
+- HTML bytes are decoded response bytes received by Node `fetch`. Wire bytes were separately checked with `curl -H "Accept-Encoding: gzip"` for selected pages.
+- Referenced JS and CSS sizes are the uncompressed files served in `/_next/static/` tags found in the page HTML, mapped to `.cache/lorsain-build/static/`. They are not compressed transfer sizes.
+- Database sizes come from read-only `db.stats()` on the local `rs0` MongoDB.
+- Server memory comes from Windows `Get-Process` and `tasklist` for the listening PIDs 18556 (3019) and 15468 (3017). Other local test activity was running during part of the measurement.
+
+## HTTP timings and payloads, primary target (port 3019)
+
+Measured at `2026-12-24T03:36:39.610Z`.
+
+| Page                    | First total | Warm median total | Warm median TTFB | Warm min-max | Decoded HTML | JS chunks | Referenced JS | Referenced CSS |
+| ----------------------- | ----------: | ----------------: | ---------------: | ------------ | -----------: | --------: | ------------: | -------------: |
+| `/`                     |    107.4 ms |           45.1 ms |          35.5 ms | 43.1-79.9 ms |    162,255 B |        20 |     852.9 KiB |      451.0 KiB |
+| `/country/ter`          |     38.6 ms |           35.7 ms |          25.8 ms | 34.1-36.7 ms |    400,483 B |        23 |   1,128.6 KiB |      451.0 KiB |
+| `/assembly`             |     43.7 ms |           45.4 ms |          27.2 ms | 44.5-47.0 ms |    638,055 B |        21 |     914.5 KiB |      451.0 KiB |
+| `/assembly/code`        |     52.9 ms |           52.9 ms |          39.2 ms | 48.7-58.9 ms |    854,038 B |        19 |     827.0 KiB |      451.0 KiB |
+| `/assembly/legislation` |     36.0 ms |           30.7 ms |          20.5 ms | 30.1-39.6 ms |    408,118 B |        33 |   1,556.5 KiB |      451.0 KiB |
+| `/court`                |     32.2 ms |           33.8 ms |          22.9 ms | 30.8-35.0 ms |    407,694 B |        19 |     835.3 KiB |      451.0 KiB |
+| `/situation-room`       |     35.9 ms |           36.5 ms |          26.0 ms | 32.1-44.5 ms |    414,959 B |        20 |     873.3 KiB |      451.0 KiB |
+| `/elections`            |     28.1 ms |           16.9 ms |          13.6 ms | 16.3-26.4 ms |    130,003 B |        20 |     819.5 KiB |      451.0 KiB |
+| `/parties`              |     32.7 ms |           41.8 ms |          31.2 ms | 30.7-45.6 ms |    404,024 B |        21 |     835.1 KiB |      451.0 KiB |
+| `/economy`              |     31.4 ms |           33.7 ms |          22.2 ms | 27.9-36.0 ms |    402,075 B |        19 |     831.3 KiB |      451.0 KiB |
+| `/chronicle`            |     41.0 ms |           28.5 ms |          18.9 ms | 28.4-28.7 ms |    408,459 B |        19 |     816.4 KiB |      451.0 KiB |
+
+Wire size with gzip from `curl` on the same build:
+
+| Page                    | Wire bytes |
+| ----------------------- | ---------: |
+| `/`                     |   43,947 B |
+| `/country/ter`          |  119,506 B |
+| `/assembly`             |  143,425 B |
+| `/assembly/code`        |  155,898 B |
+| `/assembly/legislation` |  121,221 B |
+
+Every measured page returned HTTP 200. Loopback warm response times are fast (17-53 ms), so the immediate client concern is payload and JavaScript volume, not local server latency. Most pages ship about 400 KiB of decoded HTML/RSC data and `/assembly` and `/assembly/code` are 638-854 KiB. The `/assembly/legislation` page loads 33 script chunks and about 1.56 MiB of uncompressed JavaScript.
+
+## Preview target comparison (port 3017)
+
+Measured at the same time against the older build and preview database. Warm median total was 4 to 7 times higher than on port 3019 (warm median, first total in brackets): `/` 359.5 ms (649.3 ms), `/country/ter` 222.1 ms (271.4 ms), `/assembly/code` 337.8 ms (372.1 ms), `/court` 177.8 ms (337.5 ms). Process 15468 was older and possibly busier; this is a build and activity comparison, not a controlled release benchmark.
+
+Preview decoded HTML bytes matched the current build within about 2 percent.
+
+## Static build assets (`.cache/lorsain-build/static`)
+
+| Extension | Files | Total size |
+| --------- | ----: | ---------: |
+| `.js`     |   864 |  22.18 MiB |
+| `.css`    |     7 |   0.45 MiB |
+| `.ttf`    |     6 |   1.26 MiB |
+| `.png`    |     2 |   0.01 MiB |
+
+The build contains 864 JavaScript chunks. A single page references 19-33 of them, so per-route JavaScript and shared chunk duplication are worth reviewing before hosting decisions.
+
+## Database size (read-only `db.stats()`)
+
+| Database                                                     | Collections | Indexes | Documents | Data size | Storage size | Index size | Total allocated |
+| ------------------------------------------------------------ | ----------: | ------: | --------: | --------: | -----------: | ---------: | --------------: |
+| `lorsain-2-dev-terena-owner-test-20261224-v2`                |         425 |     521 |     8,132 |  17.6 MiB |     14.8 MiB |    5.3 MiB |        20.1 MiB |
+| `lorsain-2-dev-terena-processing-internal-alpha-20261223-p1` |         424 |     520 |     8,059 |  17.6 MiB |     14.5 MiB |    5.2 MiB |        19.7 MiB |
+
+Both are young, lightly played worlds (about 8,000 documents). They do not represent a mature multiplayer world. The earlier five-year baseline in `docs/rebase/STAGE_8_RESOURCE_OPTIMIZATION.md` recorded about **376.4 MiB allocated** (198.8 MiB collection storage plus 177.6 MiB index storage) and 688.1 MiB uncompressed BSON at 952,408 documents. Hosting storage must be sized for that growth, not for the 20 MiB opening world.
+
+## Server process memory (observed snapshot)
+
+| Server                |   PID |                            Working set at first check | Working set later | Private bytes later |
+| --------------------- | ----: | ----------------------------------------------------: | ----------------: | ------------------: |
+| 3019 production build | 18556 |       694 MiB (728,080,384 bytes; tasklist 711,016 K) |           840 MiB |             925 MiB |
+| 3017 preview build    | 15468 | 1,118 MiB (1,172,119,552 bytes; tasklist 1,144,648 K) |         2,618 MiB |           3,299 MiB |
+
+Memory is RSS on Windows and was not capped. The 3017 sample was taken while it and the other build had served benchmark traffic and other local test activity. It shows that the server can hold well above 512 MiB of memory; it is not a stable steady-state figure and no heap limit was imposed.
+
+## Render hosting estimate near $25 per month
+
+This is an estimate based on measured size and publicly listed prices checked on 2026-12-24. It is not a purchase recommendation and no infrastructure was purchased or configured. List prices:
+
+- Render web service: $7/month for 0.5 CPU and 512 MB RAM; $25/month for 1 CPU and 2 GB RAM. Hobby workspace is $0; Pro workspace is $25 plus compute. Persistent disks are $0.25 per GB per month. Hobby includes 5 GB bandwidth; Pro includes 25 GB, then $0.15 per GB. Sources: <https://render.com/pricing>, <https://render.com/hosting/nodejs>, <https://render.com/docs/disks>.
+- MongoDB Atlas: Free tier 512 MB; Flex from $8/month (5 GB storage, 100 operations per second base, capped at $30/month by operations per second); Dedicated M10 lists from $0.08/hour, about $56.94/month in the listed region (2 GB RAM, 10 GB minimum storage). Sources: <https://www.mongodb.com/pricing>, <https://www.mongodb.com/docs/atlas/billing/atlas-flex-costs>.
+
+| Option                                       | Components                                              | Estimated monthly | Assessment                                                                                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------- | ----------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A: cheapest always-on app plus free database | Render 0.5 CPU / 512 MB ($7) + Atlas Free 512 MB ($0)   |                $7 | Not recommended. Measured web memory 694-840 MiB exceeds 512 MB; Atlas Free 512 MB is too small for the 376 MiB five-year world plus growth and has no production guarantees. |
+| B: measured-fit app plus free database       | Render 1 CPU / 2 GB ($25) + Atlas Free 512 MB ($0)      |               $25 | Fits the web memory snapshot but the database remains the weak point. Also leaves no budget for a separate turn worker or backup disk.                                        |
+| C: larger app plus paid shared database      | Render 1 CPU / 2 GB ($25) + Atlas Flex $8-21            |            $33-46 | Closest fit for closed alpha if memory cannot be reduced below 512 MB. Flex capacity depends on turn-loop operations per second, which were not measured here.                |
+| D: optimized app on small instance plus Flex | Render 0.5 CPU / 512 MB ($7) + Atlas Flex $8-21         |            $15-28 | Within the $25 target only if the web process is optimized below 512 MB and the database stays in the low Flex band. Current memory evidence does not yet support this.       |
+| E: dedicated database                        | Render 1 CPU / 2 GB ($25) + Atlas M10 (~$57)            |              ~$82 | Exceeds the target by a wide margin.                                                                                                                                          |
+| Extra services                               | Render persistent disk for local backups, 10 GB ($2.50) |             $2.50 | Needed only if backups stay on a Render disk. A separate always-on background worker adds at least $7/month.                                                                  |
+
+### Findings for the next optimization pass
+
+1. Reduce shared server memory before choosing the 512 MB tier. The measured process held 694-840 MiB on the current production build even before a heavy multiplayer load test.
+2. Reduce page payload. Several pages send 400 KiB or more of HTML/RSC, and `/assembly/code` sends 854 KiB. Shared layout and page data serialization should be reviewed.
+3. Split or trim client JavaScript. A typical page references 19-23 chunks and 0.8-1.1 MiB of uncompressed JS; `/assembly/legislation` reaches 33 chunks and 1.56 MiB.
+4. Measure a capped-memory production server and authenticated pages next. This run did not set `--max-old-space-size`, did not use Lighthouse or browser timing metrics (TTFB, LCP, TTI, hydration), and did not measure API latency, turn processing or worker memory.
+5. Size database storage for the five-year world, not the opening world. Confirm Atlas Flex operation budgets against a real turn before committing to the low band.
+
+## Not measured
+
+- True cold page loads after a fresh process start.
+- Network latency, TLS, CDN, or remote MongoDB round trips.
+- Time to meaningful content, time to interaction, hydration errors, browser memory, or mobile CPU throttling.
+- Authenticated player or staff page timings and API latency.
+- Turn-processing time, phase round trips, worker memory, election and legislation processing.
+- Long-horizon database growth under production retention, and Render runtime behaviour under its 512 MB or 2 GB limits.
