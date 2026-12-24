@@ -21,6 +21,7 @@ import {
 } from "@/lib/db/repositories/rawCollections";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { charactersCollection } from "@/lib/db/repositories/characters";
+import { countersCollection } from "@/lib/db/repositories/counters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
@@ -37,6 +38,7 @@ import { applyPreservedFieldContracts } from "./resetContract/applyPreservedFiel
 import { purgeOldCatalogueOverrides } from "./resetContract/purgeOldCatalogueOverrides";
 import { assertResetDatabaseMatchesApplication } from "./resetPreflight";
 import { withWorldResetAdmission } from "./resetAdmission";
+import { MAINTENANCE_LEASE_DOC_ID, MUTATION_TICKET_KIND } from "./worldMaintenanceCustody";
 import { clearCountedRuntimeCollections } from "./resetWorld/cleanupCollections";
 import { archiveOutgoingWorld } from "./resetWorld/archiveOutgoingWorld";
 import { getPreservedCollectionNames } from "./seed/seedManifest";
@@ -230,9 +232,10 @@ export async function createTerenaResetBackup(
 ): Promise<TerenaBackupSummary> {
   return withWorldResetAdmission(
     db,
-    async () => {
+    async (admission) => {
       const created = await createTerenaWorldBackup(db, {
         backupRoot: options.backupRoot,
+        ...(admission?.assertCustody ? { assertCustody: admission.assertCustody } : {}),
         beforeSnapshot: async (info) => {
           await createAdminLog(
             {
@@ -269,7 +272,12 @@ export async function createTerenaResetBackup(
  * records. `activityLog` stays because account history shares the collection
  * with disposable world activity already filtered by clearCountedRuntimeCollections.
  */
-async function clearTerenaWorldCollections(db: Db, log: (message: string) => void): Promise<void> {
+async function clearTerenaWorldCollections(
+  db: Db,
+  log: (message: string) => void,
+  assertCustody?: () => Promise<void>
+): Promise<void> {
+  await assertCustody?.();
   await clearCountedRuntimeCollections(db);
   await applyPreservedFieldContracts(db);
   const overrides = await purgeOldCatalogueOverrides(db);
@@ -277,10 +285,16 @@ async function clearTerenaWorldCollections(db: Db, log: (message: string) => voi
     log(`Removed ${overrides} saved electorate priorities naming retired law types`);
   const preserved = new Set(getPreservedCollectionNames());
   preserved.add("activityLog");
+  preserved.add("counters");
+  // Sequence counters reset, but custody docs must outlive teardown.
+  await countersCollection<{ _id: string; kind?: string }>(db).deleteMany({
+    $and: [{ _id: { $ne: MAINTENANCE_LEASE_DOC_ID } }, { kind: { $ne: MUTATION_TICKET_KIND } }],
+  });
   const names = await listWorldCollectionNames(db);
   let dropped = 0;
   for (const name of names) {
     if (preserved.has(name)) continue;
+    await assertCustody?.();
     await dropWorldCollectionIfPresent(db, name);
     dropped += 1;
   }
@@ -392,6 +406,7 @@ export async function resetTerenaNativeWorld(
           }
         }
         backupId = verification.manifest.backupId;
+        await admission?.assertCustody?.();
         await enableMaintenanceMode(db, {
           reason:
             "Native Terena reset in progress. The world reopens after an administrator verifies it.",
@@ -404,6 +419,7 @@ export async function resetTerenaNativeWorld(
         log("World sealed: maintenance mode on and turn processing stopped");
 
         const now = new Date();
+        await admission?.assertCustody?.();
         const archived = await archiveOutgoingWorld(
           db,
           {
@@ -413,6 +429,7 @@ export async function resetTerenaNativeWorld(
           },
           log
         );
+        await admission?.assertCustody?.();
         await charactersCollection(db).deleteMany({});
         log(
           options.retainPlayerAccounts
@@ -420,7 +437,8 @@ export async function resetTerenaNativeWorld(
             : `Deleted ${archived.profileCounts.charactersDeleted ?? 0} character(s) and ${archived.profileCounts.usersDeleted ?? 0} player account(s); staff accounts kept`
         );
 
-        await clearTerenaWorldCollections(db, log);
+        await clearTerenaWorldCollections(db, log, admission?.assertCustody);
+        await admission?.assertCustody?.();
 
         const initial = await initializeGameState(db);
         const placeholder = await gameStateCollection(db).updateOne(

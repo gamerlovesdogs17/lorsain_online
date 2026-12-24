@@ -3,10 +3,12 @@ import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemor
 import { withWorldResetAdmission } from "./resetAdmission";
 import {
   acquireWorldMaintenanceLease,
+  assertWorldMaintenanceLeaseHeld,
   beginWorldMutation,
   endWorldMutation,
   readActiveWorldMaintenanceLease,
   releaseWorldMaintenanceLease,
+  withWorldMaintenanceLease,
   withWorldMutationCustody,
   WorldMaintenanceBusyError,
 } from "./worldMaintenanceCustody";
@@ -130,5 +132,73 @@ describe("world maintenance custody", () => {
     expect(lease.kind).toBe("reset");
     await endWorldMutation(db, stale);
     await releaseWorldMaintenanceLease(db, lease.leaseId);
+  });
+
+  it("renews a live lease across several nominal TTLs and refuses another holder", async () => {
+    const { db } = fixture();
+    const lease = await acquireWorldMaintenanceLease(db, {
+      kind: "backup",
+      owner: "long-backup",
+      leaseTtlMs: 120,
+      drainTimeoutMs: 100,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 420));
+    const active = await readActiveWorldMaintenanceLease(db);
+    expect(active?.leaseId).toBe(lease.leaseId);
+    await expect(
+      acquireWorldMaintenanceLease(db, {
+        kind: "reset",
+        owner: "second",
+        leaseTtlMs: 120,
+        drainTimeoutMs: 50,
+      })
+    ).rejects.toMatchObject({ reason: "lease-active" });
+    await assertWorldMaintenanceLeaseHeld(db, lease.leaseId);
+    expect(await releaseWorldMaintenanceLease(db, lease.leaseId)).toBe(true);
+  });
+
+  it("stops a holder whose lease was taken over before a destructive step", async () => {
+    const { db, memory } = fixture();
+    const lease = await acquireWorldMaintenanceLease(db, {
+      kind: "reset",
+      owner: "old",
+      leaseTtlMs: 5000,
+    });
+    await memory.collection("counters").updateOne(
+      { _id: "worldMaintenanceLease" },
+      {
+        $set: {
+          leaseId: "other-holder",
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      }
+    );
+    await expect(assertWorldMaintenanceLeaseHeld(db, lease.leaseId)).rejects.toMatchObject({
+      reason: "lease-lost",
+    });
+    expect(await releaseWorldMaintenanceLease(db, lease.leaseId)).toBe(false);
+    expect((await readActiveWorldMaintenanceLease(db))?.leaseId).toBe("other-holder");
+  });
+
+  it("fences work inside withWorldMaintenanceLease when custody expires or changes", async () => {
+    const { db, memory } = fixture();
+    let stepRan = false;
+    const pending = withWorldMaintenanceLease(
+      db,
+      { kind: "backup", owner: "fenced", leaseTtlMs: 5000 },
+      async (lease) => {
+        await assertWorldMaintenanceLeaseHeld(db, lease.leaseId);
+        await memory
+          .collection("counters")
+          .updateOne(
+            { _id: "worldMaintenanceLease" },
+            { $set: { expiresAt: new Date(Date.now() - 1000) } }
+          );
+        await assertWorldMaintenanceLeaseHeld(db, lease.leaseId);
+        stepRan = true;
+      }
+    );
+    await expect(pending).rejects.toBeInstanceOf(WorldMaintenanceBusyError);
+    expect(stepRan).toBe(false);
   });
 });

@@ -1,0 +1,10 @@
+npm warn Unknown project config "min-release-age". This will stop working in the next major version of npm.
+SEEDED {"work":"lorsain-2-dev-terena-custody-work-my1sfuwq","restored":"lorsain-2-dev-terena-custody-restored-my1sfuwq"}
+RENEWAL_OK {"leaseId":"f2d59ea0-83de-40a7-a66f-b064b15def44","heldMs":950,"leaseTtlMs":250}
+DRAIN_AND_BACKUP_OK {"docs":3011,"collections":9}
+RESTORE_CUSTODY_OK {"docs":3011,"collections":9,"indexes":1,"rivals":["busy:lease-active","Restore target lorsain-2-dev-terena-custody-restored-my1sfuwq is not empty (2 collection(s)). Use a new empty database."]}
+RESET_CUSTODY_OK {"blockedReason":"busy:lease-active","secondResetReason":"A turn, migration or reset is processing. Finish its recovery before resetting the world."}
+CRASH_RECOVERY_OK {"pid":"28572","leaseTtlMs":900,"blocked":"busy:lease-active"}
+LOST_LEASE_FENCED_OK {"lost":"busy:lease-lost"}
+STALE_TICKET_OK
+CUSTODY_OK {"workDb":"lorsain-2-dev-terena-custody-work-my1sfuwq","restoredDb":"lorsain-2-dev-terena-custody-restored-my1sfuwq","digest":"1038fec66adcf4a051fb4065c8d5ed34c7e007435eda888d0cd3bd0527a58cc9","fingerprint":{"preset":"2028-default","currentTurn":7,"isActive":false,"updatedAt":"2026-12-24T16:40:48.179Z","characters":1,"users":2,"npps":2,"elections":1,"bills":1}}

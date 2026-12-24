@@ -1,3 +1,8 @@
+/**
+ * Restore one verified Terena backup into an empty local target database.
+ * `restoreTerenaBackupDirectory` holds the exclusive restore custody lease,
+ * renews it for long runs and refuses non-empty targets or concurrent restores.
+ */
 import { MongoClient } from "mongodb";
 import { defaultTerenaBackupRoot, listRecentTerenaBackups } from "@/lib/admin/terenaBackup";
 import { restoreTerenaBackupDirectory } from "@/lib/admin/terenaBackup";
@@ -16,6 +21,11 @@ const backupId = args.get("backup-id");
 const target = args.get("target-database");
 const backupRoot = args.get("backup-root") ?? defaultTerenaBackupRoot();
 const mongoBase = process.env.TERENA_RESTORE_MONGO_BASE ?? "mongodb://127.0.0.1:27018";
+const leaseTtlRaw = args.get("lease-ttl-ms");
+const leaseTtlMs = leaseTtlRaw != null ? Number(leaseTtlRaw) : undefined;
+if (leaseTtlMs != null && (!Number.isFinite(leaseTtlMs) || leaseTtlMs <= 0)) {
+  throw new Error("--lease-ttl-ms must be a positive number of milliseconds.");
+}
 
 if (!backupId) {
   const recent = await listRecentTerenaBackups(backupRoot, 5);
@@ -52,6 +62,7 @@ try {
     db: client.db(target),
     backupRoot,
     backupId,
+    ...(leaseTtlMs != null ? { leaseTtlMs } : {}),
     log: (message) => console.log(message),
   });
   console.log(JSON.stringify(result, null, 2));

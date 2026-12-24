@@ -3,7 +3,11 @@ import { getDb } from "@/lib/mongodb";
 import { gameConfigCollection } from "@/lib/db/repositories/gameConfig";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { normalizeMaintenanceMode, type MaintenanceMode } from "@/lib/maintenanceStatus";
-import { readActiveWorldMaintenanceLease } from "./worldMaintenanceCustody";
+import {
+  activeMaintenanceLeaseFromDocument,
+  MAINTENANCE_LEASE_DOC_ID,
+  readActiveWorldMaintenanceLease,
+} from "./worldMaintenanceCustody";
 
 export interface WorldWriteSnapshot {
   resetAdmissionId: string | null;
@@ -96,22 +100,99 @@ export async function loadCurrentWorldWriteSnapshot(): Promise<WorldWriteSnapsho
 }
 
 export async function loadWorldWriteSnapshot(db: Db): Promise<WorldWriteSnapshot> {
-  const [state, config] = await Promise.all([
+  const now = new Date();
+  let rows: Array<{
+    resetAdmissionId?: unknown;
+    processingKind?: unknown;
+    lease?: unknown[];
+    config?: Array<{ maintenanceMode?: unknown }>;
+  }>;
+  try {
+    rows = await gameStateCollection(db)
+      .aggregate<{
+        resetAdmissionId?: unknown;
+        processingKind?: unknown;
+        lease?: unknown[];
+        config?: Array<{ maintenanceMode?: unknown }>;
+      }>([
+        { $match: { _id: "current" } },
+        {
+          $lookup: {
+            from: "counters",
+            let: { leaseId: MAINTENANCE_LEASE_DOC_ID },
+            pipeline: [
+              { $match: { $expr: { $eq: ["$_id", "$$leaseId"] }, kind: "worldMaintenanceLease" } },
+              {
+                $project: {
+                  kind: 1,
+                  leaseId: 1,
+                  custodyKind: 1,
+                  owner: 1,
+                  acquiredAt: 1,
+                  expiresAt: 1,
+                },
+              },
+            ],
+            as: "lease",
+          },
+        },
+        {
+          $lookup: {
+            from: "gameConfig",
+            let: { configId: "default" },
+            pipeline: [
+              { $match: { $expr: { $eq: ["$_id", "$$configId"] } } },
+              { $project: { _id: 0, maintenanceMode: 1 } },
+            ],
+            as: "config",
+          },
+        },
+        { $project: { resetAdmissionId: 1, processingKind: 1, lease: 1, config: 1 } },
+      ])
+      .toArray();
+  } catch {
+    return loadWorldWriteSnapshotWithReads(db, now);
+  }
+  const row = rows[0];
+  if (!row || !Array.isArray(row.lease) || !Array.isArray(row.config)) {
+    return loadWorldWriteSnapshotWithReads(db, now);
+  }
+  let resetAdmissionId = normalizeResetAdmissionId(row.resetAdmissionId);
+  // An exclusive custody lease blocks writes as well, including when a process
+  // died after taking custody and left only the expiring lease behind.
+  if (!resetAdmissionId) {
+    const lease = activeMaintenanceLeaseFromDocument(row.lease?.[0] ?? null, now);
+    if (lease) resetAdmissionId = `maintenance-lease:${lease.kind}`;
+  }
+  const rawMaintenance = row.config[0]?.maintenanceMode;
+  return {
+    resetAdmissionId,
+    processingKind: normalizeProcessingKind(row.processingKind),
+    maintenanceMode: normalizeMaintenanceMode(
+      rawMaintenance === "off" ||
+        rawMaintenance === "partial" ||
+        rawMaintenance === "full" ||
+        typeof rawMaintenance === "boolean"
+        ? rawMaintenance
+        : undefined
+    ),
+  };
+}
+
+/** Fallback for drivers without lookup aggregation, such as the in-memory test database. */
+async function loadWorldWriteSnapshotWithReads(db: Db, now: Date): Promise<WorldWriteSnapshot> {
+  const [state, config, lease] = await Promise.all([
     gameStateCollection(db).findOne(
       { _id: "current" },
       { projection: { resetAdmissionId: 1, processingKind: 1 } }
     ),
     gameConfigCollection(db).findOne({ _id: "default" }, { projection: { maintenanceMode: 1 } }),
+    readActiveWorldMaintenanceLease(db, now),
   ]);
-  let resetAdmissionId = normalizeResetAdmissionId(state?.resetAdmissionId);
-  // An exclusive custody lease blocks writes as well, including when a process
-  // died after taking custody and left only the expiring lease behind.
-  if (!resetAdmissionId) {
-    const lease = await readActiveWorldMaintenanceLease(db);
-    if (lease) resetAdmissionId = `maintenance-lease:${lease.kind}`;
-  }
   return {
-    resetAdmissionId,
+    resetAdmissionId:
+      normalizeResetAdmissionId(state?.resetAdmissionId) ??
+      (lease ? `maintenance-lease:${lease.kind}` : null),
     processingKind: normalizeProcessingKind(state?.processingKind),
     maintenanceMode: normalizeMaintenanceMode(config?.maintenanceMode),
   };

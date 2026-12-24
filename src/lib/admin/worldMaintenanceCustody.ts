@@ -7,19 +7,19 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
  * Durable world custody for destructive maintenance and in-flight mutations.
  *
  * Coordination state lives in `counters` and is omitted from backup snapshots
- * and digests. A mutation that already passed the HTTP gate registers before
- * work, and maintenance waits for live registrations to drain. A mutation that
- * starts after a maintenance lease is written is refused before touching game
- * collections. Stale registrations and leases expire by TTL.
+ * and digests. A mutation registers before work; maintenance waits for live
+ * registrations to drain. A mutation that starts after a maintenance lease is
+ * written is refused. Stale registrations and leases expire by TTL.
  */
 export const MAINTENANCE_LEASE_DOC_ID = "worldMaintenanceLease";
 export const MAINTENANCE_LEASE_KIND = "worldMaintenanceLease";
 export const MUTATION_TICKET_KIND = "worldMutationTicket";
 const TICKET_PREFIX = "mutation:";
 const DEFAULT_TICKET_TTL_MS = 5 * 60 * 1000;
-const DEFAULT_LEASE_TTL_MS = 2 * 60 * 1000;
+export const DEFAULT_LEASE_TTL_MS = 2 * 60 * 1000;
 const DEFAULT_DRAIN_TIMEOUT_MS = 8_000;
 const DEFAULT_POLL_MS = 25;
+const LEASE_RENEW_INTERVAL_MIN_MS = 25;
 
 export type WorldMaintenanceKind = "backup" | "reset" | "restore";
 
@@ -49,9 +49,12 @@ interface MutationTicketDocument {
   expiresAt: Date;
 }
 
+export type WorldMaintenanceBusyReason =
+  "lease-active" | "drain-timeout" | "reset-admitted" | "lease-claim-lost" | "lease-lost";
+
 export class WorldMaintenanceBusyError extends Error {
   constructor(
-    readonly reason: "lease-active" | "drain-timeout" | "reset-admitted" | "lease-claim-lost",
+    readonly reason: WorldMaintenanceBusyReason,
     readonly activeKind?: string
   ) {
     super(
@@ -59,7 +62,9 @@ export class WorldMaintenanceBusyError extends Error {
         ? "World writes in flight did not finish before maintenance admission."
         : reason === "reset-admitted"
           ? "The world is reserved for backup, reset or restoration. Try again when maintenance ends."
-          : "Another backup, reset or restoration operation holds world custody."
+          : reason === "lease-lost"
+            ? "World maintenance custody was lost to another operation."
+            : "Another backup, reset or restoration operation holds world custody."
     );
     this.name = "WorldMaintenanceBusyError";
   }
@@ -67,8 +72,30 @@ export class WorldMaintenanceBusyError extends Error {
 
 type CounterDocument = { _id: string } & Record<string, unknown>;
 
+interface LeaseKeeperState {
+  leaseTtlMs: number;
+  timer: NodeJS.Timeout | null;
+  lost: WorldMaintenanceBusyError | null;
+  closing: boolean;
+  renewing: boolean;
+}
+
+const keepers = new WeakMap<Db, Map<string, LeaseKeeperState>>();
+
+function keeperMap(db: Db): Map<string, LeaseKeeperState> {
+  let map = keepers.get(db);
+  if (!map) {
+    map = new Map();
+    keepers.set(db, map);
+  }
+  return map;
+}
+
 function expiry(value: unknown): number {
-  return value instanceof Date ? value.getTime() : new Date(value as string).getTime();
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "number") return value;
+  if (typeof value === "string") return new Date(value).getTime();
+  return Number.NaN;
 }
 
 /** True for coordination documents that must not enter backup snapshots or digests. */
@@ -99,6 +126,14 @@ function toLease(input: unknown, now: Date): WorldMaintenanceLease | null {
   };
 }
 
+/** Parse a lease document read as part of an admission projection. */
+export function activeMaintenanceLeaseFromDocument(
+  input: unknown,
+  now: Date = new Date()
+): WorldMaintenanceLease | null {
+  return toLease(input, now);
+}
+
 /** Current live maintenance lease, or null when none is held or the lease expired. */
 export async function readActiveWorldMaintenanceLease(
   db: Db,
@@ -117,8 +152,8 @@ export interface WorldMutationTicket {
 
 /**
  * Register an in-flight mutation before it changes world data. Maintenance
- * admission blocks while a live registration exists; a new mutation is refused
- * while maintenance custody or a reset admission is held.
+ * admission waits for live registrations; a new mutation is refused while
+ * maintenance custody or a reset admission is held.
  */
 export async function beginWorldMutation(
   db: Db,
@@ -194,6 +229,94 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function stopKeeper(db: Db, leaseId: string): void {
+  const map = keepers.get(db);
+  const state = map?.get(leaseId);
+  if (!state) return;
+  state.closing = true;
+  if (state.timer) clearInterval(state.timer);
+  state.timer = null;
+  map?.delete(leaseId);
+}
+
+/**
+ * Renew our lease by compare-and-set on leaseId. Returns false when another
+ * holder acquired custody or the lease already expired.
+ */
+export async function renewWorldMaintenanceLease(
+  db: Db,
+  leaseId: string,
+  leaseTtlMs: number = DEFAULT_LEASE_TTL_MS,
+  now: Date = new Date()
+): Promise<boolean> {
+  const result = await countersCollection<CounterDocument>(db).updateOne(
+    {
+      _id: MAINTENANCE_LEASE_DOC_ID,
+      kind: MAINTENANCE_LEASE_KIND,
+      leaseId,
+      expiresAt: { $gt: now },
+    },
+    { $set: { expiresAt: new Date(now.getTime() + leaseTtlMs) } }
+  );
+  return result.matchedCount === 1;
+}
+
+/** Authoritative fencing check before a destructive step or commit. */
+export async function assertWorldMaintenanceLeaseHeld(
+  db: Db,
+  leaseId: string,
+  now: Date = new Date()
+): Promise<void> {
+  const keeper = keepers.get(db)?.get(leaseId);
+  if (keeper?.lost) {
+    stopKeeper(db, leaseId);
+    throw new WorldMaintenanceBusyError("lease-lost");
+  }
+  const doc = await countersCollection<CounterDocument>(db).findOne(
+    { _id: MAINTENANCE_LEASE_DOC_ID },
+    { projection: { kind: 1, leaseId: 1, expiresAt: 1 } }
+  );
+  if (
+    !doc ||
+    doc.kind !== MAINTENANCE_LEASE_KIND ||
+    doc.leaseId !== leaseId ||
+    expiry(doc.expiresAt) <= now.getTime()
+  ) {
+    stopKeeper(db, leaseId);
+    throw new WorldMaintenanceBusyError("lease-lost");
+  }
+}
+
+function startLeaseKeeper(db: Db, lease: LeaseDocument, leaseTtlMs: number): void {
+  const intervalMs = Math.max(LEASE_RENEW_INTERVAL_MIN_MS, Math.floor(leaseTtlMs / 3));
+  const state: LeaseKeeperState = {
+    leaseTtlMs,
+    timer: null,
+    lost: null,
+    closing: false,
+    renewing: false,
+  };
+  const tick = async () => {
+    if (state.closing || state.lost || state.renewing) return;
+    state.renewing = true;
+    try {
+      const renewed = await renewWorldMaintenanceLease(db, lease.leaseId, state.leaseTtlMs);
+      if (!renewed) {
+        state.lost = new WorldMaintenanceBusyError("lease-lost");
+        if (state.timer) clearInterval(state.timer);
+        state.timer = null;
+      }
+    } catch {
+      // The next tick retries; fencing checks read the lease authoritatively.
+    } finally {
+      state.renewing = false;
+    }
+  };
+  state.timer = setInterval(() => void tick(), intervalMs);
+  state.timer.unref?.();
+  keeperMap(db).set(lease.leaseId, state);
+}
+
 /** One compare-and-set attempt to claim the single maintenance lease. */
 async function attemptMaintenanceLeaseClaim(
   counters: Collection<LeaseDocument>,
@@ -221,16 +344,14 @@ async function attemptMaintenanceLeaseClaim(
 
 /**
  * Take exclusive custody and wait for mutations admitted earlier to finish.
- * Fails closed on an active lease or when registrations do not drain in time,
- * and releases its own lease before throwing so a failed admission leaves no
- * stale lock behind.
+ * Renewal keeps live custody across long operations; a lost lease fails closed.
  */
 export async function acquireWorldMaintenanceLease(
   db: Db,
   options: AcquireWorldMaintenanceOptions
 ): Promise<WorldMaintenanceLease> {
   const now = options.now ?? new Date();
-  const leaseTtlMs = options.leaseTtlMs ?? DEFAULT_LEASE_TTL_MS;
+  const leaseTtlMs = Math.max(1, options.leaseTtlMs ?? DEFAULT_LEASE_TTL_MS);
   const drainTimeoutMs = options.drainTimeoutMs ?? DEFAULT_DRAIN_TIMEOUT_MS;
   const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
   const counters = countersCollection<LeaseDocument>(db);
@@ -249,6 +370,7 @@ export async function acquireWorldMaintenanceLease(
     claimed = await attemptMaintenanceLeaseClaim(counters, lease, now);
   }
   if (!claimed) throw new WorldMaintenanceBusyError("lease-claim-lost");
+  startLeaseKeeper(db, lease, leaseTtlMs);
 
   const deadline = Date.now() + drainTimeoutMs;
   try {
@@ -266,12 +388,14 @@ export async function acquireWorldMaintenanceLease(
       await sleep(pollMs);
     }
   } catch (error) {
+    stopKeeper(db, lease.leaseId);
     await releaseWorldMaintenanceLease(db, lease.leaseId).catch(() => {});
     throw error;
   }
 }
 
 export async function releaseWorldMaintenanceLease(db: Db, leaseId: string): Promise<boolean> {
+  stopKeeper(db, leaseId);
   const result = await countersCollection<CounterDocument>(db).deleteOne({
     _id: MAINTENANCE_LEASE_DOC_ID,
     leaseId,
@@ -286,6 +410,7 @@ export async function withWorldMaintenanceLease<T>(
 ): Promise<T> {
   const lease = await acquireWorldMaintenanceLease(db, options);
   try {
+    await assertWorldMaintenanceLeaseHeld(db, lease.leaseId);
     return await work(lease);
   } finally {
     await releaseWorldMaintenanceLease(db, lease.leaseId);

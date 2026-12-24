@@ -1,15 +1,19 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import type { Db, Filter } from "mongodb";
 import type { GameState } from "@/lib/db/types/gameState";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import {
   acquireWorldMaintenanceLease,
+  assertWorldMaintenanceLeaseHeld,
   releaseWorldMaintenanceLease,
   type WorldMaintenanceKind,
 } from "./worldMaintenanceCustody";
 
 export interface WorldResetReservation {
   readonly id: string;
+  /** Fencing check for destructive steps; absent outside a custody lease. */
+  assertCustody?: () => Promise<void>;
 }
 
 export interface WorldResetAdmissionOptions {
@@ -21,13 +25,20 @@ export interface WorldResetAdmissionOptions {
   touchState?: boolean;
   /** Custody kind recorded on the exclusive maintenance lease. */
   custodyKind?: WorldMaintenanceKind;
-  /** How long admission waits for mutation tickets admitted before the claim. */
+  /** How long admission waits for mutation registrations admitted before the claim. */
   drainTimeoutMs?: number;
-  /** Lifetime of the maintenance lease, renewed only by a new admission. */
+  /** Lifetime of each maintenance lease renewal. */
   leaseTtlMs?: number;
 }
 
-/** Reserve an idle world before teardown; turn acquisition checks the same document. */
+interface AdmissionContext {
+  db: Db;
+  leaseId: string;
+}
+
+const admissionContext = new AsyncLocalStorage<AdmissionContext>();
+
+/** Reserve an idle world before teardown; nested seed admissions share the outer lease. */
 export async function withWorldResetAdmission<T>(
   db: Db,
   work: (reservation?: WorldResetReservation) => Promise<T>,
@@ -41,6 +52,7 @@ export async function withWorldResetAdmission<T>(
       { projection: { _id: 1 } }
     );
     if (!owned) throw new Error("World reset admission was lost before teardown");
+    await reservation.assertCustody?.();
     return work(reservation);
   }
   const current = await gameStateCollection(db).findOne(
@@ -50,7 +62,14 @@ export async function withWorldResetAdmission<T>(
   if (!current) return work();
   const id = randomUUID();
   const touchState = options.touchState !== false;
-  let leaseId: string | null = null;
+  const inherited = admissionContext.getStore();
+  const sharedLeaseId =
+    inherited &&
+    (inherited.db === db ||
+      (typeof db.databaseName === "string" && inherited.db.databaseName === db.databaseName))
+      ? inherited.leaseId
+      : null;
+  let ownedLeaseId: string | null = null;
   try {
     const claim = await gameStateCollection(db).updateOne(
       {
@@ -70,19 +89,25 @@ export async function withWorldResetAdmission<T>(
       throw new Error(
         "A turn, migration or reset is processing. Finish its recovery before resetting the world."
       );
-    // The resetAdmissionId claim rejects new mutation tickets; the lease plus
-    // drain wait for tickets admitted before the claim to finish. A failed
-    // admission release also clears the claim in the finally below.
-    const lease = await acquireWorldMaintenanceLease(db, {
-      kind: options.custodyKind ?? (touchState ? "reset" : "backup"),
-      owner: id,
-      ...(options.leaseTtlMs != null ? { leaseTtlMs: options.leaseTtlMs } : {}),
-      ...(options.drainTimeoutMs != null ? { drainTimeoutMs: options.drainTimeoutMs } : {}),
-    });
-    leaseId = lease.leaseId;
-    return await work({ id });
+    // The resetAdmissionId claim rejects new mutation registrations; the lease
+    // and drain wait let registrations admitted before the claim finish.
+    let leaseId = sharedLeaseId;
+    if (!leaseId) {
+      const lease = await acquireWorldMaintenanceLease(db, {
+        kind: options.custodyKind ?? (touchState ? "reset" : "backup"),
+        owner: id,
+        ...(options.leaseTtlMs != null ? { leaseTtlMs: options.leaseTtlMs } : {}),
+        ...(options.drainTimeoutMs != null ? { drainTimeoutMs: options.drainTimeoutMs } : {}),
+      });
+      ownedLeaseId = lease.leaseId;
+      leaseId = lease.leaseId;
+    }
+    const activeLeaseId = leaseId;
+    await assertWorldMaintenanceLeaseHeld(db, activeLeaseId);
+    const guard = { id, assertCustody: () => assertWorldMaintenanceLeaseHeld(db, activeLeaseId) };
+    return await admissionContext.run({ db, leaseId: activeLeaseId }, () => work(guard));
   } finally {
-    if (leaseId) await releaseWorldMaintenanceLease(db, leaseId).catch(() => {});
+    if (ownedLeaseId) await releaseWorldMaintenanceLease(db, ownedLeaseId).catch(() => {});
     await gameStateCollection(db).updateOne(
       { _id: "current", resetAdmissionId: id },
       {

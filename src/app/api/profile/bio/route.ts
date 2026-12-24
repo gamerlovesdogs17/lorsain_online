@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 import { handleRouteError, errorResponse } from "@/lib/api/errors";
+import { withWorldMutationRoute } from "@/lib/api/withWorldMutationCustody";
 import { requireAuthWithCharacter } from "@/lib/api/requireAuth";
 import { checkRateLimit, rateLimitResponse } from "@/lib/api/rateLimit";
 import { parseJsonBody } from "@/lib/api/validate";
@@ -11,7 +12,7 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 // PATCH /api/profile/bio — Updates the active character's public bio and optional tagline.
 // Auth: requireAuthWithCharacter (targets the active character, not an arbitrary one)
 // Errors: 400, 401, 403, 404, 429
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const auth = await requireAuthWithCharacter();
     if (!auth.ok) return auth.response;
@@ -47,3 +48,5 @@ export async function PATCH(request: Request) {
     return handleRouteError(error);
   }
 }
+
+export const PATCH = withWorldMutationRoute(handlePATCH);

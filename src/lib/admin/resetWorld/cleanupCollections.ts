@@ -6,6 +6,10 @@ import { billsCollection } from "@/lib/db/repositories/bills";
 import { centralBanksCollection } from "@/lib/db/repositories/centralBanks";
 import { commodityPricesCollection } from "@/lib/db/repositories/commodityPrices";
 import { countersCollection } from "@/lib/db/repositories/counters";
+import {
+  MAINTENANCE_LEASE_DOC_ID,
+  MUTATION_TICKET_KIND,
+} from "@/lib/admin/worldMaintenanceCustody";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import { electionsCollection } from "@/lib/db/repositories/elections";
@@ -63,8 +67,14 @@ export async function clearCountedRuntimeCollections(db: Db) {
 }
 
 export async function resetWorldCounters(db: Db) {
-  // Retained default parties still own their IDs.
-  await countersCollection(db).deleteMany({ _id: { $not: { $regex: /^party_/ } } });
+  // Retained default parties still own their IDs; custody docs survive teardown.
+  await countersCollection(db).deleteMany({
+    $and: [
+      { _id: { $not: { $regex: /^party_/ } } },
+      { _id: { $ne: MAINTENANCE_LEASE_DOC_ID } },
+      { kind: { $ne: MUTATION_TICKET_KIND } },
+    ],
+  });
 
   // Advance the imperial counter past all retained profiles.
   const imperialCounterRows = await imperialCharactersCollection(db)

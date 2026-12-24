@@ -14,7 +14,11 @@ import { BSON, type Db, type Document } from "mongodb";
 import { billsCollection } from "@/lib/db/repositories/bills";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electionsCollection } from "@/lib/db/repositories/elections";
-import { isWorldCustodyDocument } from "./worldMaintenanceCustody";
+import {
+  assertWorldMaintenanceLeaseHeld,
+  isWorldCustodyDocument,
+  withWorldMaintenanceLease,
+} from "./worldMaintenanceCustody";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { usersCollection } from "@/lib/db/repositories/users";
@@ -204,8 +208,13 @@ function canonicalWorldDocument(name: string, doc: Document): Document | null {
 }
 
 /** Digest every world collection in a stable document order. */
-export async function computeTerenaWorldDigest(db: Db): Promise<string> {
-  const names = [...(await listWorldCollectionNames(db))].sort((a, b) => a.localeCompare(b));
+export async function computeTerenaWorldDigest(
+  db: Db,
+  options: { ignoreCollections?: ReadonlySet<string> } = {}
+): Promise<string> {
+  const names = [...(await listWorldCollectionNames(db))]
+    .filter((name) => !options.ignoreCollections?.has(name))
+    .sort((a, b) => a.localeCompare(b));
   const entries: Array<{ name: string; sha256: string; documents: number }> = [];
   for (const name of names) {
     const hash = createHash("sha256");
@@ -235,6 +244,8 @@ export async function createTerenaWorldBackup(
       databaseName: string;
       directory: string;
     }) => Promise<void> | void;
+    /** Fencing check before each collection and before the final digest. */
+    assertCustody?: () => Promise<void> | void;
   } = {}
 ): Promise<{ manifest: TerenaBackupManifest; directory: string; verified: true }> {
   const root = path.resolve(options.backupRoot ?? defaultTerenaBackupRoot());
@@ -250,12 +261,14 @@ export async function createTerenaWorldBackup(
       databaseName: db.databaseName,
       directory: dir,
     });
+    await options.assertCustody?.();
     const world = await readTerenaWorldFingerprint(db);
     const names = [...(await listWorldCollectionNames(db))].sort((a, b) => a.localeCompare(b));
     const collections: TerenaBackupCollection[] = [];
     let totalDocuments = 0;
     let totalBytes = 0;
     for (const name of names) {
+      await options.assertCustody?.();
       const file = `${encodeURIComponent(name)}.ejsonl`;
       const filePath = path.join(dir, file);
       const hash = createHash("sha256");
@@ -285,6 +298,7 @@ export async function createTerenaWorldBackup(
       totalBytes += bytes;
       options.log?.(`Backed up ${name}: ${documents} document(s)`);
     }
+    await options.assertCustody?.();
     const manifest: TerenaBackupManifest = {
       version: TERENA_BACKUP_VERSION,
       backupId,
@@ -296,19 +310,21 @@ export async function createTerenaWorldBackup(
       totalDocuments,
       totalBytes,
     };
+    const currentDigest = await computeTerenaWorldDigest(db);
+    if (currentDigest !== manifest.worldDigest) {
+      throw new Error("The world changed while the backup was running. Stop turns and try again.");
+    }
+    await options.assertCustody?.();
     await writeFile(
       path.join(dir, "manifest.json"),
       `${JSON.stringify(manifest, null, 2)}\n`,
       "utf8"
     );
-    const currentDigest = await computeTerenaWorldDigest(db);
-    if (currentDigest !== manifest.worldDigest) {
-      throw new Error("The world changed while the backup was running. Stop turns and try again.");
-    }
     const verification = await verifyTerenaBackupDirectory(root, backupId);
     if (!verification.ok) {
       throw new Error(`Backup verification failed: ${verification.failures.join("; ")}`);
     }
+    await options.assertCustody?.();
     return { manifest, directory: dir, verified: true };
   } catch (error) {
     await rm(dir, { recursive: true, force: true }).catch(() => {});
@@ -481,12 +497,65 @@ function assertRestoreCollectionName(name: string): void {
   }
 }
 
-/** Restore one verified backup into a database that has no user collections yet. */
+async function restoreTargetCollections(db: Db): Promise<string[]> {
+  return (await db.listCollections({}, { nameOnly: true }).toArray())
+    .map((entry) => entry.name)
+    .filter((name) => !name.startsWith("system."));
+}
+
+/** A restore target may hold only custody coordination documents in counters. */
+async function assertRestoreTargetEmpty(db: Db): Promise<void> {
+  const names = await restoreTargetCollections(db);
+  const userCollections = names.filter((name) => name !== "counters");
+  if (userCollections.length > 0) {
+    throw new Error(
+      `Restore target ${db.databaseName} is not empty (${userCollections.length} collection(s)). Use a new empty database.`
+    );
+  }
+  if (names.includes("counters")) {
+    const docs = await rawWorldCollection(db, "counters")
+      .find({}, { projection: { _id: 1, kind: 1 } })
+      .toArray();
+    const foreign = docs.filter(
+      (doc) => !isWorldCustodyDocument("counters", doc as Record<string, unknown>)
+    ).length;
+    if (foreign > 0) {
+      throw new Error(
+        `Restore target ${db.databaseName} is not empty (${foreign} counter document(s)). Use a new empty database.`
+      );
+    }
+  }
+}
+
+async function countRestoredWorldDocuments(
+  db: Db,
+  collections: readonly string[]
+): Promise<number> {
+  let total = 0;
+  for (const name of collections) {
+    if (name === "counters") {
+      const docs = await rawWorldCollection(db, "counters")
+        .find({}, { projection: { _id: 1, kind: 1 } })
+        .toArray();
+      total += docs.filter(
+        (doc) => !isWorldCustodyDocument("counters", doc as Record<string, unknown>)
+      ).length;
+    } else {
+      total += await rawWorldCollection(db, name).countDocuments();
+    }
+  }
+  return total;
+}
+
+/** Restore one verified backup under exclusive restore custody on an empty target. */
 export async function restoreTerenaBackupDirectory(options: {
   db: Db;
   backupRoot: string;
   backupId: string;
   log?: (message: string) => void;
+  /** Lease lifetime used by the restore holder; defaults to the custody TTL. */
+  leaseTtlMs?: number;
+  drainTimeoutMs?: number;
 }): Promise<TerenaRestoreResult> {
   const { db, backupRoot, backupId } = options;
   const verification = await verifyTerenaBackupDirectory(backupRoot, backupId);
@@ -494,96 +563,138 @@ export async function restoreTerenaBackupDirectory(options: {
     throw new Error(`Backup verification failed: ${verification.failures.join("; ")}`);
   }
   const manifest: TerenaBackupManifest = verification.manifest;
-  const existing = (await db.listCollections({}, { nameOnly: true }).toArray()).filter(
-    (entry) => !entry.name.startsWith("system.")
-  );
-  if (existing.length > 0) {
-    throw new Error(
-      `Restore target ${db.databaseName} is not empty (${existing.length} collection(s)). Use a new empty database.`
-    );
-  }
+  await assertRestoreTargetEmpty(db);
+  const manifestHasCounters = manifest.collections.some((entry) => entry.name === "counters");
 
-  const warnings: string[] = [];
-  let documents = 0;
-  let indexesCreated = 0;
-  for (const entry of manifest.collections) {
-    assertRestoreCollectionName(entry.name);
-    const collection = rawWorldCollection(db, entry.name);
-    await db.createCollection(entry.name);
-    const filePath = path.join(verification.directory, entry.file);
-    const lines = createInterface({
-      input: createReadStream(filePath, { encoding: "utf8" }),
-      crlfDelay: Infinity,
-    });
-    let batch: Document[] = [];
-    let inserted = 0;
-    for await (const line of lines) {
-      if (!line.trim()) continue;
-      const doc = BSON.EJSON.parse(line, { relaxed: false }) as Document;
-      batch.push(doc);
-      if (batch.length >= RESTORE_BATCH_SIZE) {
-        await collection.insertMany(batch);
-        inserted += batch.length;
-        batch = [];
-      }
-    }
-    if (batch.length > 0) {
-      await collection.insertMany(batch);
-      inserted += batch.length;
-    }
-    if (inserted !== entry.documents) {
-      throw new Error(
-        `Restore count mismatch for ${entry.name}: manifest ${entry.documents}, inserted ${inserted}.`
-      );
-    }
-    documents += inserted;
-    if (Array.isArray(entry.indexes)) {
-      if (entry.indexes.length > 0) {
-        await collection.createIndexes(entry.indexes as never);
-        indexesCreated += entry.indexes.length;
-      }
-      const restoredIndexes = await collection.listIndexes().toArray();
-      if (restoredIndexes.length !== entry.indexes.length + 1) {
-        throw new Error(
-          `Restore index mismatch for ${entry.name}: expected ${entry.indexes.length + 1}, found ${restoredIndexes.length}.`
+  const restore = async (): Promise<TerenaRestoreResult> => {
+    const warnings: string[] = [];
+    let documents = 0;
+    let indexesCreated = 0;
+    return withWorldMaintenanceLease(
+      db,
+      {
+        kind: "restore",
+        owner: `restore:${manifest.backupId}`,
+        ...(options.leaseTtlMs != null ? { leaseTtlMs: options.leaseTtlMs } : {}),
+        ...(options.drainTimeoutMs != null ? { drainTimeoutMs: options.drainTimeoutMs } : {}),
+      },
+      async (lease) => {
+        const assertCustody = () => assertWorldMaintenanceLeaseHeld(db, lease.leaseId);
+        // Re-check under the lease so a writer that slipped in before custody is refused.
+        await assertRestoreTargetEmpty(db);
+        for (const entry of manifest.collections) {
+          await assertCustody();
+          assertRestoreCollectionName(entry.name);
+          const collection = rawWorldCollection(db, entry.name);
+          const existing = await db
+            .listCollections({ name: entry.name }, { nameOnly: true })
+            .toArray();
+          if (existing.length === 0) await db.createCollection(entry.name);
+          const filePath = path.join(verification.directory, entry.file);
+          const lines = createInterface({
+            input: createReadStream(filePath, { encoding: "utf8" }),
+            crlfDelay: Infinity,
+          });
+          let batch: Document[] = [];
+          let inserted = 0;
+          for await (const line of lines) {
+            if (!line.trim()) continue;
+            const doc = BSON.EJSON.parse(line, { relaxed: false }) as Document;
+            batch.push(doc);
+            if (batch.length >= RESTORE_BATCH_SIZE) {
+              await assertCustody();
+              await collection.insertMany(batch);
+              inserted += batch.length;
+              batch = [];
+            }
+          }
+          if (batch.length > 0) {
+            await assertCustody();
+            await collection.insertMany(batch);
+            inserted += batch.length;
+          }
+          if (inserted !== entry.documents) {
+            throw new Error(
+              `Restore count mismatch for ${entry.name}: manifest ${entry.documents}, inserted ${inserted}.`
+            );
+          }
+          documents += inserted;
+          await assertCustody();
+          if (Array.isArray(entry.indexes)) {
+            if (entry.indexes.length > 0) {
+              await collection.createIndexes(entry.indexes as never);
+              indexesCreated += entry.indexes.length;
+            }
+            const restoredIndexes = await collection.listIndexes().toArray();
+            if (restoredIndexes.length !== entry.indexes.length + 1) {
+              throw new Error(
+                `Restore index mismatch for ${entry.name}: expected ${entry.indexes.length + 1}, found ${restoredIndexes.length}.`
+              );
+            }
+          } else {
+            warnings.push(
+              `Backup did not record indexes for ${entry.name}; only the _id index exists.`
+            );
+          }
+          options.log?.(`Restored ${entry.name}: ${inserted} document(s)`);
+        }
+
+        await assertCustody();
+        const totalDocuments = await countRestoredWorldDocuments(
+          db,
+          manifest.collections.map((entry) => entry.name)
         );
+        if (totalDocuments !== manifest.totalDocuments) {
+          throw new Error(
+            `Restore total count mismatch: manifest ${manifest.totalDocuments}, restored ${totalDocuments}.`
+          );
+        }
+
+        await assertCustody();
+        const [worldDigest, fingerprint] = await Promise.all([
+          computeTerenaWorldDigest(db, {
+            ...(manifestHasCounters ? {} : { ignoreCollections: new Set(["counters"]) }),
+          }),
+          readTerenaWorldFingerprint(db),
+        ]);
+        await assertCustody();
+        if (worldDigest !== manifest.worldDigest) {
+          throw new Error("Restored world digest does not match the backup manifest.");
+        }
+        const fingerprintMatches = JSON.stringify(fingerprint) === JSON.stringify(manifest.world);
+        if (!fingerprintMatches) {
+          throw new Error("Restored world fingerprint does not match the backup manifest.");
+        }
+
+        return {
+          databaseName: db.databaseName,
+          backupId: manifest.backupId,
+          sourceDatabaseName: manifest.databaseName,
+          collections: manifest.collections.length,
+          documents: totalDocuments,
+          indexesCreated,
+          worldDigest,
+          fingerprintMatches,
+          warnings,
+        };
       }
-    } else {
-      warnings.push(`Backup did not record indexes for ${entry.name}; only the _id index exists.`);
-    }
-    options.log?.(`Restored ${entry.name}: ${inserted} document(s)`);
-  }
-
-  const totalDocuments = await Promise.all(
-    manifest.collections.map((entry) => rawWorldCollection(db, entry.name).countDocuments())
-  ).then((counts) => counts.reduce((sum, count) => sum + count, 0));
-  if (totalDocuments !== manifest.totalDocuments) {
-    throw new Error(
-      `Restore total count mismatch: manifest ${manifest.totalDocuments}, restored ${totalDocuments}.`
     );
-  }
-
-  const [worldDigest, fingerprint] = await Promise.all([
-    computeTerenaWorldDigest(db),
-    readTerenaWorldFingerprint(db),
-  ]);
-  if (worldDigest !== manifest.worldDigest) {
-    throw new Error("Restored world digest does not match the backup manifest.");
-  }
-  const fingerprintMatches = JSON.stringify(fingerprint) === JSON.stringify(manifest.world);
-  if (!fingerprintMatches) {
-    throw new Error("Restored world fingerprint does not match the backup manifest.");
-  }
-
-  return {
-    databaseName: db.databaseName,
-    backupId: manifest.backupId,
-    sourceDatabaseName: manifest.databaseName,
-    collections: manifest.collections.length,
-    documents: totalDocuments,
-    indexesCreated,
-    worldDigest,
-    fingerprintMatches,
-    warnings,
   };
+
+  try {
+    return await restore();
+  } finally {
+    if (!manifestHasCounters) {
+      const names = await restoreTargetCollections(db).catch((): string[] => []);
+      if (names.includes("counters")) {
+        const remaining = await rawWorldCollection(db, "counters")
+          .countDocuments()
+          .catch(() => 1);
+        if (remaining === 0)
+          await rawWorldCollection(db, "counters")
+            .drop()
+            .catch(() => {});
+      }
+    }
+  }
 }
