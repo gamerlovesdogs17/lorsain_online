@@ -5,6 +5,7 @@ import { ObjectId, type Db } from "mongodb";
 import { afterEach, describe, expect, it } from "vitest";
 import { createInMemoryDb } from "@/lib/test-utils/inMemoryDb";
 import {
+  computeTerenaWorldDigest,
   createTerenaWorldBackup,
   listRecentTerenaBackups,
   verifyTerenaBackupDirectory,
@@ -49,7 +50,7 @@ function fixtureDb() {
 
 describe("Terena pre-reset backup", () => {
   it("writes every collection, counts documents and verifies the manifest", async () => {
-    const { db } = fixtureDb();
+    const { db, memory } = fixtureDb();
     const root = await mkdtemp(path.join(os.tmpdir(), "terena-backup-test-"));
     tempDirs.push(root);
     const created = await createTerenaWorldBackup(db, {
@@ -57,6 +58,8 @@ describe("Terena pre-reset backup", () => {
       now: new Date("2026-12-23T13:00:00Z"),
     });
     expect(created.verified).toBe(true);
+    expect(created.manifest.worldDigest).toMatch(/^[a-f0-9]{64}$/);
+    expect(await computeTerenaWorldDigest(db)).toBe(created.manifest.worldDigest);
     expect(created.manifest.databaseName).toBe("lorsain-2-dev-terena-backup-check");
     expect(created.manifest.world).toMatchObject({
       preset: "2028-default",
@@ -74,6 +77,8 @@ describe("Terena pre-reset backup", () => {
     const verification = await verifyTerenaBackupDirectory(root, created.manifest.backupId);
     expect(verification.ok).toBe(true);
     expect(verification.failures).toEqual([]);
+    memory.seed("bills", [{ _id: new ObjectId(), title: "Added after backup" }]);
+    expect(await computeTerenaWorldDigest(db)).not.toBe(created.manifest.worldDigest);
     const backups = await listRecentTerenaBackups(root);
     expect(backups).toHaveLength(1);
     expect(backups[0]).toMatchObject({

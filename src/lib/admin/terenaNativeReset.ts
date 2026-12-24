@@ -40,6 +40,7 @@ import { clearCountedRuntimeCollections } from "./resetWorld/cleanupCollections"
 import { archiveOutgoingWorld } from "./resetWorld/archiveOutgoingWorld";
 import { getPreservedCollectionNames } from "./seed/seedManifest";
 import {
+  computeTerenaWorldDigest,
   createTerenaWorldBackup,
   defaultTerenaBackupRoot,
   listRecentTerenaBackups,
@@ -322,38 +323,52 @@ export async function resetTerenaNativeWorld(
     return { status: 409, body: { error: error instanceof Error ? error.message : String(error) } };
   }
   const backupRoot = path.resolve(options.backupRoot ?? defaultTerenaBackupRoot());
-  const verification = await verifyTerenaBackupDirectory(backupRoot, options.backupId);
-  if (!verification.ok || !verification.manifest) {
-    return {
-      status: 409,
-      body: {
-        error: "Create and verify a backup of this world before resetting.",
-        details: verification.failures,
-      },
-    };
-  }
-  if (verification.manifest.databaseName !== db.databaseName) {
-    return { status: 409, body: { error: "That backup belongs to a different database." } };
-  }
-  const currentFingerprint = await readTerenaWorldFingerprint(db);
-  if (JSON.stringify(currentFingerprint) !== JSON.stringify(verification.manifest.world)) {
-    return {
-      status: 409,
-      body: {
-        error:
-          "The world changed since that backup was made. Create a new backup before resetting.",
-      },
-    };
-  }
-
   const logs: string[] = [];
   const log = (message: string) => {
     logs.push(message);
     options.log?.(message);
   };
-  const backupId = verification.manifest.backupId;
+  let backupId = options.backupId;
   try {
+    // Verify the backup and the unchanged world inside the admission boundary
+    // so no turn or competing reset can change the world between check and teardown.
     return await withWorldResetAdmission(db, async (admission) => {
+      const verification = await verifyTerenaBackupDirectory(backupRoot, options.backupId);
+      if (!verification.ok || !verification.manifest) {
+        return {
+          status: 409,
+          body: {
+            error: "Create and verify a backup of this world before resetting.",
+            details: verification.failures,
+          },
+        };
+      }
+      if (verification.manifest.databaseName !== db.databaseName) {
+        return { status: 409, body: { error: "That backup belongs to a different database." } };
+      }
+      const currentFingerprint = await readTerenaWorldFingerprint(db);
+      if (JSON.stringify(currentFingerprint) !== JSON.stringify(verification.manifest.world)) {
+        return {
+          status: 409,
+          body: {
+            error:
+              "The world changed since that backup was made. Create a new backup before resetting.",
+          },
+        };
+      }
+      if (verification.manifest.worldDigest) {
+        const currentDigest = await computeTerenaWorldDigest(db);
+        if (currentDigest !== verification.manifest.worldDigest) {
+          return {
+            status: 409,
+            body: {
+              error:
+                "The world changed since that backup was made. Create a new backup before resetting.",
+            },
+          };
+        }
+      }
+      backupId = verification.manifest.backupId;
       await enableMaintenanceMode(db, {
         reason:
           "Native Terena reset in progress. The world reopens after an administrator verifies it.",

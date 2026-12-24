@@ -48,6 +48,8 @@ export interface TerenaBackupManifest {
   databaseName: string;
   createdAt: string;
   world: TerenaWorldFingerprint;
+  /** SHA-256 over every collection's sorted document stream; detects any later write. */
+  worldDigest: string;
   collections: TerenaBackupCollection[];
   totalDocuments: number;
   totalBytes: number;
@@ -138,6 +140,32 @@ async function finishStream(stream: NodeJS.WritableStream): Promise<void> {
   });
 }
 
+function worldDigestFromEntries(
+  entries: Array<{ name: string; sha256: string; documents: number }>
+): string {
+  const hash = createHash("sha256");
+  for (const entry of [...entries].sort((a, b) => a.name.localeCompare(b.name))) {
+    hash.update(`${entry.name}\0${entry.sha256}\0${entry.documents}\n`);
+  }
+  return hash.digest("hex");
+}
+
+/** Digest every world collection in a stable document order. */
+export async function computeTerenaWorldDigest(db: Db): Promise<string> {
+  const names = [...(await listWorldCollectionNames(db))].sort((a, b) => a.localeCompare(b));
+  const entries: Array<{ name: string; sha256: string; documents: number }> = [];
+  for (const name of names) {
+    const hash = createHash("sha256");
+    let documents = 0;
+    for await (const doc of rawWorldCollection(db, name).find({}).sort({ _id: 1 })) {
+      hash.update(Buffer.from(`${BSON.EJSON.stringify(doc, { relaxed: false })}\n`, "utf8"));
+      documents += 1;
+    }
+    entries.push({ name, sha256: hash.digest("hex"), documents });
+  }
+  return worldDigestFromEntries(entries);
+}
+
 /** Write and verify a complete backup of the connected database. */
 export async function createTerenaWorldBackup(
   db: Db,
@@ -151,7 +179,7 @@ export async function createTerenaWorldBackup(
   await mkdir(dir, { recursive: true });
   try {
     const world = await readTerenaWorldFingerprint(db);
-    const names = await listWorldCollectionNames(db);
+    const names = [...(await listWorldCollectionNames(db))].sort((a, b) => a.localeCompare(b));
     const collections: TerenaBackupCollection[] = [];
     let totalDocuments = 0;
     let totalBytes = 0;
@@ -163,7 +191,7 @@ export async function createTerenaWorldBackup(
       let bytes = 0;
       const stream = createWriteStream(filePath, { encoding: "utf8" });
       try {
-        const cursor = rawWorldCollection(db, name).find({});
+        const cursor = rawWorldCollection(db, name).find({}).sort({ _id: 1 });
         for await (const doc of cursor) {
           const line = `${BSON.EJSON.stringify(doc, { relaxed: false })}\n`;
           const buffer = Buffer.from(line, "utf8");
@@ -188,6 +216,7 @@ export async function createTerenaWorldBackup(
       databaseName: db.databaseName,
       createdAt: now.toISOString(),
       world,
+      worldDigest: worldDigestFromEntries(collections),
       collections,
       totalDocuments,
       totalBytes,
@@ -197,6 +226,10 @@ export async function createTerenaWorldBackup(
       `${JSON.stringify(manifest, null, 2)}\n`,
       "utf8"
     );
+    const currentDigest = await computeTerenaWorldDigest(db);
+    if (currentDigest !== manifest.worldDigest) {
+      throw new Error("The world changed while the backup was running. Stop turns and try again.");
+    }
     const verification = await verifyTerenaBackupDirectory(root, backupId);
     if (!verification.ok) {
       throw new Error(`Backup verification failed: ${verification.failures.join("; ")}`);
