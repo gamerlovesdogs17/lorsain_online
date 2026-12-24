@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
-import { LegislatureSkeleton } from "./LegislatureSkeleton";
+import { LegislatureSkeleton } from "@/components/legislature/LegislatureSkeleton";
 
 const USCongressPage = dynamic(
   () => import("@/app/congress/CongressClient").then((module) => module.USCongressPage),

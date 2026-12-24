@@ -26,10 +26,10 @@ import {
   useLegislatureData,
   type BillsData,
   type LeadersData,
-} from "./components/shared/useLegislatureData";
+} from "@/components/legislature/useLegislatureData";
 import { PMSnapElectionButton } from "@/components/parliamentary/PMSnapElectionButton";
 import { AdminSnapElectionButton } from "@/components/parliamentary/AdminSnapElectionButton";
-import { ProposeLegislationModal } from "./ProposeLegislationModal";
+import { ProposeLegislationModal } from "@/components/legislation/ProposeLegislationModal";
 import { BundestagspraesidentPanel } from "./BundestagspraesidentPanel";
 import GovernmentVotePanel from "@/components/uk/GovernmentVotePanel";
 import type {

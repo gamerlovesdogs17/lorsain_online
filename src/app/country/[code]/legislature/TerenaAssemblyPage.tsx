@@ -5,7 +5,7 @@ import type { CountryId } from "@/lib/constants/countriesCore";
 import { BillsList } from "@/components/bills/BillsList";
 import { LegislatureMembersTab } from "./components/shared/LegislatureMembersTab";
 import { LegislaturePageShell } from "./components/shared/LegislaturePageShell";
-import { useLegislatureData } from "./components/shared/useLegislatureData";
+import { useLegislatureData } from "@/components/legislature/useLegislatureData";
 
 export function TerenaAssemblyPage({ countryId }: { countryId: CountryId }) {
   const { members, bills, leaders, loading, error, refetch } = useLegislatureData(

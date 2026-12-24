@@ -22,9 +22,9 @@ import { LegislatureMembersTab } from "./components/shared/LegislatureMembersTab
 import { TariffsTab } from "@/components/legislature/TariffsTab";
 import { SubsidiesTab } from "@/components/legislature/SubsidiesTab";
 import LegislatureHeader from "./components/shared/LegislatureHeader";
-import { useLegislatureData, type LeadersData } from "./components/shared/useLegislatureData";
+import { useLegislatureData, type LeadersData } from "@/components/legislature/useLegislatureData";
 import type { LegislatureBillStatusFilter } from "@/lib/legislature/billStatusFilters";
-import { ProposeLegislationModal } from "./ProposeLegislationModal";
+import { ProposeLegislationModal } from "@/components/legislation/ProposeLegislationModal";
 import { ParliamentaryGovernmentActions } from "@/app/country/[code]/executive/components/ParliamentaryGovernmentActions";
 import { NpcscChairPanel } from "./NpcscChairPanel";
 import { CppccChairPanel } from "./CppccChairPanel";
@@ -62,7 +62,7 @@ function BillsTab({
   countryId,
   onProposed,
 }: {
-  bills: import("./components/shared/useLegislatureData").BillsData | null;
+  bills: import("@/components/legislature/useLegislatureData").BillsData | null;
   loading: boolean;
   countryId: CountryId;
   onProposed: () => void;

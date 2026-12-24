@@ -12,7 +12,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 const useLegislatureDataMock = vi.fn();
-vi.mock("./components/shared/useLegislatureData", () => ({
+vi.mock("@/components/legislature/useLegislatureData", () => ({
   useLegislatureData: (countryId: string, chamber?: string) =>
     useLegislatureDataMock(countryId, chamber),
 }));

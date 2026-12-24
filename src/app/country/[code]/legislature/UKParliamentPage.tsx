@@ -28,7 +28,7 @@ import {
   type MembersData,
   type BillsData,
   type LeadersData,
-} from "./components/shared/useLegislatureData";
+} from "@/components/legislature/useLegislatureData";
 import GovernmentVotePanel from "@/components/uk/GovernmentVotePanel";
 import { useImperialPossessive } from "@/hooks/useImperialPossessive";
 import AppointPMModal from "@/components/uk/AppointPMModal";
@@ -39,7 +39,7 @@ import type {
   AppointmentVotePayload,
   NoConfidenceVotePayload,
 } from "@/types/parliamentaryGovernment";
-import { ProposeLegislationModal } from "./ProposeLegislationModal";
+import { ProposeLegislationModal } from "@/components/legislation/ProposeLegislationModal";
 import { CommonsVacancyPanel } from "@/components/uk/CommonsVacancyPanel";
 import { fetchJson } from "@/lib/observability/fetchJson";
 import type { ExecutiveGovernmentResponse } from "@/lib/government/executiveViewerState";

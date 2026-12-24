@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { type CountryId } from "@/lib/constants/countriesCore";
 import { getCountryOfficeConfig } from "@/lib/constants/countryOfficesClient";
 
-import { LegislatureSkeleton } from "./LegislatureSkeleton";
+import { LegislatureSkeleton } from "@/components/legislature/LegislatureSkeleton";
 import FederationDecisionPanel from "./FederationDecisionPanel";
 import RussianConstitutionalDecisionPanel from "./RussianConstitutionalDecisionPanel";
 import BulgarianConstitutionalDecisionPanel from "./BulgarianConstitutionalDecisionPanel";

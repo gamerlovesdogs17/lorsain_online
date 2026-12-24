@@ -3,7 +3,7 @@
 import { LegislatureCompositionSection } from "@/components/legislature/LegislatureCompositionSection";
 import type { LegislatureCompositionSectionProps } from "@/components/legislature/types";
 import type { CountryId } from "@/lib/constants/countriesCore";
-import type { MembersData } from "./useLegislatureData";
+import type { MembersData } from "@/components/legislature/useLegislatureData";
 import { legislatureCompositionData } from "./legislaturePresentation";
 import { LegislatureRowsSkeleton } from "./LegislaturePageShell";
 

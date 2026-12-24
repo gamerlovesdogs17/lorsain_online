@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LegislaturePageShell, LegislaturePageTabs } from "./LegislaturePageShell";
 import { LegislatureMembersTab } from "./LegislatureMembersTab";
 import { filterLegislatureBills, legislatureCompositionData } from "./legislaturePresentation";
-import type { MembersData } from "./useLegislatureData";
+import type { MembersData } from "@/components/legislature/useLegislatureData";
 import type { BillDisplay } from "@/lib/legislature/dto/billDisplay";
 
 const composition = vi.hoisted(() =>

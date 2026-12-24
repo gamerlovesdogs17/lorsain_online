@@ -17,11 +17,11 @@ import { COUNTRY_CLIENT_CONFIGS } from "@/lib/constants/countryClientConfig";
 import { LegislatureMembersTab } from "./components/shared/LegislatureMembersTab";
 import { BillsList } from "@/components/bills/BillsList";
 import { BillListControls, type BillVoteFilter } from "@/components/bills/BillListControls";
-import { ProposeLegislationModal } from "./ProposeLegislationModal";
+import { ProposeLegislationModal } from "@/components/legislation/ProposeLegislationModal";
 import type { LegislatureBillStatusFilter } from "@/lib/legislature/billStatusFilters";
 import LegislatureHeader from "./components/shared/LegislatureHeader";
 import { NgChamberLeadershipPanel } from "./NgChamberLeadershipPanel";
-import { useLegislatureData, type BillsData } from "./components/shared/useLegislatureData";
+import { useLegislatureData, type BillsData } from "@/components/legislature/useLegislatureData";
 
 const NATIONAL_ASSEMBLY_HERO = {
   image: "/api/images/hero/national-assembly",

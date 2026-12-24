@@ -6,7 +6,7 @@ import {
   matchesLegislatureBillStatusFilter,
   type LegislatureBillStatusFilter,
 } from "@/lib/legislature/billStatusFilters";
-import type { MembersData } from "./useLegislatureData";
+import type { MembersData } from "@/components/legislature/useLegislatureData";
 
 export const LEGISLATURE_STATUS_FILTERS = [
   { value: "all", label: "All" },

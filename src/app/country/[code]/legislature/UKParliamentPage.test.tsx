@@ -29,7 +29,7 @@ vi.mock("./useUKParliamentPageState", () => ({
   }),
 }));
 
-vi.mock("./components/shared/useLegislatureData", () => ({
+vi.mock("@/components/legislature/useLegislatureData", () => ({
   useLegislatureData: () => ({
     members: null,
     bills: {

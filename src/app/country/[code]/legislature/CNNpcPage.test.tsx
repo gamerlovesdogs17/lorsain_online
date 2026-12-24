@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 // Control the legislature data hook so we can assert leader-card rendering.
-vi.mock("./components/shared/useLegislatureData", () => ({
+vi.mock("@/components/legislature/useLegislatureData", () => ({
   useLegislatureData: () => ({
     members: {
       totalSeats: 2980,
