@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
   statSync,
@@ -52,6 +53,30 @@ function readCatalogueFile(): TerenaPhotographicPortraitCatalogue {
 
 function writeCatalogue(catalogue: TerenaPhotographicPortraitCatalogue): void {
   writeFileSync(CATALOGUE_PATH, `${JSON.stringify(catalogue, null, 2)}\n`, "utf8");
+}
+
+/** Remove temp files and unreferenced portrait assets left by an interrupted import. */
+function cleanupImportLeftovers(catalogue: TerenaPhotographicPortraitCatalogue): void {
+  const keep = new Set(catalogue.entries.map((entry) => path.basename(entry.path)));
+  let removed = 0;
+  for (const dir of [ASSET_ROOT, path.dirname(CATALOGUE_PATH)]) {
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      if (/\.tmp-\d+$/.test(name)) {
+        rmSync(path.join(dir, name), { force: true });
+        removed += 1;
+      }
+    }
+  }
+  if (existsSync(ASSET_ROOT)) {
+    for (const name of readdirSync(ASSET_ROOT)) {
+      if (/^TER-P-\d+\.webp$/.test(name) && !keep.has(name)) {
+        rmSync(path.join(ASSET_ROOT, name), { force: true });
+        removed += 1;
+      }
+    }
+  }
+  if (removed > 0) console.log(`Cleaned ${removed} leftover import file(s).`);
 }
 
 function fileSha256(buffer: Buffer): string {
@@ -111,6 +136,7 @@ async function importPortraits(): Promise<void> {
   ) as ImportManifestRow[];
   if (!Array.isArray(rows) || rows.length === 0) throw new Error("Import manifest has no entries.");
   const catalogue = readCatalogueFile();
+  cleanupImportLeftovers(catalogue);
   const replace = args.get("replace") === "true";
   const added: TerenaPhotographicPortraitEntry[] = [];
   const prepared: Array<{
@@ -197,6 +223,10 @@ async function importPortraits(): Promise<void> {
     writeFileSync(tempCatalogue, `${JSON.stringify(catalogue, null, 2)}\n`, "utf8");
     renameSync(tempCatalogue, CATALOGUE_PATH);
   } catch (error) {
+    for (const item of prepared) {
+      rmSync(`${item.finalPath}.tmp-${process.pid}`, { force: true });
+    }
+    rmSync(`${CATALOGUE_PATH}.tmp-${process.pid}`, { force: true });
     for (const file of written) {
       const previous = backups.get(file);
       if (previous) writeFileSync(file, previous);

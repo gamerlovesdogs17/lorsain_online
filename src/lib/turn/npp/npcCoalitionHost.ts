@@ -245,10 +245,10 @@ export async function processNpcBillCoalitions(
         update,
       },
     });
-    result.coSponsorships++;
   }
   if (ops.length > 0) {
-    await billsCollection<Document>(db).bulkWrite(ops, { ordered: false });
+    const writeResult = await billsCollection<Document>(db).bulkWrite(ops, { ordered: false });
+    result.coSponsorships = writeResult.matchedCount;
   }
   return result;
 }

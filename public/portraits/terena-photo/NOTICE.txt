@@ -1,6 +1,6 @@
 Terena photographic portrait pool: 8 generated fictional pilot portraits (TER-P-0001 to TER-P-0008).
 
-These are synthetic fictional people made with the Codebuff generate_image tool.
+These are synthetic fictional people made with the Freebuff generate_image tool.
 They are not photographs of real people, do not depict or intend to resemble any
 real politician or celebrity, and have no subject release because no real
 subject exists. The catalogue records them with provenance

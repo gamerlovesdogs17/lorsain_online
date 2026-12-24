@@ -40,7 +40,7 @@ Maintenance commands only connect to a local `rs0` primary and require a disposa
 
 ## Reaching about 600 portraits
 
-The current session used the Codebuff `generate_image` tool, which returns one 880 x 1184 image per call. Producing 600 images would need 600 calls and is not practical in one execution session. No batch generator, licensed photo archive or paid service with authorised access was available in the workspace. The 8-file pilot proves the schema, generated provenance, WebP compression and import path; it is not a complete 600-portrait pool.
+The current session used the Freebuff `generate_image` tool, which returns one 880 x 1184 image per call. Producing 600 images would need 600 calls and is not practical in one execution session. No batch generator, licensed photo archive or paid service with authorised access was available in the workspace. The 8-file pilot proves the schema, generated provenance, WebP compression and import path; it is not a complete 600-portrait pool.
 
 To reach about 600:
 

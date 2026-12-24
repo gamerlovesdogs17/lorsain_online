@@ -186,6 +186,7 @@ export async function assignMissingTerenaPortraits(
   options: {
     dryRun?: boolean;
     limit?: number;
+    includeRetired?: boolean;
     catalogue?: TerenaPhotographicPortraitCatalogue;
   } = {}
 ): Promise<TerenaPortraitAssignmentResult> {
@@ -206,7 +207,11 @@ export async function assignMissingTerenaPortraits(
     };
   }
   let query = nppsCollection(db).find(
-    { countryId: "TER", retiredAt: null, ...MISSING_AVATAR_FILTER },
+    {
+      countryId: "TER",
+      ...(options.includeRetired ? {} : { retiredAt: null }),
+      ...MISSING_AVATAR_FILTER,
+    },
     { projection: { _id: 1, gender: 1, avatarUrl: 1 } }
   );
   if (typeof options.limit === "number" && Number.isInteger(options.limit) && options.limit > 0) {
@@ -381,6 +386,7 @@ export async function repairTerenaPortraits(
   const missing = await assignMissingTerenaPortraits(db, {
     dryRun: options.dryRun,
     limit: options.limit,
+    includeRetired: options.includeRetired,
     catalogue,
   });
   const approved = approvedTerenaPhotographicPortraits(catalogue);

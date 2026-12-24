@@ -313,6 +313,12 @@ const nextConfig: NextConfig = {
       ...legacyCountryRootRedirects(),
       // Natural addresses (/help, /leaderboard, /achievements, /country/<code>/senate).
       ...guessableUrlRedirects(),
+      // Terena's legacy country-scoped elections page moved to the shared page.
+      {
+        source: "/country/ter/elections",
+        destination: "/elections",
+        permanent: false,
+      },
       {
         // The in-app API reference page was retired in favor of the canonical
         // docs site (docs.lakesidegames.net, source: lakesidegamedev/ahd-docs). Keeping

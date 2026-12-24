@@ -11,16 +11,24 @@ export default function CoalitionDirectoryPage({ params }: { params: Promise<{ c
   const effectiveCountry = code.toLowerCase();
   const [coalitions, setCoalitions] = useState<CoalitionListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     fetch(coalitionsApiUrl(effectiveCountry))
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error("Coalition request failed");
+        return res.json();
+      })
       .then((data) => {
-        if (active) setCoalitions(data?.coalitions ?? []);
+        if (!active) return;
+        setCoalitions(data?.coalitions ?? []);
+        setFailed(false);
       })
       .catch(() => {
-        if (active) setCoalitions([]);
+        if (!active) return;
+        setCoalitions([]);
+        setFailed(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -42,11 +50,17 @@ export default function CoalitionDirectoryPage({ params }: { params: Promise<{ c
           national agenda.
         </p>
       </div>
-      <CoalitionsTab
-        coalitions={coalitions}
-        loading={loading}
-        effectiveCountry={effectiveCountry}
-      />
+      {failed ? (
+        <div className="lr-alert lr-alert-error">
+          Coalitions could not be loaded. Reload the page to try again.
+        </div>
+      ) : (
+        <CoalitionsTab
+          coalitions={coalitions}
+          loading={loading}
+          effectiveCountry={effectiveCountry}
+        />
+      )}
     </main>
   );
 }
