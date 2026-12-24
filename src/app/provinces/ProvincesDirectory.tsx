@@ -13,12 +13,15 @@ function WeightBar({
 }) {
   if (totalWeight <= 0) {
     return (
-      <div className="h-2.5 w-full rounded-full bg-[var(--lr-surface-muted)]" aria-hidden="true" />
+      <div
+        className="h-1.5 w-full min-w-20 rounded-full bg-[var(--lr-surface-muted)]"
+        aria-hidden="true"
+      />
     );
   }
   return (
     <div
-      className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--lr-surface-muted)]"
+      className="flex h-1.5 w-full min-w-20 overflow-hidden rounded-full bg-[var(--lr-surface-muted)]"
       role="img"
       aria-label="Weighted party composition"
     >
@@ -43,6 +46,8 @@ export function ProvincesDirectory({ data }: { data: ProvincialDisplayData }) {
   const playerProvince = data.playerDelegate
     ? data.provinces.find((row) => row.provinceId === data.playerDelegate!.provinceId)
     : null;
+  const provinces = [...data.provinces].sort((a, b) => a.name.localeCompare(b.name));
+  const largestWeight = provinces.reduce((max, row) => Math.max(max, row.totalWeight), 0);
 
   return (
     <div className="lr-page">
@@ -79,92 +84,186 @@ export function ProvincesDirectory({ data }: { data: ProvincialDisplayData }) {
           </div>
         ) : null}
 
-        <div className="lr-grid lr-grid-2 mt-6">
-          {data.provinces.map((province) => (
-            <article key={province.provinceId} className="lr-card lr-card-pad flex flex-col">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-xl font-semibold leading-tight">
-                    <Link
-                      href={`/provinces/${province.provinceId}`}
-                      className="hover:text-[var(--lr-accent-ink)]"
-                    >
-                      {province.name}
-                    </Link>
-                  </h2>
-                  <p className="mt-1 text-xs text-[var(--lr-muted)]">
-                    Population {formatLorsainNumber(province.population)} · {province.seats} seated{" "}
-                    {province.seats === 1 ? "delegate" : "delegates"} · weight{" "}
-                    {formatLorsainNumber(province.totalWeight)}
-                  </p>
-                </div>
-                {province.openMotions.length > 0 ? (
-                  <span className="lr-status lr-status-accent shrink-0">
-                    {province.openMotions.length} open
-                  </span>
-                ) : (
-                  <span className="lr-status shrink-0">No open motions</span>
-                )}
-              </div>
+        <section className="lr-card lr-card-pad mt-5" aria-labelledby="provincial-table-heading">
+          <div className="lr-row">
+            <div>
+              <h2 id="provincial-table-heading" className="lr-section-title">
+                Provincial delegations
+              </h2>
+              <p className="lr-meta mt-1">
+                One row per province. Voting weight is set by seated party organizations, not by
+                population or Assembly seats.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/provinces/governors" className="lr-btn lr-btn-sm">
+                Governors
+              </Link>
+              <Link href="/assembly" className="lr-btn lr-btn-sm">
+                National Assembly
+              </Link>
+            </div>
+          </div>
 
-              <div className="mt-4">
-                <WeightBar composition={province.composition} totalWeight={province.totalWeight} />
-                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--lr-muted)]">
-                  {province.composition.slice(0, 4).map((party) => (
-                    <span key={party.partyId} className="inline-flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full"
-                        style={{ background: party.partyColor }}
-                      />
-                      {party.partyName} ({formatLorsainNumber(party.weight)})
-                    </span>
-                  ))}
-                  {province.composition.length > 4 ? (
-                    <span>+{province.composition.length - 4} more</span>
-                  ) : null}
-                </div>
-              </div>
+          <div className="lr-table-wrap mt-4">
+            <table className="lr-table">
+              <thead>
+                <tr>
+                  <th scope="col">Province</th>
+                  <th scope="col" className="text-right">
+                    Population
+                  </th>
+                  <th scope="col" className="text-right">
+                    Delegates
+                  </th>
+                  <th scope="col">Voting weight</th>
+                  <th scope="col">Largest party</th>
+                  <th scope="col">Presiding officer</th>
+                  <th scope="col">Priority</th>
+                  <th scope="col" className="text-right">
+                    Motions
+                  </th>
+                  <th scope="col" />
+                </tr>
+              </thead>
+              <tbody>
+                {provinces.map((province) => {
+                  const largest = [...province.composition].sort((a, b) => b.weight - a.weight)[0];
+                  const share =
+                    largest && province.totalWeight > 0
+                      ? Math.round((largest.weight / province.totalWeight) * 100)
+                      : null;
+                  return (
+                    <tr key={province.provinceId}>
+                      <th scope="row">
+                        <Link
+                          href={`/provinces/${province.provinceId}`}
+                          className="flex items-center gap-2 font-medium hover:text-[var(--lr-accent-ink)]"
+                        >
+                          <span className="lr-label w-8 shrink-0">{province.provinceId}</span>
+                          {province.name}
+                        </Link>
+                      </th>
+                      <td className="text-right tabular-nums">
+                        {formatLorsainNumber(province.population)}
+                      </td>
+                      <td className="text-right tabular-nums">{province.seats}</td>
+                      <td>
+                        <div className="flex min-w-36 items-center gap-2">
+                          <WeightBar
+                            composition={province.composition}
+                            totalWeight={province.totalWeight}
+                          />
+                          <span className="shrink-0 text-xs tabular-nums text-[var(--lr-muted)]">
+                            {formatLorsainNumber(province.totalWeight)}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        {largest ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 shrink-0 rounded-full"
+                              style={{ background: largest.partyColor }}
+                            />
+                            <span>{largest.partyName}</span>
+                            {share !== null ? (
+                              <span className="text-xs text-[var(--lr-muted)]">{share}%</span>
+                            ) : null}
+                          </span>
+                        ) : (
+                          <span className="text-[var(--lr-muted)]">No seated delegate</span>
+                        )}
+                      </td>
+                      <td>
+                        {province.presidingOfficer ? (
+                          <>
+                            <span className="block">{province.presidingOfficer.name}</span>
+                            <span className="block text-xs text-[var(--lr-muted)]">
+                              {province.presidingOfficer.partyName}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-[var(--lr-muted)]">Not elected</span>
+                        )}
+                      </td>
+                      <td>
+                        {province.priority ? (
+                          <span className="line-clamp-2 max-w-56">{province.priority.subject}</span>
+                        ) : (
+                          <span className="text-[var(--lr-muted)]">None adopted</span>
+                        )}
+                      </td>
+                      <td className="text-right">
+                        {province.openMotions.length > 0 ? (
+                          <span className="lr-status lr-status-accent">
+                            {province.openMotions.length} open
+                          </span>
+                        ) : (
+                          <span className="text-xs text-[var(--lr-muted)]">0</span>
+                        )}
+                      </td>
+                      <td className="text-right">
+                        <Link
+                          href={`/provinces/${province.provinceId}`}
+                          className="lr-link text-xs font-semibold"
+                        >
+                          Open
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {largestWeight === 0 ? (
+            <p className="lr-meta mt-3">
+              No provincial delegate currently holds voting weight in this world.
+            </p>
+          ) : null}
+        </section>
 
-              <dl className="mt-4 border-t border-[var(--lr-divider)] pt-2 text-sm">
-                <div className="lr-kv">
-                  <dt>Presiding officer</dt>
-                  <dd className="max-w-[62%] truncate text-right">
-                    {province.presidingOfficer ? (
-                      <>
-                        {province.presidingOfficer.name}{" "}
-                        <span className="text-xs text-[var(--lr-muted)]">
-                          ({province.presidingOfficer.partyName})
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-[var(--lr-muted)]">No seated delegate</span>
-                    )}
-                  </dd>
-                </div>
-                <div className="lr-kv">
-                  <dt>Provincial priority</dt>
-                  <dd className="max-w-[62%] truncate text-right">
-                    {province.priority ? (
-                      province.priority.subject
-                    ) : (
-                      <span className="text-[var(--lr-muted)]">None adopted</span>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link
-                  href={`/provinces/${province.provinceId}`}
-                  className="lr-btn lr-btn-primary lr-btn-sm"
-                >
-                  Open assembly
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <section className="lr-card lr-card-pad mt-5" aria-labelledby="provincial-powers-heading">
+          <h2 id="provincial-powers-heading" className="lr-section-title">
+            What a Provincial Assembly does
+          </h2>
+          <div className="lr-grid lr-grid-3 mt-4">
+            <div className="border-t border-[var(--lr-divider)] pt-3">
+              <h3 className="text-[1.02rem] font-semibold">Weighted delegations</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                Each seated delegate speaks for one party organization and votes with the weight of
+                its provincial units.
+              </p>
+            </div>
+            <div className="border-t border-[var(--lr-divider)] pt-3">
+              <h3 className="text-[1.02rem] font-semibold">Priorities and petitions</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                Assemblies adopt a provincial priority, voice local petitions and send lawful
+                requests to national institutions.
+              </p>
+            </div>
+            <div className="border-t border-[var(--lr-divider)] pt-3">
+              <h3 className="text-[1.02rem] font-semibold">Presiding officer</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                Seated delegates elect one of their own to preside. The office is separate from the
+                National Assembly and the provincial governorship.
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/provinces/governors" className="lr-btn lr-btn-sm">
+              Provincial governors
+            </Link>
+            <Link href="/politics" className="lr-btn lr-btn-sm">
+              Politics overview
+            </Link>
+            <Link href="/country/ter/region/P01" className="lr-btn lr-btn-sm">
+              Regional profile
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import type { FactionDetail } from "@/lib/countries/ter/politics/factions";
 import { CANON_ISSUES } from "@/lib/countries/ter/politics/rules";
 import { PlatformEditor } from "@/components/politics/PlatformEditor";
 import { FACTIONS_NAV } from "@/components/lorsain/sectionNavItems";
-import { SectionNav } from "@/components/lorsain/SectionNav";
+import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { LocalTime } from "@/components/time/LocalTime";
 import { formatPercent } from "@/lib/ui/numbers";
@@ -91,45 +91,30 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
   return (
     <div className="lr-page">
       <div className="lr-container pb-10 pt-6 md:pt-8">
-        <SectionNav items={FACTIONS_NAV} label="Factions and parties" />
-        <div className="mb-4">
-          <Link href="/factions" className="lr-link text-sm font-semibold">
-            Back to all factions
-          </Link>
-        </div>
-        <header className="lr-header">
-          <div className="h-1.5 w-full rounded-full" style={{ background: detail.color }} />
-          <div className="lr-header-row mt-4">
-            <div>
-              <p className="lr-kicker">
-                {detail.party.name} · {detail.party.rule?.label ?? "Faction"}
-              </p>
-              <h1 className="lr-title mt-1">{detail.name}</h1>
-              <p className="lr-lede mt-2">{detail.description}</p>
-              <p className="lr-meta mt-3">
-                Chair: {detail.chair.name ?? "Vacant"}
-                {detail.chair.isNpp ? " (NPP chair)" : ""} · Platform revision{" "}
-                {detail.platformRevision}
-                {detail.platformUpdatedAt ? (
-                  <>
-                    {" · updated "}
-                    <LocalTime value={detail.platformUpdatedAt} options={{ dateStyle: "medium" }} />
-                  </>
-                ) : null}
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-2 sm:items-end">
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  href={`/country/TER/parties/${detail.party.sequentialId}?tab=platform`}
-                  className="lr-btn lr-btn-sm"
-                >
-                  Party headquarters
-                </Link>
-                <Link href={caucusUrl} className="lr-btn lr-btn-sm">
-                  Caucus operations
-                </Link>
-              </div>
+        <InstitutionalHeader
+          kicker={`${detail.party.name} · ${detail.party.rule?.label ?? "Faction"}`}
+          title={detail.name}
+          lede={detail.description}
+          emblem="parties"
+          tabs={FACTIONS_NAV}
+          tabLabel="Factions and parties"
+          stats={[
+            { label: "Party", value: detail.party.name },
+            { label: "Chair", value: detail.chair.name ?? "Vacant" },
+            { label: "NPP members", value: detail.members.npps },
+            { label: "Party agreement", value: `${detail.agreementWithParty}%` },
+          ]}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/country/TER/parties/${detail.party.sequentialId}?tab=platform`}
+                className="lr-btn lr-btn-sm"
+              >
+                Party headquarters
+              </Link>
+              <Link href={caucusUrl} className="lr-btn lr-btn-sm">
+                Caucus operations
+              </Link>
               {detail.viewer.characterId ? (
                 detail.viewer.canJoin ? (
                   <button
@@ -150,11 +135,11 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
                     {busy ? "Working..." : "Leave faction"}
                   </button>
                 ) : detail.viewer.isMember ? (
-                  <span className="lr-meta">
+                  <span className="lr-meta text-xs text-white">
                     You are a member{detail.viewer.isChair ? " and the chair" : ""}.
                   </span>
                 ) : detail.viewer.isInParty ? (
-                  <span className="lr-meta">
+                  <span className="lr-meta text-xs text-white">
                     You already hold another faction membership in this party.
                   </span>
                 ) : (
@@ -171,20 +156,35 @@ export function FactionDetailClient({ initial }: { initial: FactionDetail }) {
                 </Link>
               )}
             </div>
-          </div>
-          {message ? (
-            <div className="mt-4 rounded-md border border-success/40 bg-success/10 px-3 py-2 text-sm text-success">
-              {message}
-            </div>
-          ) : null}
-          {error ? (
-            <div className="mt-4 rounded-md border border-error/40 bg-error/10 px-3 py-2 text-sm text-error">
-              {error}
-            </div>
-          ) : null}
-        </header>
+          }
+        />
 
-        <div className="lr-grid lr-grid-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <Link href="/factions" className="lr-link text-sm font-semibold">
+            Back to all factions
+          </Link>
+          <p className="lr-meta text-xs">
+            {detail.party.rule?.label ?? "Faction"} · Platform revision {detail.platformRevision}
+            {detail.platformUpdatedAt ? (
+              <>
+                {" · updated "}
+                <LocalTime value={detail.platformUpdatedAt} options={{ dateStyle: "medium" }} />
+              </>
+            ) : null}
+          </p>
+        </div>
+        {message ? (
+          <div className="lr-alert lr-alert-success mt-4" role="status">
+            {message}
+          </div>
+        ) : null}
+        {error ? (
+          <div className="lr-alert lr-alert-error mt-4" role="alert">
+            {error}
+          </div>
+        ) : null}
+
+        <div className="lr-grid lr-grid-4 mt-5">
           <div className="lr-stat">
             <p className="lr-label">Membership</p>
             <p className="lr-stat-value mt-1.5">{detail.members.npps}</p>

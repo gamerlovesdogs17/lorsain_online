@@ -99,6 +99,22 @@ export function ElectionHeader({
             </Link>
           </p>
         )}
+        {isTerenaPresidential ? (
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-body-sm">
+            <div>
+              <dt className="lr-label">Office</dt>
+              <dd className="mt-0.5 font-semibold">President of the Republic</dd>
+            </div>
+            <div>
+              <dt className="lr-label">Term</dt>
+              <dd className="mt-0.5 font-semibold">Five years</dd>
+            </div>
+            <div>
+              <dt className="lr-label">Ballot</dt>
+              <dd className="mt-0.5 font-semibold">National ranked-choice</dd>
+            </div>
+          </dl>
+        ) : null}
       </div>
       {election.myCharId && !localIsEnded && (
         <div className="shrink-0">

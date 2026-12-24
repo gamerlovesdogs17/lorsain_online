@@ -45,6 +45,20 @@ export default async function ExecutivePage() {
               label: "Current turn",
               value: initialModel?.currentTurn ?? gameState?.currentTurn ?? 0,
             },
+            {
+              label: "Ministries filled",
+              value: initialModel
+                ? `${initialModel.ministers.filter((seat) => seat.holderName).length} of ${initialModel.ministers.length}`
+                : "Unavailable",
+            },
+            {
+              label: "Regulations",
+              value: initialModel?.regulations.length ?? "Unavailable",
+            },
+            {
+              label: "Treaties",
+              value: initialModel?.treaties.length ?? "Unavailable",
+            },
           ]}
         />
         <ExecutiveClient initialModel={initialModel} embedded />

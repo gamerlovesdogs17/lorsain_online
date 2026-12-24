@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { justiceNomineePartyLabel, justicePartyLabel } from "@/lib/countries/ter/judicialDisplay";
@@ -73,8 +74,10 @@ type Roles = { president: boolean; assembly: boolean; justice: boolean; citizen:
 
 const label = (value: string) => value.replaceAll("_", " ");
 
-function seatById(seats: Seat[], index: number) {
-  return seats.find((seat) => seat.seatIndex === index);
+function vacancyText(reason: string | null): string {
+  if (!reason) return "Awaiting a presidential nomination and Assembly confirmation.";
+  const text = reason.replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function CourtClient({
@@ -118,6 +121,9 @@ export function CourtClient({
     );
   }
   const court = initialCourt;
+  const seated = court.seats.filter((seat) => seat.occupied).length;
+  const openCases = court.cases.filter((legalCase) => legalCase.status === "open").length;
+  const requiredSeats = terenaJusticeConfirmationSeats();
 
   async function post(key: string, body: Record<string, unknown>, success: string) {
     setBusy(key);
@@ -160,10 +166,35 @@ export function CourtClient({
           stats={[
             { label: "Turn", value: turn },
             { label: "Date", value: date },
+            { label: "Justices seated", value: `${seated} of ${court.seats.length}` },
             { label: "Vacancies", value: court.vacancies },
-            { label: "Cases", value: court.cases.length },
+            { label: "Open cases", value: openCases },
           ]}
         />
+
+        <section className="lr-card lr-card-pad mt-5" aria-label="Court session">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="lr-label">Session</p>
+              <h2 className="mt-1 text-xl font-semibold">Constitutional review in Terena</h2>
+              <p className="lr-meta mt-1 max-w-3xl">
+                The Court reviews bills, executive acts, provincial acts, emergency measures and
+                officials against the Constitution. A binding strike on a pending bill marks that
+                bill failed.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <span className="lr-status">
+                {seated} of {court.seats.length} seats filled
+              </span>
+              <span className="lr-status">
+                {court.nominations.length} pending confirmation
+                {court.nominations.length === 1 ? "" : "s"}
+              </span>
+              <span className="lr-status">{court.cases.length} cases on record</span>
+            </div>
+          </div>
+        </section>
 
         {notice ? (
           <div
@@ -176,7 +207,7 @@ export function CourtClient({
           </div>
         ) : null}
 
-        <nav className="mt-5 flex gap-2" aria-label="Court sections">
+        <nav className="mt-5 flex flex-wrap gap-2" aria-label="Court sections">
           {(
             [
               ["court", "Bench and appointments"],
@@ -197,361 +228,409 @@ export function CourtClient({
         </nav>
 
         {tab === "court" ? (
-          <div className="mt-6 grid gap-6">
-            <section>
-              <h2 className="text-lg font-semibold">The Bench</h2>
-              <p className="mt-1 text-sm text-[var(--lr-ink-muted)]">
-                The Constitution bars serving Justices from holding party membership. A party
-                recorded for a Justice is shown as former affiliation.
-              </p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {court.seats.map((seat) => (
-                  <article key={seat.seatIndex} className="lr-card p-4">
-                    <p className="text-xs uppercase tracking-wide text-[var(--lr-ink-muted)]">
-                      Seat {seat.seatIndex + 1}
-                      {seat.chief ? " · Chief Justice" : ""}
+          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="space-y-5">
+              <section className="lr-card lr-card-pad" aria-labelledby="bench-heading">
+                <div className="lr-row">
+                  <div>
+                    <h2 id="bench-heading" className="lr-section-title">
+                      The Bench
+                    </h2>
+                    <p className="lr-meta mt-1">
+                      The Constitution bars serving Justices from holding party membership. A party
+                      recorded for a Justice is shown as former affiliation.
                     </p>
-                    <h3 className="mt-1 font-semibold">
-                      {seat.occupied ? seat.holderName : "Vacant"}
-                    </h3>
-                    {seat.occupied ? (
-                      <dl className="mt-2 space-y-1 text-xs text-[var(--lr-ink-muted)]">
-                        <div>
-                          <dt className="inline">Political party: </dt>
-                          <dd className="inline">{justicePartyLabel(seat.party)}</dd>
-                        </div>
-                        <div>
-                          <dt className="inline">Appointed: </dt>
-                          <dd className="inline">{seat.appointedDate ?? "Not recorded"}</dd>
-                        </div>
-                        <div>
-                          <dt className="inline">Term ends: </dt>
-                          <dd className="inline">{seat.termEnds ?? "Not recorded"}</dd>
-                        </div>
-                      </dl>
-                    ) : (
-                      <p className="mt-2 text-xs text-[var(--lr-ink-muted)]">
-                        {seat.vacancyReason
-                          ? seat.vacancyReason
-                              .replace(/_/g, " ")
-                              .replace(/^./, (letter) => letter.toUpperCase())
-                          : "Awaiting a presidential nomination and Assembly confirmation."}
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </section>
+                  </div>
+                  <span className="lr-status shrink-0">{seated} seated</span>
+                </div>
+                <div className="lr-table-wrap mt-4">
+                  <table className="lr-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Seat</th>
+                        <th scope="col">Justice</th>
+                        <th scope="col">Affiliation</th>
+                        <th scope="col">Appointed</th>
+                        <th scope="col">Term ends</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {court.seats.map((seat) => (
+                        <tr key={seat.seatIndex}>
+                          <th scope="row">
+                            <span className="block font-medium">Seat {seat.seatIndex + 1}</span>
+                            {seat.chief ? (
+                              <span className="lr-status lr-status-accent mt-1">Chief Justice</span>
+                            ) : null}
+                          </th>
+                          <td>
+                            {seat.occupied ? (
+                              <span className="font-medium">{seat.holderName}</span>
+                            ) : (
+                              <>
+                                <span className="block font-medium text-[var(--lr-muted)]">
+                                  Vacant
+                                </span>
+                                <span className="mt-0.5 block max-w-64 text-xs text-[var(--lr-muted)]">
+                                  {vacancyText(seat.vacancyReason)}
+                                </span>
+                              </>
+                            )}
+                          </td>
+                          <td>{seat.occupied ? justicePartyLabel(seat.party) : "Not seated"}</td>
+                          <td className="tabular-nums">
+                            {seat.occupied
+                              ? (seat.appointedDate ?? "Not recorded")
+                              : "Not applicable"}
+                          </td>
+                          <td className="tabular-nums">
+                            {seat.occupied ? (seat.termEnds ?? "Not recorded") : "Not applicable"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
 
-            <section>
-              <h2 className="text-lg font-semibold">Pending confirmations</h2>
-              {court.nominations.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--lr-ink-muted)]">
-                  No nomination is awaiting Assembly confirmation.
-                </p>
-              ) : (
-                <div className="mt-3 grid gap-3">
-                  {court.nominations.map((nomination) => {
-                    const forSeats = Object.values(nomination.ballots)
-                      .filter((ballot) => ballot.vote === "for")
-                      .reduce((sum, ballot) => sum + ballot.seats, 0);
-                    const againstSeats = Object.values(nomination.ballots)
-                      .filter((ballot) => ballot.vote === "against")
-                      .reduce((sum, ballot) => sum + ballot.seats, 0);
-                    const required = terenaJusticeConfirmationSeats();
-                    return (
-                      <article key={nomination.id} className="lr-card p-4">
-                        <p className="text-xs uppercase tracking-wide text-[var(--lr-ink-muted)]">
-                          Seat {nomination.seatIndex + 1} · confirmation closes{" "}
-                          {nomination.closesDate}
-                        </p>
-                        <h3 className="mt-1 font-semibold">{nomination.nomineeName}</h3>
-                        <p className="text-sm text-[var(--lr-ink-muted)]">
-                          {justiceNomineePartyLabel(nomination.party)}
-                        </p>
-                        <p className="mt-1 text-xs text-[var(--lr-ink-muted)]">
-                          Confirmation requires {required} Assembly seats · For {forSeats} · Against{" "}
-                          {againstSeats}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {(
-                            [
-                              ["for", "Vote for"],
-                              ["against", "Vote against"],
-                              ["abstain", "Abstain"],
-                            ] as const
-                          ).map(([vote, text]) => (
+              <section className="lr-card lr-card-pad" aria-labelledby="confirmations-heading">
+                <div className="lr-row">
+                  <div>
+                    <h2 id="confirmations-heading" className="lr-section-title">
+                      Pending confirmations
+                    </h2>
+                    <p className="lr-meta mt-1">
+                      Confirmation requires {requiredSeats} Assembly seats. Members cast one ballot
+                      for each nomination.
+                    </p>
+                  </div>
+                  <span className="lr-status shrink-0">{court.nominations.length} pending</span>
+                </div>
+                {court.nominations.length === 0 ? (
+                  <p className="mt-3 text-sm text-[var(--lr-muted)]">
+                    No nomination is awaiting Assembly confirmation.
+                  </p>
+                ) : (
+                  <div className="mt-4 grid gap-4">
+                    {court.nominations.map((nomination) => {
+                      const forSeats = Object.values(nomination.ballots)
+                        .filter((ballot) => ballot.vote === "for")
+                        .reduce((sum, ballot) => sum + ballot.seats, 0);
+                      const againstSeats = Object.values(nomination.ballots)
+                        .filter((ballot) => ballot.vote === "against")
+                        .reduce((sum, ballot) => sum + ballot.seats, 0);
+                      const abstainSeats = Object.values(nomination.ballots)
+                        .filter((ballot) => ballot.vote === "abstain")
+                        .reduce((sum, ballot) => sum + ballot.seats, 0);
+                      const counted = forSeats + againstSeats + abstainSeats;
+                      const progress = Math.max(
+                        0,
+                        Math.min(100, counted > 0 ? (forSeats / counted) * 100 : 0)
+                      );
+                      return (
+                        <article
+                          key={nomination.id}
+                          className="rounded-[var(--lr-radius)] border border-[var(--lr-card-border)] p-4"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <p className="lr-label">
+                                Seat {nomination.seatIndex + 1} · confirmation closes{" "}
+                                {nomination.closesDate}
+                              </p>
+                              <h3 className="mt-1 text-lg font-semibold">
+                                {nomination.nomineeName}
+                              </h3>
+                              <p className="mt-0.5 text-sm text-[var(--lr-muted)]">
+                                {justiceNomineePartyLabel(nomination.party)}
+                              </p>
+                            </div>
+                            <span className="lr-status shrink-0">{label(nomination.status)}</span>
+                          </div>
+                          <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
+                            <div>
+                              <dt className="text-xs text-[var(--lr-muted)]">For</dt>
+                              <dd className="text-xl font-semibold tabular-nums">{forSeats}</dd>
+                            </div>
+                            <div>
+                              <dt className="text-xs text-[var(--lr-muted)]">Against</dt>
+                              <dd className="text-xl font-semibold tabular-nums">{againstSeats}</dd>
+                            </div>
+                            <div>
+                              <dt className="text-xs text-[var(--lr-muted)]">Required</dt>
+                              <dd className="text-xl font-semibold tabular-nums">
+                                {requiredSeats}
+                              </dd>
+                            </div>
+                          </dl>
+                          <div
+                            className="lr-bar-track mt-2"
+                            role="img"
+                            aria-label={`${forSeats} seats for, ${againstSeats} against, ${abstainSeats} abstaining`}
+                          >
+                            <div className="lr-bar-fill" style={{ width: `${progress}%` }} />
+                          </div>
+                          <p className="lr-meta mt-1.5 text-xs">
+                            {counted} of {requiredSeats} required seats recorded · Abstaining{" "}
+                            {abstainSeats}
+                          </p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {(
+                              [
+                                ["for", "Vote for"],
+                                ["against", "Vote against"],
+                                ["abstain", "Abstain"],
+                              ] as const
+                            ).map(([vote, text]) => (
+                              <button
+                                key={vote}
+                                type="button"
+                                className="lr-btn lr-btn-sm"
+                                disabled={busy !== null}
+                                onClick={() =>
+                                  post(
+                                    `confirm-${nomination.id}-${vote}`,
+                                    {
+                                      action: "confirmation_vote",
+                                      nominationId: nomination.id,
+                                      vote,
+                                    },
+                                    "Your confirmation ballot was recorded."
+                                  )
+                                }
+                              >
+                                {text}
+                              </button>
+                            ))}
                             <button
-                              key={vote}
                               type="button"
-                              className="lr-btn lr-btn-sm"
+                              className="lr-btn lr-btn-sm lr-btn-primary"
                               disabled={busy !== null}
                               onClick={() =>
                                 post(
-                                  `confirm-${nomination.id}-${vote}`,
-                                  {
-                                    action: "confirmation_vote",
-                                    nominationId: nomination.id,
-                                    vote,
-                                  },
-                                  "Your confirmation ballot was recorded."
+                                  `resolve-${nomination.id}`,
+                                  { action: "resolve_confirmation", nominationId: nomination.id },
+                                  "The confirmation ballot was resolved."
                                 )
                               }
                             >
-                              {text}
+                              Resolve at close
                             </button>
-                          ))}
-                          <button
-                            type="button"
-                            className="lr-btn lr-btn-sm lr-btn-primary"
-                            disabled={busy !== null}
-                            onClick={() =>
-                              post(
-                                `resolve-${nomination.id}`,
-                                { action: "resolve_confirmation", nominationId: nomination.id },
-                                "The confirmation ballot was resolved."
-                              )
-                            }
-                          >
-                            Resolve at close
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold">Nominate a Justice</h2>
-              <p className="mt-1 text-sm text-[var(--lr-ink-muted)]">
-                The sitting President nominates a legal professional with no party membership and no
-                incompatible office. The Assembly must then confirm by three fifths of its seats.
-              </p>
-              {!signedIn ? (
-                <p className="mt-2 text-sm text-[var(--lr-ink-muted)]">Sign in to act.</p>
-              ) : !roles.president ? (
-                <p className="mt-2 text-sm text-[var(--lr-ink-muted)]">
-                  Only the sitting President may submit a nomination.
-                </p>
-              ) : (
-                <form
-                  className="mt-3 grid gap-3 sm:grid-cols-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void post(
-                      "nominate",
-                      {
-                        action: "nominate",
-                        seatIndex: Number(seatIndex),
-                        nomineeKind,
-                        nomineeId,
-                      },
-                      "Nomination submitted for Assembly confirmation."
-                    );
-                  }}
-                >
-                  <label className="text-sm">
-                    <span className="block font-medium">Vacant or open seat</span>
-                    <select
-                      className="lr-input mt-1 w-full"
-                      value={seatIndex}
-                      onChange={(event) => setSeatIndex(event.target.value)}
-                    >
-                      {court.seats.map((seat) => (
-                        <option key={seat.seatIndex} value={seat.seatIndex}>
-                          Seat {seat.seatIndex + 1}
-                          {seat.chief ? " (Chief Justice)" : ""} —{" "}
-                          {seat.occupied ? "occupied" : "vacant"}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="text-sm">
-                    <span className="block font-medium">Nominee type</span>
-                    <select
-                      className="lr-input mt-1 w-full"
-                      value={nomineeKind}
-                      onChange={(event) => setNomineeKind(event.target.value as "npp" | "player")}
-                    >
-                      <option value="player">Player character</option>
-                      <option value="npp">NPC political figure</option>
-                    </select>
-                  </label>
-                  <label className="text-sm sm:col-span-2">
-                    <span className="block font-medium">Nominee record id</span>
-                    <input
-                      className="lr-input mt-1 w-full"
-                      required
-                      pattern="[a-fA-F0-9]{24}"
-                      value={nomineeId}
-                      onChange={(event) => setNomineeId(event.target.value)}
-                      placeholder="24-character character or NPC id"
-                    />
-                  </label>
-                  <div className="sm:col-span-2">
-                    <button
-                      className="lr-btn lr-btn-primary"
-                      disabled={busy !== null}
-                      type="submit"
-                    >
-                      Submit nomination
-                    </button>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
-                </form>
-              )}
-            </section>
+                )}
+              </section>
+            </div>
+
+            <aside className="space-y-5">
+              <section className="lr-card lr-card-pad" aria-labelledby="court-facts-heading">
+                <h2 id="court-facts-heading" className="lr-section-title">
+                  Court at a glance
+                </h2>
+                <dl className="mt-3 text-sm">
+                  <div className="lr-kv">
+                    <dt>Seats on the Court</dt>
+                    <dd>{court.seats.length}</dd>
+                  </div>
+                  <div className="lr-kv">
+                    <dt>Justices seated</dt>
+                    <dd>{seated}</dd>
+                  </div>
+                  <div className="lr-kv">
+                    <dt>Vacancies</dt>
+                    <dd>{court.vacancies}</dd>
+                  </div>
+                  <div className="lr-kv">
+                    <dt>Confirmation threshold</dt>
+                    <dd>{requiredSeats} Assembly seats</dd>
+                  </div>
+                  <div className="lr-kv">
+                    <dt>Open cases</dt>
+                    <dd>{openCases}</dd>
+                  </div>
+                  <div className="lr-kv">
+                    <dt>Cases on record</dt>
+                    <dd>{court.cases.length}</dd>
+                  </div>
+                </dl>
+                <p className="mt-3 text-xs leading-relaxed text-[var(--lr-muted)]">
+                  Justices serve one non-renewable term. They hear constitutional review, competence
+                  disputes, emergency review and impeachment cases under the Constitution.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href="/constitution" className="lr-btn lr-btn-sm">
+                    Constitution
+                  </Link>
+                  <Link href="/assembly/accountability" className="lr-btn lr-btn-sm">
+                    Accountability
+                  </Link>
+                </div>
+              </section>
+
+              <section className="lr-card lr-card-pad" aria-labelledby="nominate-heading">
+                <h2 id="nominate-heading" className="lr-section-title">
+                  Nominate a Justice
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                  The sitting President nominates a legal professional with no party membership and
+                  no incompatible office. The Assembly must then confirm by three fifths of its
+                  seats.
+                </p>
+                {!signedIn ? (
+                  <p className="mt-3 text-sm text-[var(--lr-muted)]">
+                    <Link href="/login" className="lr-link font-medium">
+                      Sign in
+                    </Link>{" "}
+                    to act.
+                  </p>
+                ) : !roles.president ? (
+                  <p className="mt-3 text-sm text-[var(--lr-muted)]">
+                    Only the sitting President may submit a nomination.
+                  </p>
+                ) : (
+                  <form
+                    className="mt-4 grid gap-3"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void post(
+                        "nominate",
+                        {
+                          action: "nominate",
+                          seatIndex: Number(seatIndex),
+                          nomineeKind,
+                          nomineeId,
+                        },
+                        "Nomination submitted for Assembly confirmation."
+                      );
+                    }}
+                  >
+                    <label className="text-sm">
+                      <span className="block font-medium">Vacant or open seat</span>
+                      <select
+                        className="lr-input mt-1 w-full"
+                        value={seatIndex}
+                        onChange={(event) => setSeatIndex(event.target.value)}
+                      >
+                        {court.seats.map((seat) => (
+                          <option key={seat.seatIndex} value={seat.seatIndex}>
+                            Seat {seat.seatIndex + 1}
+                            {seat.chief ? " (Chief Justice)" : ""};{" "}
+                            {seat.occupied ? "occupied" : "vacant"}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-sm">
+                      <span className="block font-medium">Nominee type</span>
+                      <select
+                        className="lr-input mt-1 w-full"
+                        value={nomineeKind}
+                        onChange={(event) => setNomineeKind(event.target.value as "npp" | "player")}
+                      >
+                        <option value="player">Player character</option>
+                        <option value="npp">NPC political figure</option>
+                      </select>
+                    </label>
+                    <label className="text-sm">
+                      <span className="block font-medium">Nominee record id</span>
+                      <input
+                        className="lr-input mt-1 w-full"
+                        required
+                        pattern="[a-fA-F0-9]{24}"
+                        value={nomineeId}
+                        onChange={(event) => setNomineeId(event.target.value)}
+                        placeholder="24-character character or NPC id"
+                      />
+                    </label>
+                    <div>
+                      <button
+                        className="lr-btn lr-btn-primary w-full"
+                        disabled={busy !== null}
+                        type="submit"
+                      >
+                        Submit nomination
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+            </aside>
           </div>
         ) : null}
 
         {tab === "cases" ? (
-          <div className="mt-6 grid gap-6">
-            <section>
-              <h2 className="text-lg font-semibold">File a constitutional case</h2>
-              <p className="mt-1 text-sm text-[var(--lr-ink-muted)]">
-                Challenging a bill can stop its progress: a binding strike marks a pending bill
-                failed. The operative judicial-review mode decides whether the ruling binds,
-                advises, or reaches only manifest breaches.
-              </p>
-              {!signedIn ? (
-                <p className="mt-2 text-sm text-[var(--lr-ink-muted)]">Sign in to file a case.</p>
-              ) : !roles.citizen ? (
-                <p className="mt-2 text-sm text-[var(--lr-ink-muted)]">
-                  Only a Terenan character may file a case.
-                </p>
-              ) : (
-                <form
-                  className="mt-3 grid gap-3 sm:grid-cols-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void post(
-                      "file_case",
-                      {
-                        action: "file_case",
-                        title: caseTitle,
-                        kind: caseKind,
-                        ground: caseGround,
-                        challengedType,
-                        challengedId: challengedId || undefined,
-                        question,
-                      },
-                      "The constitutional case was filed."
-                    );
-                  }}
-                >
-                  <label className="text-sm sm:col-span-2">
-                    <span className="block font-medium">Case title</span>
-                    <input
-                      className="lr-input mt-1 w-full"
-                      required
-                      minLength={4}
-                      value={caseTitle}
-                      onChange={(event) => setCaseTitle(event.target.value)}
-                    />
-                  </label>
-                  <label className="text-sm">
-                    <span className="block font-medium">Case type</span>
-                    <select
-                      className="lr-input mt-1 w-full"
-                      value={caseKind}
-                      onChange={(event) => setCaseKind(event.target.value)}
-                    >
-                      <option value="constitutional_review">Constitutional review</option>
-                      <option value="competence_dispute">Competence dispute</option>
-                      <option value="emergency_review">Emergency review</option>
-                      <option value="impeachment">Impeachment</option>
-                    </select>
-                  </label>
-                  <label className="text-sm">
-                    <span className="block font-medium">Ground</span>
-                    <select
-                      className="lr-input mt-1 w-full"
-                      value={caseGround}
-                      onChange={(event) => setCaseGround(event.target.value)}
-                    >
-                      <option value="proportionality">Proportionality</option>
-                      <option value="manifest">Manifest breach</option>
-                      <option value="competence">Competence</option>
-                      <option value="procedure">Procedure</option>
-                    </select>
-                  </label>
-                  <label className="text-sm">
-                    <span className="block font-medium">Challenged act type</span>
-                    <select
-                      className="lr-input mt-1 w-full"
-                      value={challengedType}
-                      onChange={(event) => setChallengedType(event.target.value)}
-                    >
-                      <option value="bill">Bill</option>
-                      <option value="executive_act">Executive act</option>
-                      <option value="provincial_act">Provincial act</option>
-                      <option value="emergency">Emergency</option>
-                      <option value="official">Official</option>
-                    </select>
-                  </label>
-                  <label className="text-sm">
-                    <span className="block font-medium">Challenged record id (optional)</span>
-                    <input
-                      className="lr-input mt-1 w-full"
-                      value={challengedId}
-                      onChange={(event) => setChallengedId(event.target.value)}
-                    />
-                  </label>
-                  <label className="text-sm sm:col-span-2">
-                    <span className="block font-medium">Constitutional question</span>
-                    <textarea
-                      className="lr-input mt-1 min-h-20 w-full"
-                      required
-                      minLength={8}
-                      value={question}
-                      onChange={(event) => setQuestion(event.target.value)}
-                    />
-                  </label>
-                  <div className="sm:col-span-2">
-                    <button
-                      className="lr-btn lr-btn-primary"
-                      disabled={busy !== null}
-                      type="submit"
-                    >
-                      File case
-                    </button>
-                  </div>
-                </form>
-              )}
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold">Docket</h2>
+          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <section className="lr-card lr-card-pad" aria-labelledby="docket-heading">
+              <div className="lr-row">
+                <div>
+                  <h2 id="docket-heading" className="lr-section-title">
+                    Docket
+                  </h2>
+                  <p className="lr-meta mt-1">
+                    Open and decided constitutional cases. Seated NPC Justices cast votes from the
+                    case record during the turn; the Court rules once every seated Justice has
+                    voted.
+                  </p>
+                </div>
+                <span className="lr-status shrink-0">{court.cases.length} cases</span>
+              </div>
               {court.cases.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--lr-ink-muted)]">
-                  No constitutional case has been filed.
-                </p>
+                <div className="lr-empty mt-4">No constitutional case has been filed.</div>
               ) : (
-                <div className="mt-3 grid gap-3">
+                <div className="mt-4 grid gap-4">
                   {[...court.cases].reverse().map((legalCase) => {
                     const votes = Object.values(legalCase.votes);
                     const strike = votes.filter((vote) => vote.vote === "strike").length;
                     const uphold = votes.filter((vote) => vote.vote === "uphold").length;
+                    const recuse = votes.filter((vote) => vote.vote === "recuse").length;
                     return (
-                      <article key={legalCase.id} className="lr-card p-4">
-                        <p className="text-xs uppercase tracking-wide text-[var(--lr-ink-muted)]">
-                          {label(legalCase.kind)} · {label(legalCase.ground)} ·{" "}
-                          {legalCase.challengedType}
-                          {legalCase.challengedId ? ` ${legalCase.challengedId}` : ""} · filed turn{" "}
-                          {legalCase.openedTurn}
-                        </p>
-                        <h3 className="mt-1 font-semibold">{legalCase.title}</h3>
-                        <p className="mt-1 text-sm">{legalCase.question}</p>
-                        <p className="mt-2 text-xs text-[var(--lr-ink-muted)]">
-                          Filed by {legalCase.filedBy} · Status: {legalCase.status} · Votes: strike{" "}
-                          {strike}, uphold {uphold}
-                          {legalCase.outcome
-                            ? ` · Ruling: ${label(legalCase.outcome.decision)} (${legalCase.outcome.binding ? "binding" : "advisory"})`
-                            : ""}
-                        </p>
+                      <article
+                        key={legalCase.id}
+                        className="rounded-[var(--lr-radius)] border border-[var(--lr-card-border)] p-4"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <p className="lr-label">
+                              {label(legalCase.kind)} · {label(legalCase.ground)} ·{" "}
+                              {label(legalCase.challengedType)}
+                              {legalCase.challengedId ? ` ${legalCase.challengedId}` : ""}
+                            </p>
+                            <h3 className="mt-1 text-lg font-semibold">{legalCase.title}</h3>
+                          </div>
+                          <span className="lr-status shrink-0">{label(legalCase.status)}</span>
+                        </div>
+                        <p className="mt-2 text-sm">{legalCase.question}</p>
+                        <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                          <div>
+                            <dt className="text-[var(--lr-muted)]">Filed by</dt>
+                            <dd className="mt-0.5 font-medium">{legalCase.filedBy}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-[var(--lr-muted)]">Filed</dt>
+                            <dd className="mt-0.5 font-medium tabular-nums">
+                              Turn {legalCase.openedTurn} · {legalCase.openedDate}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[var(--lr-muted)]">Votes</dt>
+                            <dd className="mt-0.5 font-medium tabular-nums">
+                              Strike {strike} · Uphold {uphold} · Recuse {recuse}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[var(--lr-muted)]">Ruling</dt>
+                            <dd className="mt-0.5 font-medium">
+                              {legalCase.outcome
+                                ? `${label(legalCase.outcome.decision)} (${legalCase.outcome.binding ? "binding" : "advisory"})`
+                                : "Pending"}
+                            </dd>
+                          </div>
+                        </dl>
                         {legalCase.outcome?.reason ? (
-                          <p className="mt-1 text-sm">{legalCase.outcome.reason}</p>
+                          <p className="mt-2 text-sm">{legalCase.outcome.reason}</p>
                         ) : null}
                         {legalCase.status === "open" && signedIn ? (
                           <div className="mt-3 flex flex-wrap gap-2">
@@ -599,38 +678,181 @@ export function CourtClient({
                   })}
                 </div>
               )}
-              <p className="mt-3 text-xs text-[var(--lr-ink-muted)]">
-                Seated NPC Justices cast their votes from the case record during the native turn;
-                the Court rules once every seated Justice has voted.
-              </p>
             </section>
+
+            <aside>
+              <section className="lr-card lr-card-pad" aria-labelledby="file-case-heading">
+                <h2 id="file-case-heading" className="lr-section-title">
+                  File a constitutional case
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                  Challenging a bill can stop its progress: a binding strike marks a pending bill
+                  failed. The operative judicial-review mode decides whether the ruling binds,
+                  advises, or reaches only manifest breaches.
+                </p>
+                {!signedIn ? (
+                  <p className="mt-3 text-sm text-[var(--lr-muted)]">
+                    <Link href="/login" className="lr-link font-medium">
+                      Sign in
+                    </Link>{" "}
+                    to file a case.
+                  </p>
+                ) : !roles.citizen ? (
+                  <p className="mt-3 text-sm text-[var(--lr-muted)]">
+                    Only a Terenan character may file a case.
+                  </p>
+                ) : (
+                  <form
+                    className="mt-4 grid gap-3"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void post(
+                        "file_case",
+                        {
+                          action: "file_case",
+                          title: caseTitle,
+                          kind: caseKind,
+                          ground: caseGround,
+                          challengedType,
+                          challengedId: challengedId || undefined,
+                          question,
+                        },
+                        "The constitutional case was filed."
+                      );
+                    }}
+                  >
+                    <label className="text-sm">
+                      <span className="block font-medium">Case title</span>
+                      <input
+                        className="lr-input mt-1 w-full"
+                        required
+                        minLength={4}
+                        value={caseTitle}
+                        onChange={(event) => setCaseTitle(event.target.value)}
+                      />
+                    </label>
+                    <label className="text-sm">
+                      <span className="block font-medium">Case type</span>
+                      <select
+                        className="lr-input mt-1 w-full"
+                        value={caseKind}
+                        onChange={(event) => setCaseKind(event.target.value)}
+                      >
+                        <option value="constitutional_review">Constitutional review</option>
+                        <option value="competence_dispute">Competence dispute</option>
+                        <option value="emergency_review">Emergency review</option>
+                        <option value="impeachment">Impeachment</option>
+                      </select>
+                    </label>
+                    <label className="text-sm">
+                      <span className="block font-medium">Ground</span>
+                      <select
+                        className="lr-input mt-1 w-full"
+                        value={caseGround}
+                        onChange={(event) => setCaseGround(event.target.value)}
+                      >
+                        <option value="proportionality">Proportionality</option>
+                        <option value="manifest">Manifest breach</option>
+                        <option value="competence">Competence</option>
+                        <option value="procedure">Procedure</option>
+                      </select>
+                    </label>
+                    <label className="text-sm">
+                      <span className="block font-medium">Challenged act type</span>
+                      <select
+                        className="lr-input mt-1 w-full"
+                        value={challengedType}
+                        onChange={(event) => setChallengedType(event.target.value)}
+                      >
+                        <option value="bill">Bill</option>
+                        <option value="executive_act">Executive act</option>
+                        <option value="provincial_act">Provincial act</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="official">Official</option>
+                      </select>
+                    </label>
+                    <label className="text-sm">
+                      <span className="block font-medium">Challenged record id (optional)</span>
+                      <input
+                        className="lr-input mt-1 w-full"
+                        value={challengedId}
+                        onChange={(event) => setChallengedId(event.target.value)}
+                      />
+                    </label>
+                    <label className="text-sm">
+                      <span className="block font-medium">Constitutional question</span>
+                      <textarea
+                        className="lr-input mt-1 min-h-24 w-full"
+                        required
+                        minLength={8}
+                        value={question}
+                        onChange={(event) => setQuestion(event.target.value)}
+                      />
+                    </label>
+                    <div>
+                      <button
+                        className="lr-btn lr-btn-primary w-full"
+                        disabled={busy !== null}
+                        type="submit"
+                      >
+                        File case
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+            </aside>
           </div>
         ) : null}
 
         {tab === "history" ? (
-          <section className="mt-6">
-            <h2 className="text-lg font-semibold">Court history</h2>
+          <section className="lr-card lr-card-pad mt-5" aria-labelledby="history-heading">
+            <div className="lr-row">
+              <div>
+                <h2 id="history-heading" className="lr-section-title">
+                  Court history
+                </h2>
+                <p className="lr-meta mt-1">
+                  Appointments, confirmations and rulings recorded by the Court.
+                </p>
+              </div>
+              <span className="lr-status shrink-0">{court.history.length} entries</span>
+            </div>
             {court.history.length === 0 ? (
-              <p className="mt-2 text-sm text-[var(--lr-ink-muted)]">
-                The Court has no recorded history yet.
-              </p>
+              <div className="lr-empty mt-4">The Court has no recorded history yet.</div>
             ) : (
-              <ol className="mt-3 grid gap-2">
-                {[...court.history].reverse().map((entry) => (
-                  <li key={entry.id} className="lr-card p-3 text-sm">
-                    <span className="text-xs text-[var(--lr-ink-muted)]">
-                      Turn {entry.turn} · {entry.date} · {label(entry.kind)}
-                      {entry.seatIndex != null ? ` · seat ${Number(entry.seatIndex) + 1}` : ""}
-                    </span>
-                    <p className="mt-1">{entry.summary}</p>
-                  </li>
-                ))}
-              </ol>
+              <div className="lr-table-wrap mt-4">
+                <table className="lr-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Turn</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Event</th>
+                      <th scope="col">Seat</th>
+                      <th scope="col">Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...court.history].reverse().map((entry) => (
+                      <tr key={entry.id}>
+                        <td className="tabular-nums">{entry.turn}</td>
+                        <td className="whitespace-nowrap tabular-nums">{entry.date}</td>
+                        <td>{label(entry.kind)}</td>
+                        <td className="tabular-nums">
+                          {entry.seatIndex != null ? entry.seatIndex + 1 : "Not applicable"}
+                        </td>
+                        <td>{entry.summary}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
         ) : null}
-        <p className="mt-6 text-xs text-[var(--lr-ink-muted)]">
-          {seatById(court.seats, 0)?.seatTitle ? "Chief Justice presides over the Court." : ""}
+        <p className="mt-5 text-xs text-[var(--lr-ink-muted)]">
+          The Chief Justice presides over the Court. Seated Justices serve one non-renewable term
+          and hear cases under the operative Constitution.
         </p>
       </div>
     </div>

@@ -86,6 +86,8 @@ import { CeoCorporationCard } from "@/app/profile/components/CeoCorporationCard"
 import { isForexEnabled } from "@/lib/currency/featureFlag";
 import { CharacterStatsPanel } from "@/app/profile/components/CharacterStatsPanel";
 import { getTotalPersonalLiquidWealth, getHomeCurrency } from "@/lib/currency/characterFunds";
+import { formatLorsainCompact } from "@/lib/currency/lorsainCurrency";
+import { formatPercent, formatScore } from "@/lib/ui/numbers";
 import { LocWalletStrip } from "@/components/forex/LocWalletStrip";
 import { getFinancialData } from "@/lib/character/financialData";
 import { unionContributionIncomePerTurn } from "@/lib/unions/unionContributionIncome";
@@ -666,6 +668,39 @@ export default async function CharacterPage({ params }: PageProps) {
               }
               bioHidden={viewerHasBlocked}
             />
+            <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <div className="lr-stat">
+                <dt className="lr-label">Actions</dt>
+                <dd className="lr-stat-value mt-1">{character.actions}</dd>
+                <dd className="lr-meta mt-1 text-xs">{totalActionsPerTurn} per turn base</dd>
+              </div>
+              <div className="lr-stat">
+                <dt className="lr-label">Political influence</dt>
+                <dd className="lr-stat-value mt-1">{formatScore(influence, 1)}</dd>
+                <dd className="lr-meta mt-1 text-xs">
+                  {formatScore(nationalInfluence, 1)} national
+                </dd>
+              </div>
+              <div className="lr-stat">
+                <dt className="lr-label">Favorability</dt>
+                <dd className="lr-stat-value mt-1">{formatPercent(favorability, 0)}</dd>
+                <dd className="lr-meta mt-1 text-xs">{formatPercent(infamy, 0)} infamy</dd>
+              </div>
+              <div className="lr-stat">
+                <dt className="lr-label">Campaign funds</dt>
+                <dd className="lr-stat-value mt-1 tabular-nums">
+                  {formatLorsainCompact(
+                    character.currencyBalances?.campaign ?? character.funds ?? 0
+                  )}
+                </dd>
+                <dd className="lr-meta mt-1 text-xs">Separate from personal wealth</dd>
+              </div>
+              <div className="lr-stat">
+                <dt className="lr-label">Offices held</dt>
+                <dd className="lr-stat-value mt-1">{officesHeld.size}</dd>
+                <dd className="lr-meta mt-1 text-xs">{electionWins} election wins</dd>
+              </div>
+            </dl>
           </>
         }
         notices={

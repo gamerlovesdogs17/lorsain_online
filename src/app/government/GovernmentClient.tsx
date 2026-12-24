@@ -48,63 +48,14 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-function PersonCard({
-  role,
-  holder,
-  href,
-}: {
-  role: string;
-  holder?: Holder | null;
-  href?: string;
-}) {
-  const body = (
-    <div className="flex items-start gap-4">
-      {holder?.avatarUrl ? (
-        <Image
-          src={holder.avatarUrl}
-          alt=""
-          width={60}
-          height={60}
-          unoptimized
-          className="h-15 w-15 shrink-0 rounded border border-[var(--lr-divider)] object-cover"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex h-15 w-15 shrink-0 items-center justify-center rounded border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] text-xl font-semibold text-[var(--lr-muted)]"
-        >
-          {(holder?.characterName ?? "V").slice(0, 1)}
-        </div>
-      )}
-      <div className="min-w-0">
-        <p className="lr-label">{role}</p>
-        <p className="mt-1 text-[1.3rem] font-semibold leading-tight">
-          {holder?.characterName ?? "Vacant"}
-        </p>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--lr-muted)]">
-          {holder?.partyName ? (
-            <>
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full"
-                style={{ background: holder.partyColor ?? "#777777" }}
-              />
-              {holder.partyName}
-            </>
-          ) : (
-            "No seated holder"
-          )}
-          {holder?.isActing ? <span className="lr-status lr-status-warning">Acting</span> : null}
-        </p>
-      </div>
-    </div>
-  );
-  return href ? (
-    <Link href={href} className="block rounded hover:opacity-90">
-      {body}
-    </Link>
-  ) : (
-    body
+function Initials({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] text-sm font-semibold text-[var(--lr-muted)]"
+    >
+      {name.slice(0, 1)}
+    </span>
   );
 }
 
@@ -126,10 +77,12 @@ export function GovernmentClient() {
   }, []);
 
   const exec = executive.status === "ready" ? executive.data : null;
+  const president = exec?.president ?? null;
   const positions = [...(cabinet.status === "ready" ? (cabinet.data?.positions ?? []) : [])].sort(
     (a, b) => (a.order ?? 0) - (b.order ?? 0)
   );
   const filled = positions.filter((position) => position.member).length;
+  const vacant = positions.length - filled;
 
   return (
     <div className="lr-page">
@@ -144,69 +97,160 @@ export function GovernmentClient() {
           stats={[
             {
               label: "President",
-              value: exec?.president?.characterName ?? "Not recorded",
+              value: president?.characterName ?? "Not recorded",
             },
             {
               label: "Portfolios filled",
               value: cabinet.status === "ready" ? `${filled} of ${positions.length}` : "Loading",
             },
+            {
+              label: "Vacant portfolios",
+              value: cabinet.status === "ready" ? vacant : "Loading",
+            },
+            { label: "Next in succession", value: "Speaker of the Assembly" },
           ]}
           actions={
-            <Link href="/budget" className="lr-btn lr-btn-sm">
-              Federal budget
+            <Link href="/government/executive" className="lr-btn lr-btn-sm">
+              Executive powers
             </Link>
           }
         />
 
         {executive.status === "error" ? (
-          <div className="lr-alert lr-alert-error mb-5">
+          <div className="lr-alert lr-alert-error mt-4">
             The executive record could not be loaded. Reload the page to try again.
           </div>
         ) : null}
 
-        <section className="lr-grid lr-grid-2">
+        <section className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="lr-card lr-card-pad lr-card-rule">
-            <PersonCard
-              role="President of the Republic"
-              holder={exec?.president}
-              href={
-                exec?.president?.characterId
-                  ? `/character/${exec.president.characterId}`
-                  : "/government"
-              }
-            />
-            <p className="mt-4 border-t border-[var(--lr-divider)] pt-3 text-xs leading-relaxed text-[var(--lr-muted)]">
-              Elected nationally for a five-year term. Appoints ministers, directs the executive
-              administration and serves as commander in chief under the Constitution.
-            </p>
+            <div className="flex flex-wrap items-start gap-5">
+              {president?.avatarUrl ? (
+                <Image
+                  src={president.avatarUrl}
+                  alt=""
+                  width={96}
+                  height={96}
+                  unoptimized
+                  className="h-24 w-24 shrink-0 rounded border border-[var(--lr-divider)] object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex h-24 w-24 shrink-0 items-center justify-center rounded border border-[var(--lr-divider)] bg-[var(--lr-surface-subtle)] text-3xl font-semibold text-[var(--lr-muted)]"
+                >
+                  {(president?.characterName ?? "V").slice(0, 1)}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="lr-label">President of the Republic</p>
+                <h2 className="mt-1 text-2xl font-semibold leading-tight">
+                  {president?.characterId ? (
+                    <Link
+                      href={`/character/${president.characterId}`}
+                      className="hover:text-[var(--lr-accent-ink)]"
+                    >
+                      {president.characterName}
+                    </Link>
+                  ) : (
+                    (president?.characterName ?? "Office not recorded")
+                  )}
+                </h2>
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--lr-muted)]">
+                  {president?.partyName ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full"
+                        style={{ background: president.partyColor ?? "#777777" }}
+                      />
+                      {president.partyName}
+                    </>
+                  ) : (
+                    "No seated holder"
+                  )}
+                  {president?.isActing ? (
+                    <span className="lr-status lr-status-warning">Acting</span>
+                  ) : null}
+                </p>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--lr-muted)]">
+                  Elected nationally for a five-year term. Appoints ministers, directs the executive
+                  administration and serves as commander in chief under the Constitution.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href="/government/executive" className="lr-btn lr-btn-primary lr-btn-sm">
+                    Executive powers
+                  </Link>
+                  <Link href="/assembly/accountability" className="lr-btn lr-btn-sm">
+                    Accountability
+                  </Link>
+                  <Link href="/elections" className="lr-btn lr-btn-sm">
+                    Presidential elections
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="lr-card lr-card-pad lr-card-rule">
-            <p className="lr-label">Constitutional succession</p>
-            <p className="mt-2 text-[1.05rem] font-semibold leading-snug">
-              Speaker, then the senior ministers
-            </p>
-            <p className="mt-3 text-xs leading-relaxed text-[var(--lr-muted)]">
-              If the presidency becomes vacant, the Speaker of the National Assembly is next in
-              line, followed by the Ministers of Justice, Finance and Foreign Affairs. The
-              Constitution sets the order of succession.
-            </p>
-            <Link href="/constitution" className="lr-link mt-3 inline-block text-xs font-semibold">
-              Read the Constitution
-            </Link>
+
+          <div className="space-y-5">
+            <div className="lr-card lr-card-pad lr-card-rule">
+              <p className="lr-label">Constitutional succession</p>
+              <p className="mt-2 text-[1.05rem] font-semibold leading-snug">
+                Speaker, then the senior ministers
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--lr-muted)]">
+                If the presidency becomes vacant, the Speaker of the National Assembly is next in
+                line, followed by the Ministers of Justice, Finance and Foreign Affairs. The
+                Constitution sets the order of succession.
+              </p>
+              <Link
+                href="/constitution"
+                className="lr-link mt-3 inline-block text-xs font-semibold"
+              >
+                Read the Constitution
+              </Link>
+            </div>
+            <div className="lr-card lr-card-pad">
+              <p className="lr-label">Executive tools</p>
+              <div className="mt-3 grid gap-2">
+                <Link href="/government/executive" className="lr-directory-item !block">
+                  <strong>Regulations and treaties</strong>
+                  <span>Instruments issued by the President and ministers</span>
+                </Link>
+                <Link href="/budget" className="lr-directory-item !block">
+                  <strong>Federal budget</strong>
+                  <span>Appropriations and ministry spending</span>
+                </Link>
+                <Link href="/assembly/code" className="lr-directory-item !block">
+                  <strong>Terena Code</strong>
+                  <span>Laws in force and the records behind them</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="lr-card lr-card-pad mt-5">
+        <section className="lr-card lr-card-pad mt-5" aria-labelledby="cabinet-heading">
           <div className="lr-row">
             <div>
-              <h2 className="lr-section-title">The Cabinet</h2>
+              <h2 id="cabinet-heading" className="lr-section-title">
+                The Cabinet
+              </h2>
               <p className="lr-meta mt-1">
                 {cabinet.status === "loading"
                   ? "Loading the ministries..."
                   : cabinet.status === "error"
                     ? "Cabinet record unavailable"
-                    : `${filled} of ${positions.length} portfolios filled`}
+                    : `${filled} of ${positions.length} portfolios filled · ${vacant} vacant`}
               </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/assembly/accountability" className="lr-btn lr-btn-sm">
+                Ministerial censure
+              </Link>
+              <Link href="/budget" className="lr-btn lr-btn-sm">
+                Budget
+              </Link>
             </div>
           </div>
           {cabinet.status === "error" ? (
@@ -222,58 +266,112 @@ export function GovernmentClient() {
           ) : positions.length === 0 ? (
             <div className="lr-empty mt-4">No ministries are recorded for this government yet.</div>
           ) : (
-            <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {positions.map((position) => (
-                <div key={position.id} className="border-t border-[var(--lr-divider)] pt-3">
-                  <p className="lr-label">{position.group ?? "Ministry"}</p>
-                  <h3 className="mt-0.5 text-[0.98rem] font-semibold">{position.name}</h3>
-                  {position.member ? (
-                    <>
-                      <p className="mt-1 text-sm">
-                        {position.member.characterId ? (
-                          <Link
-                            href={`/character/${position.member.characterId}`}
-                            className="lr-link font-medium"
-                          >
-                            {position.member.characterName}
-                          </Link>
+            <div className="lr-table-wrap mt-4">
+              <table className="lr-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Ministry</th>
+                    <th scope="col">Portfolio</th>
+                    <th scope="col">Minister</th>
+                    <th scope="col">Party</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {positions.map((position) => (
+                    <tr key={position.id}>
+                      <td className="align-top">
+                        <span className="lr-label">{position.group ?? "Ministry"}</span>
+                      </td>
+                      <th scope="row" className="align-top">
+                        <Link
+                          href={`/country/ter/executive/cabinet/${position.id}/office`}
+                          className="font-semibold hover:text-[var(--lr-accent-ink)]"
+                        >
+                          {position.name}
+                        </Link>
+                      </th>
+                      <td className="align-top">
+                        {position.member ? (
+                          <span className="flex items-start gap-2.5">
+                            {position.member.avatarUrl ? (
+                              <Image
+                                src={position.member.avatarUrl}
+                                alt=""
+                                width={40}
+                                height={40}
+                                unoptimized
+                                className="h-10 w-10 shrink-0 rounded border border-[var(--lr-divider)] object-cover"
+                              />
+                            ) : (
+                              <Initials name={position.member.characterName ?? "V"} />
+                            )}
+                            <span className="min-w-0">
+                              {position.member.characterId ? (
+                                <Link
+                                  href={`/character/${position.member.characterId}`}
+                                  className="lr-link font-medium"
+                                >
+                                  {position.member.characterName}
+                                </Link>
+                              ) : (
+                                <span className="font-medium">{position.member.characterName}</span>
+                              )}
+                              {position.member.acting ? (
+                                <span className="mt-0.5 block text-xs text-[var(--lr-muted)]">
+                                  Acting minister
+                                </span>
+                              ) : null}
+                            </span>
+                          </span>
                         ) : (
-                          <span className="font-medium">{position.member.characterName}</span>
+                          <span className="text-[var(--lr-muted)]">Vacant</span>
                         )}
-                        {position.member.acting ? (
-                          <span className="ml-2 text-xs text-[var(--lr-muted)]">Acting</span>
-                        ) : null}
-                      </p>
-                      <p className="mt-0.5 flex items-center gap-2 text-xs text-[var(--lr-muted)]">
-                        {position.member.partyColor ? (
-                          <span
-                            aria-hidden="true"
-                            className="h-2 w-2 rounded-full"
-                            style={{ background: position.member.partyColor }}
-                          />
-                        ) : null}
-                        {position.member.partyName ?? "Independent"}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--lr-muted)]">
-                      Unfilled. A nominee must be appointed through the native executive process.
-                    </p>
-                  )}
-                  <Link
-                    href={`/country/ter/executive/cabinet/${position.id}/office`}
-                    className="lr-link mt-2 inline-block text-xs font-semibold"
-                  >
-                    Open ministry
-                  </Link>
-                </div>
-              ))}
+                      </td>
+                      <td className="align-top">
+                        {position.member ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--lr-muted)]">
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 shrink-0 rounded-full"
+                              style={{
+                                background: position.member.partyColor ?? "#777777",
+                              }}
+                            />
+                            {position.member.partyName ?? "Independent"}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-[var(--lr-muted)]">No appointment</span>
+                        )}
+                      </td>
+                      <td className="align-top">
+                        {position.member ? (
+                          <span className="lr-status lr-status-accent">Filled</span>
+                        ) : (
+                          <span className="lr-status">Vacant</span>
+                        )}
+                      </td>
+                      <td className="align-top text-right">
+                        <Link
+                          href={`/country/ter/executive/cabinet/${position.id}/office`}
+                          className="lr-link text-xs font-semibold"
+                        >
+                          Open ministry
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </section>
 
-        <section className="lr-card lr-card-pad mt-5">
-          <h2 className="lr-section-title">How the Republic is governed</h2>
+        <section className="lr-card lr-card-pad mt-5" aria-labelledby="governance-heading">
+          <h2 id="governance-heading" className="lr-section-title">
+            How the Republic is governed
+          </h2>
           <div className="lr-grid lr-grid-3 mt-4">
             <div className="border-t border-[var(--lr-divider)] pt-3">
               <h3 className="text-[1.02rem] font-semibold">The Presidency</h3>
@@ -282,17 +380,17 @@ export function GovernmentClient() {
                 leads the federal government from Valen.
               </p>
               <Link
-                href="/country/ter/executive"
+                href="/government/executive"
                 className="lr-link mt-2 inline-block text-xs font-semibold"
               >
-                Office of the President
+                Executive powers
               </Link>
             </div>
             <div className="border-t border-[var(--lr-divider)] pt-3">
               <h3 className="text-[1.02rem] font-semibold">The National Assembly</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
                 420 members elected by single transferable vote across 48 districts. Writes the
-                statute book and authorizes supply.
+                statute book, authorizes supply and reviews the executive.
               </p>
               <Link href="/assembly" className="lr-link mt-2 inline-block text-xs font-semibold">
                 Open the chamber

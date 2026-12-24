@@ -97,6 +97,7 @@ export function PartiesClient() {
   );
   const represented = composition.reduce((sum, row) => sum + (row.seats ?? 0), 0);
   const maxSeats = Math.max(1, ...Object.values(seatsByPartySeq));
+  const totalTreasury = sorted.reduce((sum, party) => sum + (party.treasury ?? 0), 0);
 
   return (
     <div className="lr-page">
@@ -115,13 +116,19 @@ export function PartiesClient() {
               value: chamberState === "ready" ? `${represented} of 420` : "Unavailable",
             },
             { label: "Majority", value: 211 },
+            {
+              label: "Combined treasuries",
+              value: partiesState === "ready" ? formatLorsainCompact(totalTreasury) : "Unavailable",
+            },
           ]}
         />
 
-        <section className="lr-card lr-card-pad">
+        <section className="lr-card lr-card-pad" aria-labelledby="party-seats-heading">
           <div className="lr-row">
             <div>
-              <h2 className="lr-section-title">Seats in the National Assembly</h2>
+              <h2 id="party-seats-heading" className="lr-section-title">
+                Seats in the National Assembly
+              </h2>
               <p className="lr-meta mt-1">
                 {partiesState === "ready" ? `${sorted.length} active parties · ` : ""}
                 {chamberState === "ready"
@@ -133,160 +140,247 @@ export function PartiesClient() {
               <span className="lr-status lr-status-warning">Composition unavailable</span>
             ) : null}
           </div>
+
           {chamberState === "error" ? (
             <div className="lr-alert lr-alert-error mt-4">
-              The current Assembly composition could not be loaded. Seat bars are hidden until the
+              The current Assembly composition could not be loaded. Seat totals are hidden until the
               chamber read succeeds.
             </div>
+          ) : chamberState === "loading" ? (
+            <div className="mt-4 space-y-2" aria-busy="true">
+              <div className="lr-skeleton h-4 w-full" />
+              <div className="lr-skeleton h-4 w-5/6" />
+            </div>
           ) : (
-            <div className="mt-4 space-y-3">
-              {sorted.map((party) => {
-                const seats = seatsByPartySeq[String(party.id)] ?? 0;
-                return (
-                  <div key={party.id}>
-                    <div className="flex items-center justify-between gap-3 text-sm">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{ background: party.color }}
-                        />
-                        <span className="truncate font-medium">{party.name}</span>
-                        <span className="text-xs text-[var(--lr-muted)]">
-                          ({party.abbreviation})
-                        </span>
-                      </div>
-                      <span className="shrink-0 text-xs tabular-nums text-[var(--lr-muted)]">
-                        {chamberState === "ready" ? `${seats} seats` : "Loading"}
-                      </span>
-                    </div>
-                    <div className="lr-bar-track mt-1.5">
-                      <div
-                        className="lr-bar-fill"
-                        style={{
-                          width: `${Math.max(2, (seats / maxSeats) * 100)}%`,
-                          background: party.color,
-                        }}
+            <>
+              <div
+                className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-[var(--lr-surface-muted)]"
+                role="img"
+                aria-label="Assembly seats by party"
+              >
+                {sorted.map((party) => {
+                  const seats = seatsByPartySeq[String(party.id)] ?? 0;
+                  if (seats <= 0) return null;
+                  return (
+                    <span
+                      key={party.id}
+                      style={{
+                        width: `${(seats / Math.max(1, represented)) * 100}%`,
+                        background: party.color,
+                      }}
+                      title={`${party.name}: ${seats} seats`}
+                    />
+                  );
+                })}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                {sorted.map((party) => {
+                  const seats = seatsByPartySeq[String(party.id)] ?? 0;
+                  return (
+                    <Link
+                      key={party.id}
+                      href={`/country/ter/parties/${party.id}`}
+                      className="inline-flex items-center gap-1.5 text-[var(--lr-muted)] hover:text-[var(--lr-ink)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ background: party.color }}
                       />
-                    </div>
-                  </div>
-                );
-              })}
-              {partiesState === "loading" ? (
-                <div className="space-y-2" aria-busy="true">
-                  <div className="lr-skeleton h-4 w-full" />
-                  <div className="lr-skeleton h-4 w-5/6" />
-                </div>
-              ) : null}
-              {partiesState === "error" ? (
-                <div className="lr-alert lr-alert-error">
-                  Party records could not be loaded. Reload the page to try again.
-                </div>
-              ) : null}
+                      <span className="font-medium text-[var(--lr-ink)]">{party.abbreviation}</span>
+                      <span className="tabular-nums">{seats}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </section>
+
+        <section className="lr-card lr-card-pad mt-5" aria-labelledby="party-directory-heading">
+          <div className="lr-row">
+            <div>
+              <h2 id="party-directory-heading" className="lr-section-title">
+                Party headquarters
+              </h2>
+              <p className="lr-meta mt-1">
+                Open a headquarters for leadership, members, candidates, treasury and internal
+                elections.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/factions" className="lr-btn lr-btn-sm">
+                Factions
+              </Link>
+              <Link href="/country/ter/parties/coalition" className="lr-btn lr-btn-sm">
+                Coalitions
+              </Link>
+            </div>
+          </div>
+
+          {partiesState === "error" ? (
+            <div className="lr-alert lr-alert-error mt-4">
+              Party records could not be loaded. Reload the page to try again.
+            </div>
+          ) : partiesState === "loading" ? (
+            <div className="mt-4 space-y-2" aria-busy="true">
+              <div className="lr-skeleton h-5 w-full" />
+              <div className="lr-skeleton h-5 w-4/5" />
+              <div className="lr-skeleton h-5 w-3/5" />
+            </div>
+          ) : sorted.length === 0 ? (
+            <div className="lr-empty mt-4">
+              No active parties are registered in Terena in this world.
+            </div>
+          ) : (
+            <div className="lr-table-wrap mt-4">
+              <table className="lr-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Party</th>
+                    <th scope="col">Assembly seats</th>
+                    <th scope="col">Chair</th>
+                    <th scope="col" className="text-right">
+                      Members
+                    </th>
+                    <th scope="col" className="text-right">
+                      Treasury
+                    </th>
+                    <th scope="col" className="text-right">
+                      Regions
+                    </th>
+                    <th scope="col">Membership</th>
+                    <th scope="col" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((party) => {
+                    const seats = seatsByPartySeq[String(party.id)] ?? 0;
+                    const regions = Object.values(party.organizationByRegion ?? {}).filter(
+                      (value) => value > 0
+                    ).length;
+                    return (
+                      <tr key={party.id}>
+                        <th scope="row">
+                          <span className="flex items-start gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="mt-1 h-8 w-1.5 shrink-0 rounded-full"
+                              style={{ background: party.color }}
+                            />
+                            <span>
+                              <Link
+                                href={`/country/ter/parties/${party.id}`}
+                                className="text-[0.98rem] font-semibold hover:text-[var(--lr-accent-ink)]"
+                              >
+                                {party.name}
+                              </Link>
+                              <span className="mt-0.5 block text-xs font-normal text-[var(--lr-muted)]">
+                                {party.abbreviation} ·{" "}
+                                {compassLabel(party.economicPosition, party.socialPosition)}
+                              </span>
+                            </span>
+                          </span>
+                        </th>
+                        <td>
+                          {chamberState === "ready" ? (
+                            <div className="flex min-w-28 items-center gap-2">
+                              <span className="w-7 shrink-0 text-right font-medium tabular-nums">
+                                {seats}
+                              </span>
+                              <div className="lr-bar-track">
+                                <div
+                                  className="lr-bar-fill"
+                                  style={{
+                                    width: `${Math.max(2, (seats / maxSeats) * 100)}%`,
+                                    background: party.color,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-[var(--lr-muted)]">Unavailable</span>
+                          )}
+                        </td>
+                        <td>{party.chair?.name ?? "Vacant"}</td>
+                        <td className="text-right tabular-nums">
+                          {party.memberCount ?? 0}
+                          <span className="block text-xs text-[var(--lr-muted)]">
+                            {party.playerCount ?? 0} players · {party.nppCount ?? 0} NPCs
+                          </span>
+                        </td>
+                        <td className="text-right tabular-nums">
+                          {formatLorsainCompact(party.treasury ?? null)}
+                        </td>
+                        <td className="text-right tabular-nums">
+                          {regions > 0 ? regions : "None"}
+                        </td>
+                        <td>
+                          <span className="lr-status">
+                            {party.membershipMode === "application" ? "Application" : "Open"}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="flex flex-wrap justify-end gap-2">
+                            <Link
+                              href={`/country/ter/parties/${party.id}`}
+                              className="lr-btn lr-btn-primary lr-btn-sm"
+                            >
+                              Headquarters
+                            </Link>
+                            <Link
+                              href={`/country/ter/parties/${party.id}?tab=members`}
+                              className="lr-btn lr-btn-sm"
+                            >
+                              Members
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </section>
 
-        <section className="mt-7">
-          <div className="mb-4">
-            <h2 className="lr-title !text-[1.6rem]">Party headquarters</h2>
-            {partiesState === "loading" ? <p className="lr-meta mt-1">Loading parties...</p> : null}
-          </div>
-          <div className="lr-grid lr-grid-2">
-            {sorted.map((party) => {
-              const seats = seatsByPartySeq[String(party.id)] ?? 0;
-              const regions = Object.values(party.organizationByRegion ?? {}).filter(
-                (value) => value > 0
-              ).length;
-              return (
-                <article key={party.id} className="lr-card lr-card-pad">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="mt-1 h-10 w-1.5 shrink-0 rounded-full"
-                        style={{ background: party.color }}
-                      />
-                      <div className="min-w-0">
-                        <p className="lr-label">
-                          {party.abbreviation}
-                          {chamberState === "ready" ? ` · ${seats} Assembly seats` : ""}
-                        </p>
-                        <h3 className="mt-1 text-[1.35rem] font-semibold leading-tight">
-                          {party.name}
-                        </h3>
-                        <p className="mt-1 text-sm text-[var(--lr-muted)]">
-                          {compassLabel(party.economicPosition, party.socialPosition)}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="lr-status shrink-0">
-                      {party.membershipMode === "application" ? "Application" : "Open"}
-                    </span>
-                  </div>
-
-                  <dl className="mt-4 border-t border-[var(--lr-divider)] pt-2 text-sm">
-                    <div className="lr-kv">
-                      <dt>Chair</dt>
-                      <dd className="max-w-[60%] truncate">{party.chair?.name ?? "Vacant"}</dd>
-                    </div>
-                    <div className="lr-kv">
-                      <dt>Membership</dt>
-                      <dd>
-                        {party.memberCount ?? 0}{" "}
-                        <span className="font-normal text-[var(--lr-muted)]">
-                          ({party.playerCount ?? 0} players)
-                        </span>
-                      </dd>
-                    </div>
-                    <div className="lr-kv">
-                      <dt>Party treasury</dt>
-                      <dd>{formatLorsainCompact(party.treasury ?? null)}</dd>
-                    </div>
-                    <div className="lr-kv">
-                      <dt>Regional organisations</dt>
-                      <dd>{regions > 0 ? `${regions} active` : "No data"}</dd>
-                    </div>
-                  </dl>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Link
-                      href={`/country/ter/parties/${party.id}`}
-                      className="lr-btn lr-btn-primary lr-btn-sm"
-                    >
-                      Open headquarters
-                    </Link>
-                    <Link
-                      href={`/country/ter/parties/${party.id}?tab=leadership`}
-                      className="lr-btn lr-btn-sm"
-                    >
-                      Leadership
-                    </Link>
-                    <Link
-                      href={`/country/ter/parties/${party.id}?tab=members`}
-                      className="lr-btn lr-btn-ghost lr-btn-sm"
-                    >
-                      Membership
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          {partiesState === "ready" && sorted.length === 0 ? (
-            <div className="lr-empty">
-              No active parties are registered in Terena in this world.
+        <section className="lr-card lr-card-pad mt-5" aria-labelledby="party-organising-heading">
+          <h2 id="party-organising-heading" className="lr-section-title">
+            Party organising and coalitions
+          </h2>
+          <div className="lr-grid lr-grid-3 mt-4">
+            <div className="border-t border-[var(--lr-divider)] pt-3">
+              <h3 className="text-[1.02rem] font-semibold">Headquarters</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                Chairs, officers and members manage recruitment, platforms, candidates and regional
+                organisations from each headquarters.
+              </p>
             </div>
-          ) : null}
-        </section>
-
-        <section className="lr-card lr-card-pad mt-5">
-          <h2 className="lr-section-title">A chamber built for coalitions</h2>
-          <p className="mt-2 max-w-4xl text-sm leading-relaxed text-[var(--lr-muted)]">
-            Parties organise in the regions, contest internal leadership elections, publish
-            platforms and negotiate the national agenda. The party headquarters is the working home
-            for chairs, officers and members.
-          </p>
+            <div className="border-t border-[var(--lr-divider)] pt-3">
+              <h3 className="text-[1.02rem] font-semibold">Factions</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                Wings inside a membership party keep their own members, chair, influence and
+                platform agreement.
+              </p>
+              <Link href="/factions" className="lr-link mt-2 inline-block text-xs font-semibold">
+                Browse factions
+              </Link>
+            </div>
+            <div className="border-t border-[var(--lr-divider)] pt-3">
+              <h3 className="text-[1.02rem] font-semibold">Coalitions</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--lr-muted)]">
+                No party holds a majority alone. Coalitions negotiate the national agenda and
+                committee balance.
+              </p>
+              <Link
+                href="/country/ter/parties/coalition"
+                className="lr-link mt-2 inline-block text-xs font-semibold"
+              >
+                Coalition politics
+              </Link>
+            </div>
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/assembly" className="lr-btn lr-btn-sm">
               Open the Assembly
@@ -294,8 +388,8 @@ export function PartiesClient() {
             <Link href="/constitution" className="lr-btn lr-btn-sm">
               Party rules in the Constitution
             </Link>
-            <Link href="/country/ter/parties/coalition" className="lr-btn lr-btn-sm">
-              Coalition politics
+            <Link href="/politics" className="lr-btn lr-btn-sm">
+              Politics overview
             </Link>
           </div>
         </section>
