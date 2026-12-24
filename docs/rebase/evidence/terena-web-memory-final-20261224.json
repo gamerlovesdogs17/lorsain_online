@@ -1,0 +1,254 @@
+{
+  "measuredAt": "2026-12-24T22:59:40.489Z",
+  "baseUrl": "http://127.0.0.1:3019",
+  "serverPid": 20632,
+  "serverBuild": "LORSAIN_ISOLATED_BUILD=1 final build after elections redirect fix; Node v24.14.0 default heap; CRON_OWNER=none",
+  "rounds": 3,
+  "accounts": [
+    "administrator",
+    "moderator",
+    "ordinary-player",
+    "assembly-member-and-committee-chair",
+    "party-leader",
+    "minister",
+    "governor"
+  ],
+  "pages": [
+    "/",
+    "/assembly",
+    "/assembly/legislation",
+    "/assembly/code",
+    "/court",
+    "/country/ter",
+    "/parties",
+    "/situation-room"
+  ],
+  "summary": {
+    "workingSetBeforeMiB": 300.8,
+    "workingSetAfterRoundsMedianMiB": 451.7,
+    "workingSetAfterSettleMiB": 459.8,
+    "privateAfterSettleMiB": 537.8,
+    "peakWorkingSetMiB": 493.8,
+    "growthFromBeforeMiB": 158.9,
+    "medianVisitMs": 37,
+    "maxVisitMs": 132,
+    "modernLegislationJsKiB": 767.1,
+    "legacyPolyfillKiB": 110,
+    "legislationChunks": 19,
+    "failedVisits": 0
+  },
+  "memoryBefore": {
+    "workingSetBytes": 315432960,
+    "privateBytes": 377208832,
+    "peakWorkingSetBytes": 447344640,
+    "workingSetMiB": 300.8,
+    "privateMiB": 359.7,
+    "peakWorkingSetMiB": 426.6
+  },
+  "afterRounds": [
+    {
+      "workingSetBytes": 433967104,
+      "privateBytes": 549785600,
+      "peakWorkingSetBytes": 447344640,
+      "workingSetMiB": 413.9,
+      "privateMiB": 524.3,
+      "peakWorkingSetMiB": 426.6
+    },
+    {
+      "workingSetBytes": 473604096,
+      "privateBytes": 558223360,
+      "peakWorkingSetBytes": 495214592,
+      "workingSetMiB": 451.7,
+      "privateMiB": 532.4,
+      "peakWorkingSetMiB": 472.3
+    },
+    {
+      "workingSetBytes": 482099200,
+      "privateBytes": 563888128,
+      "peakWorkingSetBytes": 517787648,
+      "workingSetMiB": 459.8,
+      "privateMiB": 537.8,
+      "peakWorkingSetMiB": 493.8
+    }
+  ],
+  "afterSettle": {
+    "workingSetBytes": 482099200,
+    "privateBytes": 563888128,
+    "peakWorkingSetBytes": 517787648,
+    "workingSetMiB": 459.8,
+    "privateMiB": 537.8,
+    "peakWorkingSetMiB": 493.8
+  },
+  "heapSampleAfter": {
+    "heapUsedMiB": 203,
+    "heapLimitMiB": 4496,
+    "heapPct": 4.5,
+    "rssMiB": 313,
+    "uptimeMin": 1.2,
+    "oldSpaceMiB": 126
+  },
+  "visits": {
+    "total": 168,
+    "failed": 0,
+    "statuses": {
+      "200": 168
+    }
+  },
+  "legislationAssets": {
+    "status": 200,
+    "modernJs": {
+      "chunks": 19,
+      "bytes": 785560,
+      "KiB": 767.1,
+      "missing": 0,
+      "files": [
+        {
+          "url": "31-9uke539bwv.js",
+          "bytes": 251384
+        },
+        {
+          "url": "198evho4xwjs2.js",
+          "bytes": 159923
+        },
+        {
+          "url": "1flzp6uosc-93.js",
+          "bytes": 39857
+        },
+        {
+          "url": "1hq4x823z0tqg.js",
+          "bytes": 39282
+        },
+        {
+          "url": "2gll9gdcawti4.js",
+          "bytes": 38165
+        },
+        {
+          "url": "0jud7yqxoggb5.js",
+          "bytes": 34293
+        },
+        {
+          "url": "2ji8hgfl-tqht.js",
+          "bytes": 32371
+        },
+        {
+          "url": "20n_drg1zb0_1.js",
+          "bytes": 31016
+        },
+        {
+          "url": "1xu6qj7_bcdew.js",
+          "bytes": 30882
+        },
+        {
+          "url": "34v-jefl11rz9.js",
+          "bytes": 29633
+        },
+        {
+          "url": "3av6q3a657ch8.js",
+          "bytes": 26047
+        },
+        {
+          "url": "0l4x02y71q2_s.js",
+          "bytes": 19439
+        },
+        {
+          "url": "19sk2ohtdbhrp.js",
+          "bytes": 16391
+        },
+        {
+          "url": "06dh8gispl_hv.js",
+          "bytes": 12113
+        },
+        {
+          "url": "turbopack-077hmtqrhcoji.js",
+          "bytes": 11199
+        },
+        {
+          "url": "2b4txyycjvt_k.js",
+          "bytes": 10335
+        },
+        {
+          "url": "27rc-ee_v9r--.js",
+          "bytes": 2240
+        },
+        {
+          "url": "09ftpwblpb1we.js",
+          "bytes": 773
+        },
+        {
+          "url": "0yqxveg-efz51.js",
+          "bytes": 217
+        }
+      ]
+    },
+    "legacyPolyfill": {
+      "chunks": 1,
+      "bytes": 112594,
+      "KiB": 110,
+      "missing": 0,
+      "files": [
+        {
+          "url": "0cz1d0mv5g_q7.js",
+          "bytes": 112594
+        }
+      ]
+    },
+    "css": {
+      "chunks": 3,
+      "bytes": 462332,
+      "KiB": 451.5,
+      "missing": 0,
+      "files": [
+        {
+          "url": "3a1-jws-sc7k6.css",
+          "bytes": 414492
+        },
+        {
+          "url": "26rfdc9i9mp85.css",
+          "bytes": 45537
+        },
+        {
+          "url": "3v4jb_dlo1jri.css",
+          "bytes": 2303
+        }
+      ]
+    }
+  },
+  "routeAssets": {
+    "/": {
+      "status": 200,
+      "htmlBytes": 162262,
+      "modernJsKiB": 743.1,
+      "legacyPolyfillKiB": 110
+    },
+    "/assembly": {
+      "status": 200,
+      "htmlBytes": 345771,
+      "modernJsKiB": 816,
+      "legacyPolyfillKiB": 110
+    },
+    "/assembly/code": {
+      "status": 200,
+      "htmlBytes": 559639,
+      "modernJsKiB": 714.6,
+      "legacyPolyfillKiB": 110
+    },
+    "/court": {
+      "status": 200,
+      "htmlBytes": 109087,
+      "modernJsKiB": 743,
+      "legacyPolyfillKiB": 110
+    },
+    "/parties": {
+      "status": 200,
+      "htmlBytes": 98398,
+      "modernJsKiB": 739.6,
+      "legacyPolyfillKiB": 110
+    }
+  },
+  "notes": [
+    "Default heap profile of final build: peak working set 493.8 MiB, private 537.8 MiB, settled 459.8 MiB WS / 537.8 MiB private, 168 visits 0 failures.",
+    "Earlier build1 default profile: peak 531.7 MiB WS / 606.2 MiB private; heap cap 256 crashed with V8 OOM; heap cap 384 peaked 470.4 MiB WS / 515.1 MiB private.",
+    "After one Playwright acceptance pass server was 484.8 MiB WS / 558.3 MiB private; after a second pass 724.5 MiB WS / 809 MiB private.",
+    "Conclusion: 512 MB Render web not safely viable; 512 MB worker viable (peak 338.5 MiB WS / 418.7 MiB private)."
+  ]
+}

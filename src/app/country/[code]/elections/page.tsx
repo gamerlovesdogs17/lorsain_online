@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { COUNTRY_CONFIGS, type CountryId } from "@/lib/constants/countries";
-import { terenaConsolidatedRedirect } from "@/lib/countries/ter/consolidatedRoutes";
 import { getAuthUser } from "@/lib/auth";
 import { loadCountryElections } from "@/lib/elections/loadCountryElections";
 import { getDb } from "@/lib/mongodb";
@@ -63,8 +61,9 @@ async function SeededElections({ code }: { code: string }) {
 
 export default async function ElectionsPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  const consolidated = terenaConsolidatedRedirect(code, "elections");
-  if (consolidated) redirect(consolidated);
+  // Terena keeps this real elections page: `/elections` is only a redirect
+  // shell to the viewer's country page, so redirecting Terena back to
+  // `/elections` would loop (and next.config no longer rewrites this path).
   // The skeleton matches the client's own loading frame, so the page chrome
   // flushes before the election queries finish.
   return (

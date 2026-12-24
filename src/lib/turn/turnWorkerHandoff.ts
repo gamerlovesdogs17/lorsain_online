@@ -166,6 +166,7 @@ export async function closeOrphanedTurnRequest(db: Db, now = new Date()): Promis
   const res = await control(db).updateOne(
     {
       _id: TURN_WORKER_CONTROL_ID,
+      "request.id": { $exists: true },
       "request.claimedAt": { $ne: null },
       "request.completedAt": null,
     },
@@ -223,7 +224,15 @@ export async function runTurnRequestTick(input: {
   }
 
   const claimed = await control(input.db).findOneAndUpdate(
-    { _id: TURN_WORKER_CONTROL_ID, "request.claimedAt": null, "request.completedAt": null },
+    {
+      _id: TURN_WORKER_CONTROL_ID,
+      // A missing request must not match: MongoDB treats `request.claimedAt: null`
+      // as matching a document without the nested field and would create a
+      // phantom claim with no id, count or requester.
+      "request.id": { $exists: true },
+      "request.claimedAt": null,
+      "request.completedAt": null,
+    },
     { $set: { "request.claimedAt": now() } },
     { returnDocument: "after" }
   );

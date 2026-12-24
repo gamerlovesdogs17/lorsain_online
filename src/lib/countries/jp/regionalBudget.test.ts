@@ -103,6 +103,23 @@ describe("processJPRegionalBudgets", () => {
     }
   });
 
+  it("skips a prefecture already stamped for the turn", async () => {
+    db.collectionMocks.states!.find.mockImplementation(() =>
+      cursor([{ _id: "HOK", countryId: "JP", population: 5_000_000 }])
+    );
+    db.collectionMocks.statePolicies!.find.mockImplementation(() => cursor([]));
+    db.collectionMocks.regionalBudgets!.find.mockImplementation(() =>
+      cursor([{ _id: "HOK", countryId: "JP", turn: 10, turnsOverBudget: 2 }])
+    );
+    db.collectionMocks.macroMetrics!.find.mockImplementation(() => cursor([]));
+    db.collectionMocks.cabinetSettings!.findOne.mockResolvedValue(null);
+
+    const result = await processJPRegionalBudgets(db as never, 10);
+
+    expect(result).toEqual({ regionsProcessed: 1 });
+    expect(db.collectionMocks.regionalBudgets!.bulkWrite).not.toHaveBeenCalled();
+  });
+
   it("settles v2 regional allocations against the live prefectural budget", async () => {
     db.collectionMocks.states!.find.mockImplementation(() =>
       cursor([{ _id: "HOK", countryId: "JP", population: 5_000_000 }])

@@ -1,0 +1,91 @@
+{
+  "measuredAt": "2026-12-24T22:54:16.919Z",
+  "base": "http://127.0.0.1:3019",
+  "database": "lorsain-2-dev-terena-owner-test-20261224-v2",
+  "serverBuild": "LORSAIN_ISOLATED_BUILD=1 final build, Node default heap, CRON_OWNER=none",
+  "sessions": {
+    "ordinary-player-ui": "ui-ok",
+    "ordinary-player-light": "api-ok",
+    "ordinary-player-mobile": "api-ok",
+    "assembly-member-and-committee-chair": "ui-ok",
+    "party-leader": "ui-ok",
+    "minister": "ui-ok",
+    "governor": "ui-ok",
+    "moderator": "ui-ok",
+    "administrator": "ui-ok"
+  },
+  "pagesChecked": 57,
+  "accounts": {
+    "ordinary-player": 31,
+    "assembly-member-and-committee-chair": 6,
+    "party-leader": 4,
+    "minister": 4,
+    "governor": 4,
+    "moderator": 3,
+    "administrator": 5
+  },
+  "uniqueRoutes": [
+    "/",
+    "/assembly",
+    "/assembly/code",
+    "/assembly/committees",
+    "/assembly/leadership",
+    "/assembly/legislation",
+    "/assembly/office",
+    "/campaign-manager",
+    "/chronicle",
+    "/control",
+    "/control/world/terena-world",
+    "/country/ter",
+    "/country/ter/elections",
+    "/court",
+    "/dashboard",
+    "/economy",
+    "/elections",
+    "/government",
+    "/news",
+    "/parties",
+    "/provinces",
+    "/situation-room"
+  ],
+  "non200": [],
+  "overflow": [],
+  "errorUi": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "links": [
+    {
+      "account": "ordinary-player",
+      "linksChecked": 31,
+      "brokenLinks": []
+    }
+  ],
+  "themes": [
+    {
+      "route": "/",
+      "theme": "default",
+      "bg": "rgb(18, 26, 51)"
+    },
+    {
+      "route": "/country/ter",
+      "theme": "default",
+      "bg": "rgb(18, 26, 51)"
+    },
+    {
+      "route": "/assembly",
+      "theme": "default",
+      "bg": "rgb(18, 26, 51)"
+    },
+    {
+      "route": "/assembly/leadership",
+      "theme": "default",
+      "bg": "rgb(18, 26, 51)"
+    },
+    {
+      "route": "/assembly/committees",
+      "theme": "default",
+      "bg": "rgb(18, 26, 51)"
+    }
+  ],
+  "screenshotsNote": "Screenshots saved to ignored .cache/acceptance-20261224/; not committed."
+}

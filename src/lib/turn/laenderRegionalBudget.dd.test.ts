@@ -43,7 +43,11 @@ describe("processLaenderRegionalBudgets for DD", () => {
     db = createMockDb();
   });
 
-  function wire(nationalPolicies: unknown[], federalBudget: unknown = null) {
+  function wire(
+    nationalPolicies: unknown[],
+    federalBudget: unknown = null,
+    existingBudgets: unknown[] = []
+  ) {
     const setup = <T>(name: string, data: T[]) => {
       db.collection(name);
       db.collectionMocks[name]!.find = vi.fn().mockReturnValue({
@@ -59,7 +63,7 @@ describe("processLaenderRegionalBudgets for DD", () => {
     // national ids are looked up below, so the regional pass sees no policies.
     setup("statePolicies", nationalPolicies);
     setup("legislationTypes", [DD_INCOME_TAX, DD_SALES_TAX]);
-    setup("regionalBudgets", []);
+    setup("regionalBudgets", existingBudgets);
     setup("macroMetrics", [{ _id: "NW", economic: { medianIncome: { value: 9_000 } } }]);
     setup("cabinetSettings", []);
     setup("federalBudget", []);
@@ -91,6 +95,14 @@ describe("processLaenderRegionalBudgets for DD", () => {
       Number(doc.federalEqualizationGrant)
     );
     expect(doc.countryId).toBe("DD");
+  });
+
+  it("skips a Land already stamped for the turn so replay does not count the deficit twice", async () => {
+    wire(LIVE_DD_POLICIES, null, [{ _id: "NW", countryId: "DD", turn: 600, turnsOverBudget: 2 }]);
+    const { processLaenderRegionalBudgets } = await import("./deRegionalBudget");
+    const out = await processLaenderRegionalBudgets(db as unknown as Db, "DD", 600, "1953-default");
+    expect(out.regionsProcessed).toBe(1);
+    expect(db.collectionMocks.regionalBudgets!.bulkWrite).not.toHaveBeenCalled();
   });
 
   it("collapses to the grant alone when the slider id cannot be read", async () => {

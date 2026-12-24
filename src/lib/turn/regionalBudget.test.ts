@@ -214,6 +214,27 @@ describe("processRegionalBudgets", () => {
     expect(result).toEqual({ regionsProcessed: 0 });
   });
 
+  it("skips a region already stamped for the turn so replay does not drift it twice", async () => {
+    wire({
+      regions: [
+        { _id: "LON", countryId: "UK", population: 1_000_000, gdp: 1000 },
+        { _id: "SCO", countryId: "UK", population: 1_000_000, gdp: 1000 },
+      ],
+      existingBudgets: [
+        { _id: "LON", countryId: "UK", turn: 42, turnsOverBudget: 2 },
+        { _id: "SCO", countryId: "UK", turn: 41, turnsOverBudget: 1 },
+      ],
+    });
+
+    const result = await processRegionalBudgets(db as never, 42);
+
+    expect(result).toEqual({ regionsProcessed: 2 });
+    const ops = db.collectionMocks["regionalBudgets"]!.bulkWrite.mock.calls[0][0];
+    expect(ops).toHaveLength(1);
+    expect(ops[0].updateOne.update.$set._id).toBe("SCO");
+    expect(ops[0].updateOne.update.$set.turnsOverBudget).toBe(0);
+  });
+
   it("funds a region whose legacy UK legislation types no longer exist", async () => {
     // The live 1953 shape: the political-legislation preset unseeds every
     // legacy `uk_*` type, but the region still carries statePolicies pointing

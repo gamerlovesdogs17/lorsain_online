@@ -883,11 +883,13 @@ export async function settleSupplyAgreements(args: {
 export async function resumePendingSupplyProjections(
   db: Db,
   thresholds: TxThresholds,
-  now: Date
-): Promise<void> {
-  const pending = await pendingSupplyCashPlans(db);
+  now: Date,
+  options?: { throughTurn?: number; includeCurrentTurn?: boolean }
+): Promise<number> {
+  const pending = await pendingSupplyCashPlans(db, options);
   const publish = supplyProjectionPublisher(db, thresholds, now);
   for (const manifest of pending) await replaySupplyPlan(db, manifest, publish);
+  return pending.length;
 }
 
 function supplyProjectionPublisher(

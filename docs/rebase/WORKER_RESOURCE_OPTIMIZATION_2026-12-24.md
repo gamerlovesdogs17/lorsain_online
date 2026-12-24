@@ -189,3 +189,31 @@ node --optimize-for-size --max-old-space-size=400 --env-file=.env.local \
 - Candidates: `.cache/wmem-min.mjs` and the rewritten `.cache/living-world-worker/terena-living-world-horizon.mjs` on `wmem2-1224` and `wmem3-1224`.
 - Disposable databases dropped after evidence capture: `lorsain-2-dev-terena-processing-living-world-wmem-1224`, `lorsain-2-dev-terena-processing-living-world-wmem2-1224`, `lorsain-2-dev-terena-processing-living-world-wmem3-1224`. The preserved ten-year source was not written.
 - Remaining handoff: rerun the recommended command in a Linux 512 MB container before deploying; a Render background worker has no health check, so monitor the report and worker exit status.
+
+## Round 4: production turn-worker packaging and profiles on fresh and mature worlds (2026-12-24)
+
+Scope: integrate the proven bundle and Node memory configuration into the real production scheduler (`scripts/turn-worker.ts`, `npm run start:turn-worker`) and profile that process on disposable fresh and mature worlds. Nothing was deployed or purchased.
+
+### Production scheduler changes
+
+- `scripts/build-turn-worker.mjs` (new) bundles `scripts/turn-worker.ts` with esbuild (ESM, minified, tree-shaken, `legalComments: "none"`, packages external, `@/` alias, Next request modules shimmed). Output: `.cache/turn-worker/turn-worker.mjs`, 15.8 MiB. Added `esbuild 0.28.2` as an explicit devDependency.
+- `package.json`: `build` and `verify:build` run the Next build and then `node scripts/build-turn-worker.mjs`; `prestart:turn-worker` builds the bundle; `start:turn-worker` runs `NODE_ENV=production UV_THREADPOOL_SIZE=12 node --optimize-for-size --max-old-space-size=400 --max-semi-space-size=32 .cache/turn-worker/turn-worker.mjs`. `tsx` is no longer used by the production scheduler, and the 3072 MB heap setting is gone.
+- Preserved behavior: `CRON_OWNER` ownership refusal, preflight (`AUTH_SECRET`), signal shutdown, cron initialization, heartbeat, admin turn handoff (`turnWorkerControl` request claimed and completed by the worker), crash recovery and the retention schedule (`History retention scheduled { at: '04:30 UTC', dryRun: true }` when `RETENTION_ENABLED` is unset). The log line `[turn-worker] starting; this process owns the cron schedule` and `[turn-worker] cron initialized, waiting for the clock` appeared on both profiles.
+- Fixed a startup handoff bug found by the profiles: with no `request` field in `turnWorkerControl`, MongoDB matched `"request.claimedAt": null` and created a phantom claimed request with no id/count, logging `turn request undefined by undefined`. The claim filters in `runTurnRequestTick` and `closeOrphanedTurnRequest` now require `request.id` to exist. Regression test added to `turnWorkerHandoff.test.ts`; `startupMode.test.ts` confirms the web and worker cannot both own the schedule.
+
+### Measurements (local Windows, Node v24.14.0, local MongoDB 7 rs0, production bundle and flags)
+
+Profiler: `.cache/prod-worker-profile.mjs` launches the bundle with `CRON_OWNER=worker`, `AHD_TURN_RESILIENCE_STAGE=2` and dummy secrets, waits for the heartbeat, queues an administrative turn request, samples the process every 500 ms and reads the resulting turn health from `turnLogs`. Evidence: `docs/rebase/evidence/terena-prod-worker-{fresh,mature}-20261224.{json,log}` and `terena-prod-worker-profile-summary-20261224.json`.
+
+| Profile | World                                                                                                             | Turns | Turn time   | Peak working set | Peak private bytes | Max sampled working set | Idle median working set | Health / warnings    |
+| ------- | ----------------------------------------------------------------------------------------------------------------- | ----- | ----------- | ---------------: | -----------------: | ----------------------: | ----------------------: | -------------------- |
+| Fresh   | Disposable clone of owner-test, active, Turn 3→6                                                                  | 3     | 6.4–7.3 s   |    **293.6 MiB** |          364.5 MiB |               265.6 MiB |               181.6 MiB | `passing`, 0 / 0 / 0 |
+| Mature  | Disposable clone of preserved 10-year world, 1,593,843 docs / 442 collections / 934 indexes, active, Turn 559→566 | 7     | 10.8–14.5 s |    **338.5 MiB** |          418.7 MiB |               323.7 MiB |               183.5 MiB | `passing`, 0 / 0 / 0 |
+
+Mature Turns 560–566 included election-family work (`countryElections` families logged at 0.5–0.6 s), integrity checks reported `integrityChecked: true` on every turn, and the admin request completed 7/7 with `outcome: "succeeded"`. Both databases were dropped after capture.
+
+### Findings
+
+- Peak working set 338.5 MiB (private 418.7 MiB) on the heaviest measured mature profile leaves approximately 173 MiB of working-set headroom or 93 MiB of private-bytes headroom under a 512 MB instance. This makes the 2 × 512 MB Render web/worker topology plausible, with the caveat that Linux RSS and the web process still need a hosted/container check (see `STAGE_8_DEPLOYMENT_PLAN.md` §7).
+- Retention was scheduled in dry-run because no R2 retention credentials were provided; production retention must set `RETENTION_ENABLED=1` and the dedicated retention bucket. The profile logs therefore confirm scheduling and startup, not an R2 archive upload.
+- Graceful `SIGTERM` delivery and Linux cgroup limits cannot be exercised on this Windows host (no real SIGTERM listener delivery, no Docker/WSL). The pre-launch validation procedure in `STAGE_8_DEPLOYMENT_PLAN.md` covers both.

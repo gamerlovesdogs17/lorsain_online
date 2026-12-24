@@ -88,8 +88,10 @@ export async function dropIndexIfPresent(
 
 /**
  * Remove redundant log indexes and align fund transaction history index names
- * between fresh seeds and upgraded worlds. Canonical indexes are created before
- * duplicate alternates are dropped so reads keep an index throughout.
+ * between fresh seeds and upgraded worlds. MongoDB rejects creating a second
+ * index name for an existing key pattern, so older alternate names must be
+ * dropped before the canonical names are ensured (a short index rebuild gap is
+ * unavoidable; reads keep working without the index).
  */
 export const migration: Migration = {
   id: "2026-12-24-storage-index-hygiene",
@@ -98,9 +100,22 @@ export const migration: Migration = {
   idempotent: true,
   async execute(db, ctx) {
     const notes: string[] = [];
+    let changed = ctx.dryRun ? 0 : FUND_TRANSACTION_INDEX_PLANS.length;
+
+    for (const name of SUPERSEDED_FUND_TRANSACTION_INDEXES) {
+      const label = `indexFundTransactions.${name}`;
+      if (ctx.dryRun) {
+        notes.push(`would drop superseded ${label} if present`);
+        continue;
+      }
+      if (await dropIndexIfPresent(db, "indexFundTransactions", name)) {
+        changed += 1;
+        notes.push(`dropped superseded ${label}`);
+      }
+    }
+
     const ensure = await createPlannedIndexes(db, ctx.dryRun, FUND_TRANSACTION_INDEX_PLANS);
     notes.push(...(ensure.notes ?? []));
-    let changed = ctx.dryRun ? 0 : FUND_TRANSACTION_INDEX_PLANS.length;
 
     for (const index of STORAGE_INDEX_DROPS) {
       const label = `${index.collection}.${index.name}`;
@@ -113,18 +128,6 @@ export const migration: Migration = {
         notes.push(`dropped ${label}`);
       } else {
         notes.push(`${label} not present`);
-      }
-    }
-
-    for (const name of SUPERSEDED_FUND_TRANSACTION_INDEXES) {
-      const label = `indexFundTransactions.${name}`;
-      if (ctx.dryRun) {
-        notes.push(`would drop superseded ${label} if present`);
-        continue;
-      }
-      if (await dropIndexIfPresent(db, "indexFundTransactions", name)) {
-        changed += 1;
-        notes.push(`dropped superseded ${label}`);
       }
     }
 

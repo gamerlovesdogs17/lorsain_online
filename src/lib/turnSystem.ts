@@ -785,6 +785,60 @@ async function processTurnImpl(
       });
     }
 
+    // Index-fund turns stage their financial log rows with the settlement proof
+    // and flush them after the turn. A turn that dies before that flush (or a
+    // resume that skips the completed indexFunds phase) must not leave the fund
+    // rows pending; flush them through this turn exactly like bond rows.
+    try {
+      const { flushTurnFinancialLog } = await import("@/lib/turn/bondTurnLedger");
+      await flushTurnFinancialLog(db, "fund", context.newTurn);
+    } catch (error) {
+      durableReconciled = false;
+      const message = error instanceof Error ? error.message : String(error);
+      warnings.push(
+        `deferredTurnWork: deferred fund financial log flush failed for turn ${context.newTurn}: ${message}`
+      );
+      logger.warn("Turn", "Deferred fund financial log flush failed", {
+        turn: context.newTurn,
+        error,
+      });
+    }
+
+    // Supply-agreement cash commits with a frozen plan; its projection receipts
+    // and financial log rows run after the cash transaction. A resumed turn
+    // skips the completed corporationTurn, so reconcile pending plans here up to
+    // the current turn instead of leaving them for the next turn's corporation
+    // pass. Normal first attempts only catch up older leftovers; their current
+    // plan still runs in the after-turn drain.
+    let supplyProjectionsReconciled = true;
+    let supplyPlansReconciled = 0;
+    try {
+      const [{ resumePendingSupplyProjections }, { loadTxThresholds }] = await Promise.all([
+        import("@/lib/turn/corporation/settleSupplyAgreements"),
+        import("@/lib/financialTxLog/emit"),
+      ]);
+      supplyPlansReconciled = await resumePendingSupplyProjections(
+        db,
+        await loadTxThresholds(db),
+        context.realNow,
+        {
+          throughTurn: context.newTurn,
+          includeCurrentTurn: resumedFromCrash != null,
+        }
+      );
+    } catch (error) {
+      supplyProjectionsReconciled = false;
+      const message = error instanceof Error ? error.message : String(error);
+      warnings.push(
+        `deferredTurnWork: pending supply-agreement projections could not be reconciled for turn ${context.newTurn}: ${message}`
+      );
+      logger.warn("Turn", "Supply-agreement projection reconciliation failed", {
+        turn: context.newTurn,
+        error,
+      });
+    }
+    durableReconciled = durableReconciled && supplyProjectionsReconciled;
+
     // Reconciles, never throws. `federalBudget.surplus` and `debt.principal` are
     // caches of an expression, and both drift intra-year on the live world even
     // though every writer maintains them on its own write. This used to only log
@@ -814,7 +868,7 @@ async function processTurnImpl(
             completion.incompleteSteps.length === 0 && durableReconciled
               ? "reconciled"
               : "unresolved",
-          reconciledDeferredTasks: durableTasksReconciled,
+          reconciledDeferredTasks: durableTasksReconciled + supplyPlansReconciled,
           resumeWarningCount: resumeWarnings.length,
         }
       : undefined;

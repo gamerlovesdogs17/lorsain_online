@@ -7,6 +7,7 @@ import { nppsCollection } from "@/lib/db/repositories/npps";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { STATE_PS_CAP_DEFAULT } from "@/lib/politicalStrength/strengthConstants";
+import { isTerenaCountryId } from "@/lib/countries/ter/countryScope";
 import { planNpcPartyInvestment, selectNpcCaucusChair, selectNpcPartyChair } from "./npcPartyRules";
 import { finite, toObjectId } from "./npcHostUtils";
 
@@ -75,7 +76,7 @@ async function fillPartyChairVacancies(
       !!current &&
       current.retiredAt == null &&
       String(current.party) === partyId &&
-      current.countryId === "TER";
+      isTerenaCountryId(current.countryId);
     if (currentValid) continue;
     const pool = nppsByParty.get(partyId) ?? [];
     const chosen = selectNpcPartyChair(pool.map(candidateFacts));
@@ -142,7 +143,7 @@ async function fillCaucusChairVacancies(
       !!current &&
       current.retiredAt == null &&
       String(current.party) === partyId &&
-      current.countryId === "TER";
+      isTerenaCountryId(current.countryId);
     if (currentValid) continue;
     const pool = (nppsByParty.get(partyId) ?? []).filter((npp) => {
       const activeCaucus = membershipByNpp.get((npp._id as ObjectId).toHexString());
@@ -246,7 +247,7 @@ async function updateStatePartyBudgets(
     if (
       !officer ||
       officer.retiredAt != null ||
-      officer.countryId !== "TER" ||
+      !isTerenaCountryId(officer.countryId) ||
       String(officer.party) !== String(row.partyId) ||
       officer.homeState !== row.stateId
     )

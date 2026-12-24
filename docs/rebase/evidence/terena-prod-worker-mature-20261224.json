@@ -1,0 +1,1391 @@
+{
+  "tag": "mature",
+  "database": "lorsain-2-dev-terena-processing-living-world-prodw-mature-1224",
+  "turns": 7,
+  "startTurn": 559,
+  "pid": 4852,
+  "logPath": ".cache/prod-worker-mature.log",
+  "startedAt": "2026-12-24T22:09:11.741Z",
+  "readyAt": "2026-12-24T22:09:13.776Z",
+  "heartbeat": {
+    "heartbeatAt": "2026-12-24T22:09:18.444Z",
+    "workerStartedAt": "2026-12-24T22:09:13.440Z",
+    "workerBuild": null
+  },
+  "request": {
+    "id": "8e7f2bdd-a426-406f-8432-5f1c3cb08c64",
+    "count": 7,
+    "requestedBy": "qualification:mature",
+    "requestedAt": "2026-12-24T22:09:18.868Z"
+  },
+  "completion": {
+    "completedAt": "2026-12-24T22:10:53.025Z",
+    "completed": 7,
+    "outcome": "succeeded",
+    "message": "Ran 7 turn(s).",
+    "claimedAt": "2026-12-24T22:09:23.476Z"
+  },
+  "turnLogs": [
+    {
+      "turn": 560,
+      "durationMs": 14451,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 561,
+      "durationMs": 11667,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 562,
+      "durationMs": 11207,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 563,
+      "durationMs": 10772,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 564,
+      "durationMs": 12920,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 565,
+      "durationMs": 12369,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 566,
+      "durationMs": 12667,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    }
+  ],
+  "samplesSummary": {
+    "count": 199,
+    "idleMedianWorkingSetMiB": 183.5,
+    "maxWorkingSetMiB": 323.7,
+    "maxPrivateMiB": 418.7,
+    "peakWorkingSetMiB": 338.5,
+    "samples": [
+      {
+        "t": 1798150152093,
+        "workingSetMiB": 212.6,
+        "privateMiB": 180.4,
+        "peakWorkingSetMiB": 212.6
+      },
+      {
+        "t": 1798150152693,
+        "workingSetMiB": 128.1,
+        "privateMiB": 111.2,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150153212,
+        "workingSetMiB": 166.9,
+        "privateMiB": 262.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150153730,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150154242,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150154757,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150155273,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150155792,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150156307,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150156813,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150157331,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150157846,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150158365,
+        "workingSetMiB": 183.5,
+        "privateMiB": 279.9,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150158884,
+        "workingSetMiB": 183.7,
+        "privateMiB": 280,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150159401,
+        "workingSetMiB": 183.7,
+        "privateMiB": 280,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150159916,
+        "workingSetMiB": 183.7,
+        "privateMiB": 280,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150160427,
+        "workingSetMiB": 183.7,
+        "privateMiB": 280,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150160946,
+        "workingSetMiB": 183.7,
+        "privateMiB": 280,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150161461,
+        "workingSetMiB": 183.7,
+        "privateMiB": 280,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150161976,
+        "workingSetMiB": 178.4,
+        "privateMiB": 275.6,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150162488,
+        "workingSetMiB": 177.6,
+        "privateMiB": 274.1,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150163003,
+        "workingSetMiB": 177.6,
+        "privateMiB": 274.1,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150163520,
+        "workingSetMiB": 178.3,
+        "privateMiB": 274.7,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150164036,
+        "workingSetMiB": 183.6,
+        "privateMiB": 280.5,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150164548,
+        "workingSetMiB": 188.6,
+        "privateMiB": 286.6,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150165065,
+        "workingSetMiB": 201.6,
+        "privateMiB": 306.7,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150165580,
+        "workingSetMiB": 199.4,
+        "privateMiB": 297.6,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150166095,
+        "workingSetMiB": 200.9,
+        "privateMiB": 299,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150166609,
+        "workingSetMiB": 200.7,
+        "privateMiB": 299.7,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150167123,
+        "workingSetMiB": 201.3,
+        "privateMiB": 300,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150167633,
+        "workingSetMiB": 201.4,
+        "privateMiB": 300.3,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150168158,
+        "workingSetMiB": 210.4,
+        "privateMiB": 309,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150168669,
+        "workingSetMiB": 211.9,
+        "privateMiB": 309.4,
+        "peakWorkingSetMiB": 216
+      },
+      {
+        "t": 1798150169186,
+        "workingSetMiB": 210.6,
+        "privateMiB": 307.7,
+        "peakWorkingSetMiB": 284.5
+      },
+      {
+        "t": 1798150169697,
+        "workingSetMiB": 232.4,
+        "privateMiB": 330.6,
+        "peakWorkingSetMiB": 284.5
+      },
+      {
+        "t": 1798150170207,
+        "workingSetMiB": 219.7,
+        "privateMiB": 318.4,
+        "peakWorkingSetMiB": 284.5
+      },
+      {
+        "t": 1798150170722,
+        "workingSetMiB": 231.7,
+        "privateMiB": 330.8,
+        "peakWorkingSetMiB": 284.5
+      },
+      {
+        "t": 1798150171227,
+        "workingSetMiB": 233.2,
+        "privateMiB": 331.5,
+        "peakWorkingSetMiB": 284.5
+      },
+      {
+        "t": 1798150171745,
+        "workingSetMiB": 248.4,
+        "privateMiB": 347.5,
+        "peakWorkingSetMiB": 291.3
+      },
+      {
+        "t": 1798150172261,
+        "workingSetMiB": 255.7,
+        "privateMiB": 353.6,
+        "peakWorkingSetMiB": 291.3
+      },
+      {
+        "t": 1798150172771,
+        "workingSetMiB": 244.3,
+        "privateMiB": 340.2,
+        "peakWorkingSetMiB": 293.9
+      },
+      {
+        "t": 1798150173291,
+        "workingSetMiB": 219.7,
+        "privateMiB": 315.3,
+        "peakWorkingSetMiB": 293.9
+      },
+      {
+        "t": 1798150173800,
+        "workingSetMiB": 247.8,
+        "privateMiB": 344.9,
+        "peakWorkingSetMiB": 293.9
+      },
+      {
+        "t": 1798150174309,
+        "workingSetMiB": 244.9,
+        "privateMiB": 342.8,
+        "peakWorkingSetMiB": 293.9
+      },
+      {
+        "t": 1798150174828,
+        "workingSetMiB": 251.3,
+        "privateMiB": 346,
+        "peakWorkingSetMiB": 300.7
+      },
+      {
+        "t": 1798150175340,
+        "workingSetMiB": 272.7,
+        "privateMiB": 367.7,
+        "peakWorkingSetMiB": 307
+      },
+      {
+        "t": 1798150175853,
+        "workingSetMiB": 232.9,
+        "privateMiB": 327.3,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150176365,
+        "workingSetMiB": 272.8,
+        "privateMiB": 368.2,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150176882,
+        "workingSetMiB": 239.3,
+        "privateMiB": 333.5,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150177397,
+        "workingSetMiB": 233.8,
+        "privateMiB": 329.7,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150177913,
+        "workingSetMiB": 252.4,
+        "privateMiB": 348,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150178426,
+        "workingSetMiB": 236.6,
+        "privateMiB": 330.5,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150178944,
+        "workingSetMiB": 240.9,
+        "privateMiB": 334.7,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150179459,
+        "workingSetMiB": 235.5,
+        "privateMiB": 330,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150179975,
+        "workingSetMiB": 240.3,
+        "privateMiB": 336.6,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150180490,
+        "workingSetMiB": 236.8,
+        "privateMiB": 331.4,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150181006,
+        "workingSetMiB": 237.1,
+        "privateMiB": 331.8,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150181515,
+        "workingSetMiB": 237.6,
+        "privateMiB": 332.1,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150182030,
+        "workingSetMiB": 237.6,
+        "privateMiB": 332.1,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150182548,
+        "workingSetMiB": 237.8,
+        "privateMiB": 332.8,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150183062,
+        "workingSetMiB": 245,
+        "privateMiB": 340.1,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150183571,
+        "workingSetMiB": 258.9,
+        "privateMiB": 355.2,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150184083,
+        "workingSetMiB": 248,
+        "privateMiB": 342.8,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150184597,
+        "workingSetMiB": 234.6,
+        "privateMiB": 329.5,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150185116,
+        "workingSetMiB": 229.8,
+        "privateMiB": 324.3,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150185628,
+        "workingSetMiB": 277.9,
+        "privateMiB": 373,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150186143,
+        "workingSetMiB": 280.7,
+        "privateMiB": 378.4,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150186658,
+        "workingSetMiB": 244.6,
+        "privateMiB": 338.2,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150187173,
+        "workingSetMiB": 250.7,
+        "privateMiB": 344.6,
+        "peakWorkingSetMiB": 310.2
+      },
+      {
+        "t": 1798150187686,
+        "workingSetMiB": 277.6,
+        "privateMiB": 372.6,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150188199,
+        "workingSetMiB": 282.3,
+        "privateMiB": 377.3,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150188718,
+        "workingSetMiB": 294.3,
+        "privateMiB": 389.9,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150189237,
+        "workingSetMiB": 256.2,
+        "privateMiB": 350.3,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150189752,
+        "workingSetMiB": 243.3,
+        "privateMiB": 337.2,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150190265,
+        "workingSetMiB": 257.7,
+        "privateMiB": 352.4,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150190780,
+        "workingSetMiB": 246.1,
+        "privateMiB": 340.5,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150191294,
+        "workingSetMiB": 227.4,
+        "privateMiB": 321.1,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150191806,
+        "workingSetMiB": 241.9,
+        "privateMiB": 338.3,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150192323,
+        "workingSetMiB": 241.1,
+        "privateMiB": 336.1,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150192831,
+        "workingSetMiB": 241.1,
+        "privateMiB": 336.1,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150193343,
+        "workingSetMiB": 241.1,
+        "privateMiB": 336.1,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150193857,
+        "workingSetMiB": 242.5,
+        "privateMiB": 336.5,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150194372,
+        "workingSetMiB": 242.5,
+        "privateMiB": 336.5,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150194886,
+        "workingSetMiB": 248.6,
+        "privateMiB": 342.3,
+        "peakWorkingSetMiB": 314.4
+      },
+      {
+        "t": 1798150195403,
+        "workingSetMiB": 278.5,
+        "privateMiB": 373.8,
+        "peakWorkingSetMiB": 318.6
+      },
+      {
+        "t": 1798150195916,
+        "workingSetMiB": 273.3,
+        "privateMiB": 367.3,
+        "peakWorkingSetMiB": 318.6
+      },
+      {
+        "t": 1798150196429,
+        "workingSetMiB": 252.6,
+        "privateMiB": 346.1,
+        "peakWorkingSetMiB": 318.6
+      },
+      {
+        "t": 1798150196945,
+        "workingSetMiB": 244.5,
+        "privateMiB": 337.5,
+        "peakWorkingSetMiB": 318.6
+      },
+      {
+        "t": 1798150197460,
+        "workingSetMiB": 272.1,
+        "privateMiB": 366.5,
+        "peakWorkingSetMiB": 318.6
+      },
+      {
+        "t": 1798150197976,
+        "workingSetMiB": 293,
+        "privateMiB": 387.5,
+        "peakWorkingSetMiB": 318.6
+      },
+      {
+        "t": 1798150198494,
+        "workingSetMiB": 270.5,
+        "privateMiB": 365.5,
+        "peakWorkingSetMiB": 318.6
+      },
+      {
+        "t": 1798150199012,
+        "workingSetMiB": 267.7,
+        "privateMiB": 361.5,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150199524,
+        "workingSetMiB": 269.6,
+        "privateMiB": 363.9,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150200042,
+        "workingSetMiB": 271.5,
+        "privateMiB": 366.6,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150200554,
+        "workingSetMiB": 288.3,
+        "privateMiB": 383.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150201065,
+        "workingSetMiB": 255,
+        "privateMiB": 349.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150201582,
+        "workingSetMiB": 253.2,
+        "privateMiB": 347.1,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150202096,
+        "workingSetMiB": 249.1,
+        "privateMiB": 345.1,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150202609,
+        "workingSetMiB": 249.3,
+        "privateMiB": 343.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150203129,
+        "workingSetMiB": 261.7,
+        "privateMiB": 356.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150203647,
+        "workingSetMiB": 250.3,
+        "privateMiB": 348.4,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150204158,
+        "workingSetMiB": 246,
+        "privateMiB": 340.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150204674,
+        "workingSetMiB": 246,
+        "privateMiB": 340.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150205179,
+        "workingSetMiB": 246,
+        "privateMiB": 340.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150205692,
+        "workingSetMiB": 247.6,
+        "privateMiB": 341.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150206208,
+        "workingSetMiB": 240.1,
+        "privateMiB": 333.7,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150206722,
+        "workingSetMiB": 257.1,
+        "privateMiB": 351.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150207238,
+        "workingSetMiB": 272.4,
+        "privateMiB": 366.7,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150207752,
+        "workingSetMiB": 246.1,
+        "privateMiB": 339.6,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150208265,
+        "workingSetMiB": 249.1,
+        "privateMiB": 343.1,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150208781,
+        "workingSetMiB": 267.8,
+        "privateMiB": 361.5,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150209298,
+        "workingSetMiB": 286,
+        "privateMiB": 381.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150209813,
+        "workingSetMiB": 273.2,
+        "privateMiB": 368.1,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150210330,
+        "workingSetMiB": 270.3,
+        "privateMiB": 366.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150210845,
+        "workingSetMiB": 278.8,
+        "privateMiB": 373.8,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150211359,
+        "workingSetMiB": 284.2,
+        "privateMiB": 379.8,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150211877,
+        "workingSetMiB": 283.8,
+        "privateMiB": 378.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150212388,
+        "workingSetMiB": 265.5,
+        "privateMiB": 359.5,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150212903,
+        "workingSetMiB": 263.7,
+        "privateMiB": 357.8,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150213412,
+        "workingSetMiB": 241.1,
+        "privateMiB": 336.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150213920,
+        "workingSetMiB": 251,
+        "privateMiB": 344.8,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150214436,
+        "workingSetMiB": 240.7,
+        "privateMiB": 334.7,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150214952,
+        "workingSetMiB": 253.3,
+        "privateMiB": 352.1,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150215463,
+        "workingSetMiB": 244,
+        "privateMiB": 338.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150215979,
+        "workingSetMiB": 244.1,
+        "privateMiB": 338.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150216492,
+        "workingSetMiB": 244.1,
+        "privateMiB": 338.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150217009,
+        "workingSetMiB": 247.3,
+        "privateMiB": 341.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150217525,
+        "workingSetMiB": 247.4,
+        "privateMiB": 341.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150218039,
+        "workingSetMiB": 244.9,
+        "privateMiB": 339,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150218555,
+        "workingSetMiB": 281.9,
+        "privateMiB": 376.6,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150219071,
+        "workingSetMiB": 264.1,
+        "privateMiB": 359.4,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150219581,
+        "workingSetMiB": 254.1,
+        "privateMiB": 348.3,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150220091,
+        "workingSetMiB": 253,
+        "privateMiB": 347.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150220607,
+        "workingSetMiB": 253.1,
+        "privateMiB": 347.2,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150221124,
+        "workingSetMiB": 249.5,
+        "privateMiB": 342.8,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150221640,
+        "workingSetMiB": 307.7,
+        "privateMiB": 402.6,
+        "peakWorkingSetMiB": 322.6
+      },
+      {
+        "t": 1798150222153,
+        "workingSetMiB": 266.8,
+        "privateMiB": 360.2,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150222658,
+        "workingSetMiB": 250.6,
+        "privateMiB": 345.2,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150223175,
+        "workingSetMiB": 281.7,
+        "privateMiB": 376.4,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150223695,
+        "workingSetMiB": 269,
+        "privateMiB": 362.9,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150224211,
+        "workingSetMiB": 255.9,
+        "privateMiB": 349.1,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150224727,
+        "workingSetMiB": 280.4,
+        "privateMiB": 374.5,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150225242,
+        "workingSetMiB": 270.8,
+        "privateMiB": 366.2,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150225759,
+        "workingSetMiB": 261.9,
+        "privateMiB": 356.1,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150226271,
+        "workingSetMiB": 258.8,
+        "privateMiB": 352.3,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150226784,
+        "workingSetMiB": 261.9,
+        "privateMiB": 357.5,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150227299,
+        "workingSetMiB": 246.9,
+        "privateMiB": 339.5,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150227818,
+        "workingSetMiB": 254.6,
+        "privateMiB": 356,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150228337,
+        "workingSetMiB": 248,
+        "privateMiB": 345.6,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150228852,
+        "workingSetMiB": 249.5,
+        "privateMiB": 342.5,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150229365,
+        "workingSetMiB": 249.5,
+        "privateMiB": 342.5,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150229875,
+        "workingSetMiB": 249.6,
+        "privateMiB": 342.5,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150230387,
+        "workingSetMiB": 251.2,
+        "privateMiB": 343.8,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150230904,
+        "workingSetMiB": 246.7,
+        "privateMiB": 340,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150231423,
+        "workingSetMiB": 245.6,
+        "privateMiB": 340.4,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150231939,
+        "workingSetMiB": 290.3,
+        "privateMiB": 384.3,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150232456,
+        "workingSetMiB": 266.6,
+        "privateMiB": 360.2,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150232973,
+        "workingSetMiB": 249.8,
+        "privateMiB": 343.5,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150233488,
+        "workingSetMiB": 249.4,
+        "privateMiB": 343.4,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150234003,
+        "workingSetMiB": 323.7,
+        "privateMiB": 418.7,
+        "peakWorkingSetMiB": 338.1
+      },
+      {
+        "t": 1798150234521,
+        "workingSetMiB": 270.6,
+        "privateMiB": 363.9,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150235040,
+        "workingSetMiB": 273,
+        "privateMiB": 367.5,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150235558,
+        "workingSetMiB": 274.9,
+        "privateMiB": 368.3,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150236073,
+        "workingSetMiB": 288.5,
+        "privateMiB": 383.2,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150236588,
+        "workingSetMiB": 279.5,
+        "privateMiB": 373.7,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150237102,
+        "workingSetMiB": 257.1,
+        "privateMiB": 353.6,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150237623,
+        "workingSetMiB": 284.8,
+        "privateMiB": 379.1,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150238138,
+        "workingSetMiB": 262.3,
+        "privateMiB": 356.2,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150238653,
+        "workingSetMiB": 266.9,
+        "privateMiB": 360.9,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150239169,
+        "workingSetMiB": 267.2,
+        "privateMiB": 361.1,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150239685,
+        "workingSetMiB": 255.3,
+        "privateMiB": 348.7,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150240201,
+        "workingSetMiB": 246.8,
+        "privateMiB": 340.9,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150240712,
+        "workingSetMiB": 261.9,
+        "privateMiB": 355.2,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150241227,
+        "workingSetMiB": 258,
+        "privateMiB": 354.9,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150241744,
+        "workingSetMiB": 248.7,
+        "privateMiB": 341.8,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150242260,
+        "workingSetMiB": 248.8,
+        "privateMiB": 341.8,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150242773,
+        "workingSetMiB": 248.8,
+        "privateMiB": 341.8,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150243291,
+        "workingSetMiB": 250.2,
+        "privateMiB": 343.2,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150243808,
+        "workingSetMiB": 250.3,
+        "privateMiB": 343.2,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150244321,
+        "workingSetMiB": 252.1,
+        "privateMiB": 345.6,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150244829,
+        "workingSetMiB": 275.3,
+        "privateMiB": 369.7,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150245336,
+        "workingSetMiB": 252.3,
+        "privateMiB": 348.9,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150245851,
+        "workingSetMiB": 262.7,
+        "privateMiB": 356.9,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150246366,
+        "workingSetMiB": 253.7,
+        "privateMiB": 347.1,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150246881,
+        "workingSetMiB": 248.5,
+        "privateMiB": 341.3,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150247399,
+        "workingSetMiB": 282.2,
+        "privateMiB": 376.3,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150247912,
+        "workingSetMiB": 297.4,
+        "privateMiB": 392.3,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150248427,
+        "workingSetMiB": 279,
+        "privateMiB": 374.5,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150248943,
+        "workingSetMiB": 265,
+        "privateMiB": 358.5,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150249459,
+        "workingSetMiB": 282.6,
+        "privateMiB": 376.6,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150249973,
+        "workingSetMiB": 278.2,
+        "privateMiB": 372.3,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150250488,
+        "workingSetMiB": 283.9,
+        "privateMiB": 377.5,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150251005,
+        "workingSetMiB": 300.1,
+        "privateMiB": 395.5,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150251526,
+        "workingSetMiB": 284.9,
+        "privateMiB": 379.1,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150252043,
+        "workingSetMiB": 261.8,
+        "privateMiB": 355.2,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150252555,
+        "workingSetMiB": 277.6,
+        "privateMiB": 371.9,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150253070,
+        "workingSetMiB": 249.6,
+        "privateMiB": 342.3,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150253585,
+        "workingSetMiB": 249.6,
+        "privateMiB": 342.3,
+        "peakWorkingSetMiB": 338.5
+      },
+      {
+        "t": 1798150254098,
+        "workingSetMiB": 249.6,
+        "privateMiB": 342.3,
+        "peakWorkingSetMiB": 338.5
+      }
+    ]
+  },
+  "workerLogTail": [
+    "  absDelta: 1449964920540,",
+    "  driftThresholdRatio: 0.25,",
+    "  derived: 1550763920600,",
+    "  stored: 3000728841140",
+    "}",
+    "[Turn] #566 - 3 chars, $63,848 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed ",
+    "[Turn] Completed {",
+    "  turn: 566,",
+    "  durationMs: 13152,",
+    "  mongoRoundTrips: 0,",
+    "  characters: 3,",
+    "  warnings: 0,",
+    "  fundsGenerated: 63848,",
+    "  campaignsProcessed: 0,",
+    "  electionsCompleted: 0",
+    "}",
+    "[turn-worker] turn request 8e7f2bdd-a426-406f-8432-5f1c3cb08c64 by qualification:mature: succeeded, 7/7. Ran 7 turn(s).",
+    "[deferredTurnWork] supplyAgreementProjections finished in 61ms",
+    "[deferredTurnWork] supplyAgreementDamageNotifications finished in 1ms",
+    "[deferredTurnWork] marketCapSnapshot finished in 0ms",
+    "[deferredTurnWork] commodityPrices.corporationOutput finished in 17ms",
+    "[deferredTurnWork] bondTurn.financialLog finished in 2ms",
+    "[deferredTurnWork] bondTurn.bondHistory finished in 6ms",
+    "[deferredTurnWork] bondTurn.frozenInputCleanup finished in 1ms",
+    "[deferredTurnWork] crisisTurn.inboxAlerts finished in 4ms",
+    "[deferredTurnWork] ministerialOrders:warWire finished in 1ms",
+    "[deferredTurnWork] demographicFlows.projectionCleanup finished in 15ms",
+    "[deferredTurnWork] fundTurn.financialLog finished in 2ms",
+    "[deferredTurnWork] indexFunds.snapshots finished in 30ms",
+    ""
+  ],
+  "error": null,
+  "finalState": {
+    "currentTurn": 566,
+    "isProcessing": false,
+    "processingPhase": null
+  },
+  "finishedAt": "2026-12-24T22:10:54.538Z"
+}

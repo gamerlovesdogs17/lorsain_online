@@ -117,6 +117,12 @@ export async function processRURegionalBudgets(
   for (const region of regions) {
     const regionId = region._id as string;
     const existing = budgetMap.get(regionId);
+    // A killed bulkWrite can leave a prefix of this turn's upserts. Re-deriving
+    // from them would count the deficit a second time.
+    if (existing?.turn === turnNumber) {
+      regionsProcessed++;
+      continue;
+    }
 
     const unionGrant = calculateRuRegionalGrant({
       grantsPool,

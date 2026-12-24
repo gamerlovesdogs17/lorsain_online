@@ -1,0 +1,238 @@
+{
+  "generatedAt": "2026-12-24T22:11:43.525Z",
+  "host": {
+    "platform": "win32",
+    "node": "v24.14.0",
+    "note": "Local isolated production build; compiled bundle .cache/turn-worker/turn-worker.mjs (15.8 MiB) launched with node --optimize-for-size --max-old-space-size=400 --max-semi-space-size=32 under NODE_ENV=production UV_THREADPOOL_SIZE=12; CRON_OWNER=worker; AHD_TURN_RESILIENCE_STAGE=2."
+  },
+  "profiles": [
+    {
+      "tag": "fresh",
+      "turns": 3,
+      "startTurn": 3,
+      "completion": {
+        "completed": 3,
+        "outcome": "succeeded",
+        "message": "Ran 3 turn(s)."
+      },
+      "finalState": {
+        "currentTurn": 6,
+        "isProcessing": false,
+        "processingPhase": null
+      },
+      "heartbeat": {
+        "heartbeatAt": "2026-12-24T21:56:56.804Z",
+        "workerStartedAt": "2026-12-24T21:56:51.792Z",
+        "workerBuild": null
+      },
+      "samples": {
+        "count": 65,
+        "idleMedianWorkingSetMiB": 181.6,
+        "maxWorkingSetMiB": 265.6,
+        "maxPrivateMiB": 364.5,
+        "peakWorkingSetMiB": 293.6
+      },
+      "turnLogs": [
+        {
+          "turn": 4,
+          "durationMs": 7288,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 5,
+          "durationMs": 6475,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 6,
+          "durationMs": 6419,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "tag": "mature",
+      "turns": 7,
+      "startTurn": 559,
+      "completion": {
+        "completed": 7,
+        "outcome": "succeeded",
+        "message": "Ran 7 turn(s)."
+      },
+      "finalState": {
+        "currentTurn": 566,
+        "isProcessing": false,
+        "processingPhase": null
+      },
+      "heartbeat": {
+        "heartbeatAt": "2026-12-24T22:09:18.444Z",
+        "workerStartedAt": "2026-12-24T22:09:13.440Z",
+        "workerBuild": null
+      },
+      "samples": {
+        "count": 199,
+        "idleMedianWorkingSetMiB": 183.5,
+        "maxWorkingSetMiB": 323.7,
+        "maxPrivateMiB": 418.7,
+        "peakWorkingSetMiB": 338.5
+      },
+      "turnLogs": [
+        {
+          "turn": 560,
+          "durationMs": 14451,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 561,
+          "durationMs": 11667,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 562,
+          "durationMs": 11207,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 563,
+          "durationMs": 10772,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 564,
+          "durationMs": 12920,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 565,
+          "durationMs": 12369,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        },
+        {
+          "turn": 566,
+          "durationMs": 12667,
+          "health": {
+            "severity": "ok",
+            "warningCount": 0,
+            "errorCount": 0,
+            "processingWarningCount": 0,
+            "processingErrorCount": 0,
+            "integrityWarningCount": 0,
+            "integrityErrorCount": 0,
+            "integrityChecked": true,
+            "qualification": "passing"
+          },
+          "warnings": 0,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

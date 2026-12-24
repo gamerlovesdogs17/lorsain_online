@@ -135,6 +135,15 @@ describe("frozen supply cash and bounded receipt tails", () => {
     expect(memory.collection("projectionCount").docs[0].count).toBeGreaterThanOrEqual(3000);
     expect(memory.collection("projectionCount").docs[0].count).toBeLessThan(3001);
     expect(await pendingSupplyCashPlans(db)).toEqual([manifest]);
+    expect(await pendingSupplyCashPlans(db, { throughTurn: 4, includeCurrentTurn: true })).toEqual(
+      []
+    );
+    expect(await pendingSupplyCashPlans(db, { throughTurn: 5, includeCurrentTurn: false })).toEqual(
+      []
+    );
+    expect(await pendingSupplyCashPlans(db, { throughTurn: 5, includeCurrentTurn: true })).toEqual([
+      manifest,
+    ]);
     await replaySupplyPlan(fault.db, manifest, apply);
     expect(memory.collection("projectionCount").docs[0].count).toBe(3001);
     expect(await pendingSupplyCashPlans(db)).toEqual([]);

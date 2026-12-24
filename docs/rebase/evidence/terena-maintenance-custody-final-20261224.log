@@ -1,0 +1,10 @@
+npm warn Unknown project config "min-release-age". This will stop working in the next major version of npm.
+SEEDED {"work":"lorsain-2-dev-terena-custody-work-my25whhv","restored":"lorsain-2-dev-terena-custody-restored-my25whhv"}
+RENEWAL_OK {"leaseId":"50451456-cf35-45c4-b38d-33162bb2e602","heldMs":950,"leaseTtlMs":250}
+DRAIN_AND_BACKUP_OK {"docs":3013,"collections":9,"drainedRoutes":["route:account","route:political","route:admin"]}
+RESTORE_CUSTODY_OK {"docs":3013,"collections":9,"indexes":1,"rivals":["busy:lease-active","Restore target lorsain-2-dev-terena-custody-restored-my25whhv is not empty (2 collection(s)). Use a new empty database."]}
+RESET_CUSTODY_OK {"blockedReason":"busy:lease-active","secondResetReason":"A turn, migration or reset is processing. Finish its recovery before resetting the world."}
+CRASH_RECOVERY_OK {"pid":"23776","leaseTtlMs":900,"blocked":"busy:lease-active"}
+LOST_LEASE_FENCED_OK {"lost":"busy:lease-lost"}
+STALE_TICKET_OK
+CUSTODY_OK {"workDb":"lorsain-2-dev-terena-custody-work-my25whhv","restoredDb":"lorsain-2-dev-terena-custody-restored-my25whhv","digest":"50ff5339a5e1a02c12b6c202a4a2bc5b4b87a4aa2f55f160e25b0ab39d6664c2","fingerprint":{"preset":"2028-default","currentTurn":7,"isActive":false,"updatedAt":"2026-12-24T22:57:38.993Z","characters":1,"users":2,"npps":2,"elections":1,"bills":1}}

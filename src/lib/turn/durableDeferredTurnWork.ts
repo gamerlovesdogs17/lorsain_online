@@ -9,6 +9,7 @@
  */
 import type { Db, Document } from "mongodb";
 import { bankMoneyMovesCollection } from "@/lib/db/repositories/bankMoneyMoves";
+import { logger } from "@/lib/observability/logger";
 
 export const DURABLE_DEFERRED_TASK_KIND = "durable-deferred-turn-task" as const;
 
@@ -140,7 +141,11 @@ export async function reconcileDurableDeferredTasks(
         turn: task.turn,
         message: error instanceof Error ? error.message : String(error),
       });
-      console.warn(`[durableDeferredWork] ${task.label} (turn ${task.turn}) failed:`, error);
+      logger.warn("Turn", `durable deferred work ${task.label} (turn ${task.turn}) failed`, {
+        label: task.label,
+        turn: task.turn,
+        error,
+      });
     }
   }
   const remaining = await countPendingDurableDeferredTasks(db, options);

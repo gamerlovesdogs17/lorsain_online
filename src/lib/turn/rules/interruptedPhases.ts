@@ -73,6 +73,18 @@ export const RERUN_SAFE_WHEN_INTERRUPTED: Readonly<Record<string, string>> = {
     "each transactional family commits with a per-turn settlement receipt, so completed families skip on replay and a killed family rolls back",
   internationalOrganizations:
     "each resolver step commits with a per-turn settlement receipt and dues and tribute settle per organization behind turn receipts, so replay continues unfinished work without duplicate money or records",
+  nppStanceDrift:
+    "each NPP update is stamped with lastStanceDriftTurn and filtered on its prior stance, so a replay drifts only NPPs not yet stamped for the turn",
+  regionalBudgetProcessing:
+    "each regional budget upsert carries the turn stamp and a replay skips regions already stamped for the turn, so value bases and deficit counters move once",
+  deRegionalBudgetProcessing:
+    "each Land budget upsert carries the turn stamp and a replay skips regions already stamped for the turn, so deficit counters move once",
+  jpRegionalBudgetProcessing:
+    "each prefecture budget upsert carries the turn stamp and a replay skips regions already stamped for the turn, so deficit counters move once",
+  cnRegionalBudgetProcessing:
+    "each one-party budget upsert carries the turn stamp and a replay skips regions already stamped for the turn, so deficit counters move once",
+  ruRegionalBudgetProcessing:
+    "each region budget upsert carries the turn stamp and a replay skips regions already stamped for the turn, so deficit counters move once",
 };
 
 export function isRerunSafeWhenInterrupted(phase: string): boolean {

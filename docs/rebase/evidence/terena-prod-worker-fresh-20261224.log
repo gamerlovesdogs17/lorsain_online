@@ -1,0 +1,154 @@
+[preflight] Retention is disabled (RETENTION_ENABLED must be 1) { dependency: 'retention' }
+[sentry] server ingestion DISABLED reason=missing-dsn
+[turn-worker] starting; this process owns the cron schedule
+[Cron] Cron jobs initialized { turnSchedule: 'the top of every hour' }
+[Cron] Market tick (prices + 15-minute market cap) runs at :15 and :45; :00 and :30 cover the rest. 
+[Cron] Fog of war will update every hour. 
+[Cron] Player random events will sweep every 15 minutes. 
+[Cron] API abuse detection will scan every hour. 
+[Cron] History retention scheduled { at: '04:30 UTC', dryRun: true }
+[Cron] Stuck turn-lock recovery sweep will run every 5 minutes. 
+[Cron] Patreon reconciliation will run every six hours on the hosted worker. 
+[Cron] Alt-detection scoring will run every hour at :45 (flag-gated). 
+[Cron] Alt digest (new suspicious rings) will run daily at 13:00 UTC (flag-gated). 
+[Cron] Share-fill recovery sweep will run at :07/:22/:37/:52 UTC. 
+[turn-worker] cron initialized, waiting for the clock
+[turn-worker] turn request undefined by undefined: succeeded, 0/undefined. Ran undefined turn(s).
+[heapWatchdog] sample: heap=80MB/423MB (18.9%) rss=187MB uptime=0.2min old_space=62MB {
+  heapUsed: 80043016,
+  heapSizeLimit: 422576128,
+  heapUsedPct: 0.1894167954513512,
+  rss: 186875904,
+  uptimeSec: 11.1786938
+}
+[producer-timing] turn=4 {"prepMs":6,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":7,"setupInputOrdersMs":16,"setupGateWideSortMs":2,"setupPlanningTablesMs":1,"economySetupMs":26,"planningTrialMs":23,"planningPasses":2,"planningOtherMs":1,"planningPassMs":[23,1],"planningPassChangedSites":[1,0],"billingMs":2,"planningTrialRuns":2,"finalClearingMs":16,"finalClearingTrialRuns":2,"attributionMs":3,"resultsMs":5,"advanceEconomyMs":81,"closeMs":5,"electricityComparisonMs":95,"validateTargetsMs":0,"encodeReceiptMs":56,"verifyPhysicalAndCashMs":2,"stageChunksMs":21,"insertReceiptMs":13,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":125,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 15ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 15ms
+[corp-turn] income split (annualized ₳): domestic=117349 foreign=0
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): introduced bill 6b2d953100a295eb464c269c - "Armed Forces and Defence Readiness Act" / "Modern Armed Forces" (NPP: Daria Varden) 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d953100a295eb464c269d - "Household Income and Wage Growth Act" / "Living Wage Standard" (NPP: Danek Dragan) 
+[Turn] NPP bill sponsorship: 2 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 1 election(s) { count: 1 }
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciled federal budgets to their derived values { turn: 4, corrected: 1, checked: 1 }
+[Turn] #4 - 9 chars, $250,532 generated, 135 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 4,
+  durationMs: 7653,
+  mongoRoundTrips: 0,
+  characters: 9,
+  warnings: 0,
+  fundsGenerated: 250532,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 12ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 16ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 60ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 1ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 11ms
+[producer-timing] turn=5 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":4,"setupGateWideSortMs":3,"setupPlanningTablesMs":0,"economySetupMs":12,"planningTrialMs":7,"planningPasses":1,"planningOtherMs":0,"planningPassMs":[7],"planningPassChangedSites":[0],"billingMs":0,"planningTrialRuns":1,"finalClearingMs":5,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":29,"closeMs":2,"electricityComparisonMs":49,"validateTargetsMs":0,"encodeReceiptMs":60,"verifyPhysicalAndCashMs":1,"stageChunksMs":20,"insertReceiptMs":14,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":126,"publishPayablesMs":1,"sectorBulkWriteMs":14,"publishMs":15,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 18ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 15ms
+[corporationTurn] settled 1 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=117047 foreign=0
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d953800a295eb464c2889 - "Armed Forces and Defence Readiness Act" / "Total Defence System" (NPP: Leon Branek) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 838 federal votes cast, 0 local votes cast { federalVotesCast: 838, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciled federal budgets to their derived values { turn: 5, corrected: 1, checked: 1 }
+[Turn] #5 - 9 chars, $250,490 generated, 144.60000000000002 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 5,
+  durationMs: 6807,
+  mongoRoundTrips: 0,
+  characters: 9,
+  warnings: 0,
+  fundsGenerated: 250490,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 43ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 17ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.bondHistory finished in 5ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 2ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 1ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 23ms
+[deferredTurnWork] fundTurn.financialLog finished in 3ms
+[deferredTurnWork] indexFunds.snapshots finished in 12ms
+[producer-timing] turn=6 {"prepMs":2,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":4,"setupGateWideSortMs":2,"setupPlanningTablesMs":0,"economySetupMs":13,"planningTrialMs":7,"planningPasses":1,"planningOtherMs":0,"planningPassMs":[7],"planningPassChangedSites":[0],"billingMs":0,"planningTrialRuns":1,"finalClearingMs":5,"finalClearingTrialRuns":2,"attributionMs":2,"resultsMs":1,"advanceEconomyMs":30,"closeMs":2,"electricityComparisonMs":43,"validateTargetsMs":0,"encodeReceiptMs":47,"verifyPhysicalAndCashMs":1,"stageChunksMs":20,"insertReceiptMs":13,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":124,"publishPayablesMs":1,"sectorBulkWriteMs":19,"publishMs":20,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 20ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 3ms
+[corp-turn] R&D innovations: 1 breakthrough(s) on turn 6 
+[corporationTurn] settled 2 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=113818 foreign=0
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d953f00a295eb464c2959 - "Diplomacy and Foreign Service Act" / "Global Mission Network" (NPP: Fedor Warrick) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 419 federal votes cast, 0 local votes cast { federalVotesCast: 419, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciled federal budgets to their derived values { turn: 6, corrected: 1, checked: 1 }
+[Turn] #6 - 9 chars, $250,452 generated, 144.48000000000002 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 6,
+  durationMs: 6781,
+  mongoRoundTrips: 0,
+  characters: 9,
+  warnings: 0,
+  fundsGenerated: 250452,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 30ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[turn-worker] turn request 49816960-945a-4327-86e7-7ce5694d5a16 by qualification:fresh: succeeded, 3/3. Ran 3 turn(s).
+[deferredTurnWork] commodityPrices.corporationOutput finished in 15ms
+[deferredTurnWork] bondTurn.financialLog finished in 1ms
+[deferredTurnWork] bondTurn.bondHistory finished in 3ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 10ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 11ms

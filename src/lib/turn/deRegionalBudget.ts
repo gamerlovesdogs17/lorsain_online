@@ -366,6 +366,12 @@ export async function processLaenderRegionalBudgets(
   for (const region of deRegions) {
     const regionPolicies = policiesByRegion.get(region._id) ?? [];
     const existingBudget = budgetMap.get(region._id);
+    // A killed bulkWrite can leave a prefix of this turn's upserts. Re-deriving
+    // from them would count the deficit a second time.
+    if (existingBudget?.turn === turnNumber) {
+      regionsProcessed++;
+      continue;
+    }
 
     const regionMetrics = metricsMap.get(region._id);
     const medianIncome = regionMetrics?.economic?.medianIncome?.value ?? DEFAULT_MEDIAN_INCOME;

@@ -1,0 +1,519 @@
+{
+  "tag": "fresh",
+  "database": "lorsain-2-dev-terena-processing-living-world-prodw-fresh-1224",
+  "turns": 3,
+  "startTurn": 3,
+  "pid": 31960,
+  "logPath": ".cache/prod-worker-fresh.log",
+  "startedAt": "2026-12-24T21:56:50.142Z",
+  "readyAt": "2026-12-24T21:56:52.181Z",
+  "heartbeat": {
+    "heartbeatAt": "2026-12-24T21:56:56.804Z",
+    "workerStartedAt": "2026-12-24T21:56:51.792Z",
+    "workerBuild": null
+  },
+  "request": {
+    "id": "49816960-945a-4327-86e7-7ce5694d5a16",
+    "count": 3,
+    "requestedBy": "qualification:fresh",
+    "requestedAt": "2026-12-24T21:56:57.275Z"
+  },
+  "completion": {
+    "completedAt": "2026-12-24T21:57:23.192Z",
+    "completed": 3,
+    "outcome": "succeeded",
+    "message": "Ran 3 turn(s).",
+    "claimedAt": "2026-12-24T21:57:01.835Z"
+  },
+  "turnLogs": [
+    {
+      "turn": 4,
+      "durationMs": 7288,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 5,
+      "durationMs": 6475,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    },
+    {
+      "turn": 6,
+      "durationMs": 6419,
+      "health": {
+        "severity": "ok",
+        "warningCount": 0,
+        "errorCount": 0,
+        "processingWarningCount": 0,
+        "processingErrorCount": 0,
+        "integrityWarningCount": 0,
+        "integrityErrorCount": 0,
+        "integrityChecked": true,
+        "qualification": "passing"
+      },
+      "warnings": 0,
+      "error": null
+    }
+  ],
+  "samplesSummary": {
+    "count": 65,
+    "idleMedianWorkingSetMiB": 181.6,
+    "maxWorkingSetMiB": 265.6,
+    "maxPrivateMiB": 364.5,
+    "peakWorkingSetMiB": 293.6,
+    "samples": [
+      {
+        "t": 1798149410476,
+        "workingSetMiB": 179,
+        "privateMiB": 145.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149411084,
+        "workingSetMiB": 130.7,
+        "privateMiB": 131,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149411599,
+        "workingSetMiB": 169.4,
+        "privateMiB": 265.4,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149412118,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149412635,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149413148,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149413658,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149414173,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149414690,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149415208,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149415726,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149416242,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149416755,
+        "workingSetMiB": 181.6,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149417273,
+        "workingSetMiB": 181.7,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149417790,
+        "workingSetMiB": 181.7,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149418303,
+        "workingSetMiB": 181.7,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149418821,
+        "workingSetMiB": 181.7,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149419337,
+        "workingSetMiB": 181.7,
+        "privateMiB": 277.7,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149419850,
+        "workingSetMiB": 180.5,
+        "privateMiB": 276.8,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149420366,
+        "workingSetMiB": 180.9,
+        "privateMiB": 276.9,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149420880,
+        "workingSetMiB": 178.2,
+        "privateMiB": 275.9,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149421392,
+        "workingSetMiB": 177.5,
+        "privateMiB": 274.5,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149421909,
+        "workingSetMiB": 180.9,
+        "privateMiB": 277.4,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149422424,
+        "workingSetMiB": 186.9,
+        "privateMiB": 284.2,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149422939,
+        "workingSetMiB": 185.7,
+        "privateMiB": 281.9,
+        "peakWorkingSetMiB": 216.1
+      },
+      {
+        "t": 1798149423453,
+        "workingSetMiB": 199.7,
+        "privateMiB": 301.1,
+        "peakWorkingSetMiB": 220.6
+      },
+      {
+        "t": 1798149423971,
+        "workingSetMiB": 200.4,
+        "privateMiB": 298.1,
+        "peakWorkingSetMiB": 220.6
+      },
+      {
+        "t": 1798149424483,
+        "workingSetMiB": 203.3,
+        "privateMiB": 301.1,
+        "peakWorkingSetMiB": 220.6
+      },
+      {
+        "t": 1798149424997,
+        "workingSetMiB": 198,
+        "privateMiB": 297.4,
+        "peakWorkingSetMiB": 220.6
+      },
+      {
+        "t": 1798149425513,
+        "workingSetMiB": 200.8,
+        "privateMiB": 298.4,
+        "peakWorkingSetMiB": 230.9
+      },
+      {
+        "t": 1798149426025,
+        "workingSetMiB": 203.4,
+        "privateMiB": 300.9,
+        "peakWorkingSetMiB": 230.9
+      },
+      {
+        "t": 1798149426543,
+        "workingSetMiB": 203.9,
+        "privateMiB": 302.9,
+        "peakWorkingSetMiB": 230.9
+      },
+      {
+        "t": 1798149427056,
+        "workingSetMiB": 212.4,
+        "privateMiB": 310.1,
+        "peakWorkingSetMiB": 230.9
+      },
+      {
+        "t": 1798149427569,
+        "workingSetMiB": 213.6,
+        "privateMiB": 311.2,
+        "peakWorkingSetMiB": 230.9
+      },
+      {
+        "t": 1798149428086,
+        "workingSetMiB": 247.2,
+        "privateMiB": 348.7,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149428600,
+        "workingSetMiB": 242,
+        "privateMiB": 341.4,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149429116,
+        "workingSetMiB": 243.6,
+        "privateMiB": 343.1,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149429633,
+        "workingSetMiB": 217.5,
+        "privateMiB": 315.3,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149430150,
+        "workingSetMiB": 217.9,
+        "privateMiB": 317.9,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149430666,
+        "workingSetMiB": 222.9,
+        "privateMiB": 323.6,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149431178,
+        "workingSetMiB": 222.5,
+        "privateMiB": 320.4,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149431688,
+        "workingSetMiB": 224.8,
+        "privateMiB": 323.4,
+        "peakWorkingSetMiB": 279.3
+      },
+      {
+        "t": 1798149432203,
+        "workingSetMiB": 247.2,
+        "privateMiB": 346.1,
+        "peakWorkingSetMiB": 281.8
+      },
+      {
+        "t": 1798149432721,
+        "workingSetMiB": 220.8,
+        "privateMiB": 319.6,
+        "peakWorkingSetMiB": 281.8
+      },
+      {
+        "t": 1798149433224,
+        "workingSetMiB": 224,
+        "privateMiB": 322.6,
+        "peakWorkingSetMiB": 281.8
+      },
+      {
+        "t": 1798149433742,
+        "workingSetMiB": 229.5,
+        "privateMiB": 328.9,
+        "peakWorkingSetMiB": 281.8
+      },
+      {
+        "t": 1798149434261,
+        "workingSetMiB": 218.6,
+        "privateMiB": 317.2,
+        "peakWorkingSetMiB": 281.8
+      },
+      {
+        "t": 1798149434779,
+        "workingSetMiB": 245.7,
+        "privateMiB": 344.5,
+        "peakWorkingSetMiB": 281.8
+      },
+      {
+        "t": 1798149435297,
+        "workingSetMiB": 245.4,
+        "privateMiB": 344.4,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149435811,
+        "workingSetMiB": 251.5,
+        "privateMiB": 350.2,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149436325,
+        "workingSetMiB": 226.2,
+        "privateMiB": 324.6,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149436838,
+        "workingSetMiB": 221.7,
+        "privateMiB": 319.4,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149437356,
+        "workingSetMiB": 227.6,
+        "privateMiB": 328.1,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149437875,
+        "workingSetMiB": 221.2,
+        "privateMiB": 322.7,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149438391,
+        "workingSetMiB": 219.5,
+        "privateMiB": 317.3,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149438904,
+        "workingSetMiB": 230.8,
+        "privateMiB": 329.5,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149439419,
+        "workingSetMiB": 248.1,
+        "privateMiB": 347.2,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149439922,
+        "workingSetMiB": 250.9,
+        "privateMiB": 350.2,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149440434,
+        "workingSetMiB": 265.6,
+        "privateMiB": 364.5,
+        "peakWorkingSetMiB": 289.4
+      },
+      {
+        "t": 1798149440950,
+        "workingSetMiB": 233.3,
+        "privateMiB": 332.8,
+        "peakWorkingSetMiB": 293.6
+      },
+      {
+        "t": 1798149441463,
+        "workingSetMiB": 235.2,
+        "privateMiB": 333.7,
+        "peakWorkingSetMiB": 293.6
+      },
+      {
+        "t": 1798149441977,
+        "workingSetMiB": 233.8,
+        "privateMiB": 332.1,
+        "peakWorkingSetMiB": 293.6
+      },
+      {
+        "t": 1798149442487,
+        "workingSetMiB": 231.7,
+        "privateMiB": 331,
+        "peakWorkingSetMiB": 293.6
+      },
+      {
+        "t": 1798149443004,
+        "workingSetMiB": 237.5,
+        "privateMiB": 335.9,
+        "peakWorkingSetMiB": 293.6
+      },
+      {
+        "t": 1798149443518,
+        "workingSetMiB": 230.1,
+        "privateMiB": 329.1,
+        "peakWorkingSetMiB": 293.6
+      }
+    ]
+  },
+  "workerLogTail": [
+    "[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }",
+    "[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }",
+    "[Turn] NPP bill voting: 419 federal votes cast, 0 local votes cast { federalVotesCast: 419, localVotesCast: 0 }",
+    "[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }",
+    "[Turn] Advanced timers for 49 election(s) { count: 49 }",
+    "[CentralBankChairSelection] No candidates for TER, leaving vacant ",
+    "[BudgetInvariant] Reconciled federal budgets to their derived values { turn: 6, corrected: 1, checked: 1 }",
+    "[Turn] #6 - 9 chars, $250,452 generated, 144.48000000000002 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed ",
+    "[Turn] Completed {",
+    "  turn: 6,",
+    "  durationMs: 6781,",
+    "  mongoRoundTrips: 0,",
+    "  characters: 9,",
+    "  warnings: 0,",
+    "  fundsGenerated: 250452,",
+    "  campaignsProcessed: 0,",
+    "  electionsCompleted: 0",
+    "}",
+    "[deferredTurnWork] supplyAgreementProjections finished in 30ms",
+    "[deferredTurnWork] marketCapSnapshot finished in 0ms",
+    "[turn-worker] turn request 49816960-945a-4327-86e7-7ce5694d5a16 by qualification:fresh: succeeded, 3/3. Ran 3 turn(s).",
+    "[deferredTurnWork] commodityPrices.corporationOutput finished in 15ms",
+    "[deferredTurnWork] bondTurn.financialLog finished in 1ms",
+    "[deferredTurnWork] bondTurn.bondHistory finished in 3ms",
+    "[deferredTurnWork] bondTurn.frozenInputCleanup finished in 10ms",
+    "[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms",
+    "[deferredTurnWork] ministerialOrders:warWire finished in 1ms",
+    "[deferredTurnWork] fundTurn.financialLog finished in 1ms",
+    "[deferredTurnWork] indexFunds.snapshots finished in 11ms",
+    ""
+  ],
+  "error": null,
+  "finalState": {
+    "currentTurn": 6,
+    "isProcessing": false,
+    "processingPhase": null
+  },
+  "finishedAt": "2026-12-24T21:57:24.384Z"
+}

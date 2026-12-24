@@ -14,13 +14,18 @@
  *
  * DEPLOY SHAPE
  *
- * A second Railway service off the same repo and the same MONGODB_URI, started with:
+ * A second service off the same repo and the same MONGODB_URI, started with
+ * the compiled bundle (`npm run build:turn-worker`, also run by `npm run build`):
  *
- *     CRON_OWNER=worker npx tsx scripts/turn-worker.ts
+ *     CRON_OWNER=worker NODE_ENV=production node --optimize-for-size \
+ *       --max-old-space-size=400 --max-semi-space-size=32 \
+ *       .cache/turn-worker/turn-worker.mjs
  *
- * and the WEB service given `CRON_OWNER=worker` as well, which is what makes
- * `shouldRunCronInWebProcess` return false there. Deploy the worker rarely; deploy web
- * as often as you like.
+ * or `npm run start:turn-worker` (which rebuilds the bundle first). The WEB
+ * service must also get `CRON_OWNER=worker`, which is what makes
+ * `shouldRunCronInWebProcess` return false there. Deploy the worker rarely;
+ * deploy web as often as you like. The bundle and Node flags are the measured
+ * production configuration: see docs/rebase/WORKER_RESOURCE_OPTIMIZATION_2026-12-24.md.
  *
  */
 import { configuredBuildCommit } from "@/lib/config/deployment";

@@ -1,0 +1,168 @@
+=== terena-legis-lifecycle ===
+PROPOSE 201 {"success":true,"billId":"6b2da2d2df0e0e2a60b910b8","message":"Bill proposed; awaiting a floor vote."}
+COMMITTEE 200 {"message":"Committee review recorded.","report":{"status":"pending","recommendation":"no_recommendation","recorded":1,"quorum":4}}
+COSPONSOR 200 {"message":"Owner Party Leader added as co-sponsor."}
+TURN1 200 {"success":true,"turn":4,"message":"Turn 4 processed successfully. 9 characters received action points.","durationSeconds":7.8}
+BILL_AFTER_TURN1 {"status":"active","gate":true,"votingEndsOnTurn":28,"votesFor":273}
+VOTE assembly-member-and-committee-chair 200 {"message":"Vote recorded: for."}
+VOTE party-leader 200 {"message":"Vote recorded: for."}
+BILL_VOTES_HUMAN {"status":"active","votesFor":275,"votesAgainst":130,"votes":420}
+TURN2 200 {"success":true,"turn":5,"message":"Turn 5 processed successfully. 9 characters received action points.","durationSeconds":6.7}
+BILL_AFTER_TURN2 {"status":"enrolled","votesFor":275,"votesAgainst":130}
+PRESIDENT_SIGN 200 {"success":true,"message":"\"Debt Ceiling and Budget Discipline Act\" has been signed into law."}
+LAW_EFFECT {"beforeLaws":1,"afterLaws":2,"enacted":{"id":"6b2da2e2df0e0e2a60b915f0","idx":1,"title":"Debt Ceiling and Budget Discipline Act"}}
+{
+  "ok": true,
+  "checks": [
+    "proposal accepted",
+    "bill persisted as proposed",
+    "committee amendment recorded",
+    "committee review persisted with amendment",
+    "human co-sponsor added",
+    "native turn processed",
+    "bill advanced out of waiting docket",
+    "human vote assembly-member-and-committee-chair",
+    "human vote party-leader",
+    "resolution turn processed",
+    "bill enrolled for presidential action",
+    "presidential signature accepted",
+    "bill signed into law",
+    "enacted law record written"
+  ],
+  "billId": "6b2da2d2df0e0e2a60b910b8"
+}
+EXIT terena-legis-lifecycle=0
+=== terena-legis-veto-override ===
+{
+  "ok": true,
+  "checks": [
+    "Fiscal Budget and Debt Repeal Act proposal accepted",
+    "Fiscal Budget and Debt Repeal Act committee review",
+    "Fiscal Budget and Debt Repeal Act cosponsor",
+    "Fiscal Budget and Debt Repeal Act scheduling turn",
+    "Fiscal Budget and Debt Repeal Act scheduled active",
+    "Fiscal Budget and Debt Repeal Act vote party-leader",
+    "Fiscal Budget and Debt Repeal Act vote assembly-member-and-committee-chair",
+    "Fiscal Budget and Debt Repeal Act resolution turn",
+    "Fiscal Budget and Debt Repeal Act enrolled",
+    "Fiscal Budget and Debt Repeal Act president veto",
+    "vetoed bill recorded",
+    "veto left policy at l1",
+    "veto left signed bill as current law",
+    "override closing turn processed",
+    "veto override failed",
+    "override failure kept policy at l1",
+    "vetoed bill produced no enacted law"
+  ],
+  "veto": {
+    "billId": "6b2da2e3df0e0e2a60b915fe",
+    "status": "override_failed",
+    "policy": "l1"
+  }
+}
+EXIT terena-legis-veto-override=0
+=== terena-legis-replacement ===
+{
+  "ok": true,
+  "checks": [
+    "veto finalized at override_failed",
+    "policy still at l1",
+    "signed bill is still current law",
+    "replacement proposal accepted",
+    "replacement committee review",
+    "replacement cosponsor",
+    "replacement scheduling turn",
+    "replacement scheduled active",
+    "replacement vote party-leader",
+    "replacement vote assembly-member-and-committee-chair",
+    "replacement resolution turn",
+    "replacement enrolled",
+    "replacement signed",
+    "replacement bill signed status",
+    "policy replaced to l0",
+    "prior law repealed on replacement",
+    "replacement law active with option index 0",
+    "exactly one active law for policy type"
+  ],
+  "replacement": {
+    "billId": "6b2da30fdf0e0e2a60b91cdc",
+    "status": "signed",
+    "votesFor": 277,
+    "votesAgainst": 125
+  },
+  "policy": {
+    "optionId": "l0",
+    "index": 0,
+    "economic": -3,
+    "enactedTurn": 10
+  }
+}
+EXIT terena-legis-replacement=0
+=== terena-legis-verify ===
+LAW_LINK 6b2da2d2df0e0e2a60b910b8 {"idx":1,"repealedAt":"2026-12-24T22:56:31.386Z"}
+LAW_LINK 6b2da30fdf0e0e2a60b91cdc {"idx":0,"repealedAt":null}
+LAW_LINK 6b2da2e3df0e0e2a60b915fe undefined
+{
+  "ok": true,
+  "checks": [
+    "policy in force is replacement l0",
+    "first signed law l1 was enacted then repealed",
+    "vetoed bill produced no enacted law",
+    "replacement law l0 active",
+    "exactly one active law for policy type",
+    "two human-signed bills exist",
+    "first bill co-sponsored",
+    "replacement co-sponsored",
+    "veto message recorded and override failed",
+    "committee recorded reviews with amendments for both enacted bills",
+    "human votes recorded in first ballot",
+    "autonomous NPC votes recorded in first ballot"
+  ],
+  "first": {
+    "votesFor": 275,
+    "votesAgainst": 130,
+    "humanKeys": [
+      "6b2c87bf7942c99edb485f96",
+      "6b2c87bf7942c99edb485f98"
+    ],
+    "nppVotes": 418
+  },
+  "replacement": {
+    "votesFor": 277,
+    "votesAgainst": 125
+  },
+  "policy": {
+    "opt": "l0",
+    "idx": 0,
+    "econ": -3,
+    "turn": 10
+  },
+  "veto": {
+    "status": "override_failed",
+    "action": "vetoed"
+  },
+  "activeLaws": 1
+}
+EXIT terena-legis-verify=0
+=== terena-legis-write-fence ===
+{
+  "ok": true,
+  "checks": [
+    "logins before fence",
+    "fence blocks legislative bill action",
+    "fence blocks player political action",
+    "fence blocks financial/admin economy write",
+    "fence blocks account password change",
+    "fence blocks admin turn process",
+    "fence blocks login during reset",
+    "GET bill works during fence",
+    "GET home works during fence",
+    "no state mutation during fence",
+    "login works after fence clears",
+    "write passes gate after fence clears"
+  ],
+  "blockedWrites": 6,
+  "readsAllowed": 2,
+  "cleared": true
+}
+EXIT terena-legis-write-fence=0

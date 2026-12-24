@@ -1,0 +1,1018 @@
+[preflight] Retention is disabled (RETENTION_ENABLED must be 1) { dependency: 'retention' }
+[sentry] server ingestion DISABLED reason=missing-dsn
+[turn-worker] starting; this process owns the cron schedule
+[Cron] Cron jobs initialized { turnSchedule: 'the top of every hour' }
+[Cron] Market tick (prices + 15-minute market cap) runs at :15 and :45; :00 and :30 cover the rest. 
+[Cron] Fog of war will update every hour. 
+[Cron] Player random events will sweep every 15 minutes. 
+[Cron] API abuse detection will scan every hour. 
+[Cron] History retention scheduled { at: '04:30 UTC', dryRun: true }
+[Cron] Stuck turn-lock recovery sweep will run every 5 minutes. 
+[Cron] Patreon reconciliation will run every six hours on the hosted worker. 
+[Cron] Alt-detection scoring will run every hour at :45 (flag-gated). 
+[Cron] Alt digest (new suspicious rings) will run daily at 13:00 UTC (flag-gated). 
+[Cron] Share-fill recovery sweep will run at :07/:22/:37/:52 UTC. 
+[turn-worker] cron initialized, waiting for the clock
+[turn-worker] turn request undefined by undefined: succeeded, 0/undefined. Ran undefined turn(s).
+[heapWatchdog] sample: heap=78MB/423MB (18.5%) rss=186MB uptime=0.2min old_space=60MB {
+  heapUsed: 78143824,
+  heapSizeLimit: 422576128,
+  heapUsedPct: 0.18492247626444247,
+  rss: 186200064,
+  uptimeSec: 11.2192551
+}
+[producer-timing] turn=560 {"prepMs":5,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":9,"setupInputOrdersMs":22,"setupGateWideSortMs":5,"setupPlanningTablesMs":1,"economySetupMs":37,"planningTrialMs":36,"planningPasses":9,"planningOtherMs":1,"planningPassMs":[34,1,0,0,0,0,0,0,0],"planningPassChangedSites":[10,9,9,9,8,4,1,1,0],"billingMs":8,"planningTrialRuns":9,"finalClearingMs":14,"finalClearingTrialRuns":2,"attributionMs":4,"resultsMs":8,"advanceEconomyMs":114,"closeMs":2,"electricityComparisonMs":137,"validateTargetsMs":0,"encodeReceiptMs":81,"verifyPhysicalAndCashMs":2,"stageChunksMs":47,"insertReceiptMs":12,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":173,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 5ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 32ms
+[corp-turn] income split (annualized ₳): domestic=271410 foreign=0
+[corporationTurn] settled 23 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d9818b4970dcc7aa2283a - "Sentencing and Penal Reform Act" / "No Statutory Code" (NPP: Danek Dragan) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Country election family "terenaNpcParity" took 1625ms {
+  phase: 'countryElections',
+  family: 'terenaNpcParity',
+  durationMs: 1625,
+  turn: 560
+}
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_top_50',
+  currencyCode: 'USD',
+  redemptionCount: 769
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 557
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_manufacturing',
+  currencyCode: 'USD',
+  redemptionCount: 250
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 584
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_healthcare',
+  currencyCode: 'USD',
+  redemptionCount: 14
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_retail',
+  currencyCode: 'USD',
+  redemptionCount: 112
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_technology',
+  currencyCode: 'USD',
+  redemptionCount: 15
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_energy',
+  currencyCode: 'USD',
+  redemptionCount: 153
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_agriculture',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_real_estate',
+  currencyCode: 'USD',
+  redemptionCount: 162
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_construction',
+  currencyCode: 'USD',
+  redemptionCount: 349
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 79
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 751
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 154
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_extraction',
+  currencyCode: 'USD',
+  redemptionCount: 171
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 560,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964920540,
+  driftThresholdRatio: 0.25,
+  derived: 1532395044600,
+  stored: 2982359965140
+}
+[Turn] #560 - 3 chars, $63,854 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 560,
+  durationMs: 14981,
+  mongoRoundTrips: 0,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 63854,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 62ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 16ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 17ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 57ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 15ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 1ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 14ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 30ms
+[producer-timing] turn=561 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":5,"setupGateWideSortMs":2,"setupPlanningTablesMs":2,"economySetupMs":14,"planningTrialMs":8,"planningPasses":9,"planningOtherMs":0,"planningPassMs":[7,0,0,0,0,0,0,0,0],"planningPassChangedSites":[10,9,9,9,8,4,1,1,0],"billingMs":4,"planningTrialRuns":9,"finalClearingMs":5,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":39,"closeMs":1,"electricityComparisonMs":124,"validateTargetsMs":0,"encodeReceiptMs":35,"verifyPhysicalAndCashMs":1,"stageChunksMs":12,"insertReceiptMs":12,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":124,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 6ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=265089 foreign=0
+[corporationTurn] settled 23 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d9827b4970dcc7aa22d90 - "National Unity and Intergovernmental Authority Act" / "Unitary Authority" (NPP: Radek Orban) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] NPP mortality: 0 deaths, 1 retirements, 1 successors seated, 0 birth years assigned { deaths: 0, retirements: 1, replacements: 1, birthYearsAssigned: 0 }
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Country election family "terenaPoliticalActivity" took 589ms {
+  phase: 'countryElections',
+  family: 'terenaPoliticalActivity',
+  durationMs: 589,
+  turn: 561
+}
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_top_50',
+  currencyCode: 'USD',
+  redemptionCount: 769
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 559
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_manufacturing',
+  currencyCode: 'USD',
+  redemptionCount: 250
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 586
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_healthcare',
+  currencyCode: 'USD',
+  redemptionCount: 14
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_retail',
+  currencyCode: 'USD',
+  redemptionCount: 112
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_technology',
+  currencyCode: 'USD',
+  redemptionCount: 15
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_energy',
+  currencyCode: 'USD',
+  redemptionCount: 153
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_agriculture',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_real_estate',
+  currencyCode: 'USD',
+  redemptionCount: 162
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_construction',
+  currencyCode: 'USD',
+  redemptionCount: 349
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 79
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 754
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 154
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_extraction',
+  currencyCode: 'USD',
+  redemptionCount: 171
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 561,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964920540,
+  driftThresholdRatio: 0.25,
+  derived: 1532395044600,
+  stored: 2982359965140
+}
+[Turn] #561 - 3 chars, $63,854 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 561,
+  durationMs: 12118,
+  mongoRoundTrips: 0,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 63854,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 50ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 13ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 18ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 10ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 11ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 15ms
+[producer-timing] turn=562 {"prepMs":2,"fenceAndLookupMs":3,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":4,"setupGateWideSortMs":2,"setupPlanningTablesMs":1,"economySetupMs":13,"planningTrialMs":7,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,1,0,0],"planningPassChangedSites":[10,9,9,9,6,2,1,0],"billingMs":3,"planningTrialRuns":8,"finalClearingMs":5,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":2,"advanceEconomyMs":33,"closeMs":1,"electricityComparisonMs":106,"validateTargetsMs":0,"encodeReceiptMs":41,"verifyPhysicalAndCashMs":0,"stageChunksMs":18,"insertReceiptMs":14,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":172,"publishPayablesMs":1,"sectorBulkWriteMs":13,"publishMs":13,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 6ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corporationTurn] settled 22 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=257906 foreign=0
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Country election family "terenaPoliticalActivity" took 549ms {
+  phase: 'countryElections',
+  family: 'terenaPoliticalActivity',
+  durationMs: 549,
+  turn: 562
+}
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_top_50',
+  currencyCode: 'USD',
+  redemptionCount: 769
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 560
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_manufacturing',
+  currencyCode: 'USD',
+  redemptionCount: 250
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 587
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_healthcare',
+  currencyCode: 'USD',
+  redemptionCount: 14
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_retail',
+  currencyCode: 'USD',
+  redemptionCount: 112
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_technology',
+  currencyCode: 'USD',
+  redemptionCount: 15
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_energy',
+  currencyCode: 'USD',
+  redemptionCount: 153
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_agriculture',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_real_estate',
+  currencyCode: 'USD',
+  redemptionCount: 162
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_construction',
+  currencyCode: 'USD',
+  redemptionCount: 349
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 79
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 755
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 154
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_extraction',
+  currencyCode: 'USD',
+  redemptionCount: 171
+}
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 562,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964920540,
+  driftThresholdRatio: 0.25,
+  derived: 1532395044600,
+  stored: 2982359965140
+}
+[Turn] #562 - 3 chars, $63,848 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 562,
+  durationMs: 11643,
+  mongoRoundTrips: 0,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 63848,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 48ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 14ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 6ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 11ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 2ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 12ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 11ms
+[producer-timing] turn=563 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":4,"setupGateWideSortMs":2,"setupPlanningTablesMs":0,"economySetupMs":11,"planningTrialMs":7,"planningPasses":8,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0,0],"planningPassChangedSites":[10,9,9,9,5,1,1,0],"billingMs":3,"planningTrialRuns":8,"finalClearingMs":4,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":29,"closeMs":1,"electricityComparisonMs":110,"validateTargetsMs":0,"encodeReceiptMs":44,"verifyPhysicalAndCashMs":1,"stageChunksMs":20,"insertReceiptMs":13,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":126,"publishPayablesMs":1,"sectorBulkWriteMs":15,"publishMs":15,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 5ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 1ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corporationTurn] settled 22 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=256835 foreign=0
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2d983fb4970dcc7aa237ef - "Overseas Deployment and Maritime Presence Act" / "Peacekeeping Only" (NPP: Zoltan Orvek) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Country election family "terenaPoliticalActivity" took 562ms {
+  phase: 'countryElections',
+  family: 'terenaPoliticalActivity',
+  durationMs: 562,
+  turn: 563
+}
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_top_50',
+  currencyCode: 'USD',
+  redemptionCount: 770
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 561
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_manufacturing',
+  currencyCode: 'USD',
+  redemptionCount: 251
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 589
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_healthcare',
+  currencyCode: 'USD',
+  redemptionCount: 14
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_retail',
+  currencyCode: 'USD',
+  redemptionCount: 112
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_technology',
+  currencyCode: 'USD',
+  redemptionCount: 15
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_energy',
+  currencyCode: 'USD',
+  redemptionCount: 153
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_agriculture',
+  currencyCode: 'USD',
+  redemptionCount: 164
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_real_estate',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_construction',
+  currencyCode: 'USD',
+  redemptionCount: 350
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 79
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 757
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 154
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_extraction',
+  currencyCode: 'USD',
+  redemptionCount: 171
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 563,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964920540,
+  driftThresholdRatio: 0.25,
+  derived: 1532395044600,
+  stored: 2982359965140
+}
+[Turn] #563 - 3 chars, $63,848 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 563,
+  durationMs: 11221,
+  mongoRoundTrips: 0,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 63848,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 52ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 1ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 7ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 7ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 6ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 14ms
+[deferredTurnWork] fundTurn.financialLog finished in 3ms
+[deferredTurnWork] indexFunds.snapshots finished in 25ms
+[producer-timing] turn=564 {"prepMs":4,"fenceAndLookupMs":2,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":5,"setupGateWideSortMs":3,"setupPlanningTablesMs":2,"economySetupMs":15,"planningTrialMs":7,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[7,0,0,0,0,0,0],"planningPassChangedSites":[10,9,9,8,4,1,0],"billingMs":6,"planningTrialRuns":7,"finalClearingMs":7,"finalClearingTrialRuns":2,"attributionMs":2,"resultsMs":2,"advanceEconomyMs":41,"closeMs":2,"electricityComparisonMs":145,"validateTargetsMs":0,"encodeReceiptMs":40,"verifyPhysicalAndCashMs":0,"stageChunksMs":9,"insertReceiptMs":12,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":171,"publishPayablesMs":2,"sectorBulkWriteMs":14,"publishMs":15,"publishHostStateMs":2}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 19ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] R&D innovations: 1 breakthrough(s) on turn 564 
+[corp-turn] income split (annualized ₳): domestic=257174 foreign=0
+[corporationTurn] settled 22 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[heapWatchdog] sample: heap=146MB/423MB (34.5%) rss=282MB uptime=1.2min old_space=105MB {
+  heapUsed: 145797912,
+  heapSizeLimit: 422576128,
+  heapUsedPct: 0.3450216477917087,
+  rss: 281722880,
+  uptimeSec: 71.3002393
+}
+[Turn] Country election family "terenaExecutiveLifecycle" took 566ms {
+  phase: 'countryElections',
+  family: 'terenaExecutiveLifecycle',
+  durationMs: 566,
+  turn: 564
+}
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_top_50',
+  currencyCode: 'USD',
+  redemptionCount: 771
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 165
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 561
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_manufacturing',
+  currencyCode: 'USD',
+  redemptionCount: 251
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 589
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_healthcare',
+  currencyCode: 'USD',
+  redemptionCount: 15
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_retail',
+  currencyCode: 'USD',
+  redemptionCount: 112
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_technology',
+  currencyCode: 'USD',
+  redemptionCount: 16
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_energy',
+  currencyCode: 'USD',
+  redemptionCount: 153
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_agriculture',
+  currencyCode: 'USD',
+  redemptionCount: 164
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_real_estate',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_construction',
+  currencyCode: 'USD',
+  redemptionCount: 351
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 79
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 757
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 156
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_extraction',
+  currencyCode: 'USD',
+  redemptionCount: 173
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 564,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964920540,
+  driftThresholdRatio: 0.25,
+  derived: 1550763920600,
+  stored: 3000728841140
+}
+[Turn] #564 - 3 chars, $63,848 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 564,
+  durationMs: 13329,
+  mongoRoundTrips: 0,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 63848,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 48ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 1ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 11ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 16ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 75ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 17ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 1ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 13ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 18ms
+[producer-timing] turn=565 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":2,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":7,"setupGateWideSortMs":2,"setupPlanningTablesMs":1,"economySetupMs":17,"planningTrialMs":7,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0],"planningPassChangedSites":[10,9,9,8,4,1,0],"billingMs":4,"planningTrialRuns":7,"finalClearingMs":3,"finalClearingTrialRuns":2,"attributionMs":2,"resultsMs":2,"advanceEconomyMs":37,"closeMs":1,"electricityComparisonMs":104,"validateTargetsMs":1,"encodeReceiptMs":57,"verifyPhysicalAndCashMs":1,"stageChunksMs":19,"insertReceiptMs":14,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":172,"publishPayablesMs":1,"sectorBulkWriteMs":15,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 6ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corporationTurn] settled 21 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=256386 foreign=0
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Country election family "terenaPoliticalActivity" took 530ms {
+  phase: 'countryElections',
+  family: 'terenaPoliticalActivity',
+  durationMs: 530,
+  turn: 565
+}
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_top_50',
+  currencyCode: 'USD',
+  redemptionCount: 772
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 165
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 562
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_manufacturing',
+  currencyCode: 'USD',
+  redemptionCount: 251
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 590
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_healthcare',
+  currencyCode: 'USD',
+  redemptionCount: 15
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_retail',
+  currencyCode: 'USD',
+  redemptionCount: 112
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_technology',
+  currencyCode: 'USD',
+  redemptionCount: 16
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_energy',
+  currencyCode: 'USD',
+  redemptionCount: 153
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_agriculture',
+  currencyCode: 'USD',
+  redemptionCount: 164
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_real_estate',
+  currencyCode: 'USD',
+  redemptionCount: 163
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_construction',
+  currencyCode: 'USD',
+  redemptionCount: 351
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 79
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 758
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 156
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_extraction',
+  currencyCode: 'USD',
+  redemptionCount: 173
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 565,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964920540,
+  driftThresholdRatio: 0.25,
+  derived: 1550763920600,
+  stored: 3000728841140
+}
+[Turn] #565 - 3 chars, $63,848 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 565,
+  durationMs: 12870,
+  mongoRoundTrips: 0,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 63848,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 45ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 1ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 14ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 5ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 8ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 11ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 31ms
+[producer-timing] turn=566 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":6,"setupGateWideSortMs":2,"setupPlanningTablesMs":0,"economySetupMs":16,"planningTrialMs":8,"planningPasses":6,"planningOtherMs":0,"planningPassMs":[7,0,0,0,0,0],"planningPassChangedSites":[10,9,9,6,2,0],"billingMs":3,"planningTrialRuns":6,"finalClearingMs":5,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":36,"closeMs":2,"electricityComparisonMs":150,"validateTargetsMs":0,"encodeReceiptMs":51,"verifyPhysicalAndCashMs":0,"stageChunksMs":24,"insertReceiptMs":29,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":185,"publishPayablesMs":2,"sectorBulkWriteMs":33,"publishMs":34,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 24ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=255929 foreign=0
+[corporationTurn] settled 20 supply-agreement premium(s) 
+[corporationTurn] merger review: 0 referral(s) resolved on deadline, 10 overdue divestiture(s) fined 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): throttled - 1 active >= cap 1 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 0 reviewed { withdrawn: 0, reevaluated: 0 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Country election family "terenaPoliticalActivity" took 625ms {
+  phase: 'countryElections',
+  family: 'terenaPoliticalActivity',
+  durationMs: 625,
+  turn: 566
+}
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_top_50',
+  currencyCode: 'USD',
+  redemptionCount: 773
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_financial',
+  currencyCode: 'USD',
+  redemptionCount: 165
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_media',
+  currencyCode: 'USD',
+  redemptionCount: 563
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_manufacturing',
+  currencyCode: 'USD',
+  redemptionCount: 252
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_chemical_industries',
+  currencyCode: 'USD',
+  redemptionCount: 592
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_healthcare',
+  currencyCode: 'USD',
+  redemptionCount: 15
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_retail',
+  currencyCode: 'USD',
+  redemptionCount: 112
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_technology',
+  currencyCode: 'USD',
+  redemptionCount: 16
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_energy',
+  currencyCode: 'USD',
+  redemptionCount: 154
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_agriculture',
+  currencyCode: 'USD',
+  redemptionCount: 165
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_real_estate',
+  currencyCode: 'USD',
+  redemptionCount: 164
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_construction',
+  currencyCode: 'USD',
+  redemptionCount: 352
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_defense',
+  currencyCode: 'USD',
+  redemptionCount: 79
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_telecommunications',
+  currencyCode: 'USD',
+  redemptionCount: 758
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_logistics',
+  currencyCode: 'USD',
+  redemptionCount: 157
+}
+[indexfund-cron] Deferring queued redemptions because the FX rate is unavailable {
+  fundSlug: 'global_sector_extraction',
+  currencyCode: 'USD',
+  redemptionCount: 173
+}
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciliation skipped because drift suggests a broken source field {
+  turn: 566,
+  countryId: 'TER',
+  field: 'debtPrincipal',
+  absDelta: 1449964920540,
+  driftThresholdRatio: 0.25,
+  derived: 1550763920600,
+  stored: 3000728841140
+}
+[Turn] #566 - 3 chars, $63,848 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 566,
+  durationMs: 13152,
+  mongoRoundTrips: 0,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 63848,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[turn-worker] turn request 8e7f2bdd-a426-406f-8432-5f1c3cb08c64 by qualification:mature: succeeded, 7/7. Ran 7 turn(s).
+[deferredTurnWork] supplyAgreementProjections finished in 61ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 1ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 17ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 6ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 1ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 4ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 15ms
+[deferredTurnWork] fundTurn.financialLog finished in 2ms
+[deferredTurnWork] indexFunds.snapshots finished in 30ms

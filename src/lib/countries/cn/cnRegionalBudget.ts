@@ -333,6 +333,12 @@ export async function processOnePartyRegionalBudgets(
   for (const region of regions) {
     const regionPolicies = policiesByRegion.get(region._id) ?? [];
     const existingBudget = budgetMap.get(region._id);
+    // A killed bulkWrite can leave a prefix of this turn's upserts. Re-deriving
+    // from them would count the deficit a second time.
+    if (existingBudget?.turn === turnNumber) {
+      regionsProcessed++;
+      continue;
+    }
 
     const ministerAllocation = allocationPercents
       ? ((allocationPercents[region._id] ?? 100 / budgetConfig.regionCount) / 100) *

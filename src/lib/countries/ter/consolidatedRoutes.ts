@@ -1,14 +1,12 @@
 import { isTerenaCountry } from "./countryId";
 
-export type TerenaConsolidatedPage =
-  "overview" | "legislature" | "parties" | "executive" | "elections";
+export type TerenaConsolidatedPage = "overview" | "legislature" | "parties" | "executive";
 
 const PAGE_TARGETS: Record<TerenaConsolidatedPage, string> = {
   overview: "/politics",
   legislature: "/assembly/legislation",
   parties: "/parties",
   executive: "/government",
-  elections: "/elections",
 };
 
 /**
@@ -20,5 +18,5 @@ export function terenaConsolidatedRedirect(
   page: TerenaConsolidatedPage
 ): string | null {
   if (!isTerenaCountry(countryId?.toUpperCase())) return null;
-  return PAGE_TARGETS[page];
+  return PAGE_TARGETS[page] ?? null;
 }

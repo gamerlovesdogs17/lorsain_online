@@ -1,0 +1,148 @@
+npm warn Unknown project config "min-release-age". This will stop working in the next major version of npm.
+◇ injected env (3) from .env.local
+[Turn System] Started. Next turn at 2026-12-25T00:00:00.000Z 
+[Turn System] Refused turn: The world is in maintenance mode: Stage 7 acceptance maintenance check. Turns are blocked until maintenance is ended.  
+[producer-timing] turn=83 {"prepMs":3,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":14,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":26,"planningTrialMs":24,"planningPasses":7,"planningOtherMs":2,"planningPassMs":[22,2,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,8,6,0],"billingMs":4,"planningTrialRuns":7,"finalClearingMs":3,"finalClearingTrialRuns":1,"residualClearingMs":6,"residualTrialRuns":1,"attributionMs":2,"resultsMs":6,"advanceEconomyMs":78,"closeMs":2,"electricityComparisonMs":101,"validateTargetsMs":0,"encodeReceiptMs":29,"verifyPhysicalAndCashMs":1,"stageChunksMs":8,"insertReceiptMs":13,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":124,"publishPayablesMs":2,"sectorBulkWriteMs":15,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 11ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] income split (annualized ₳): domestic=259176 foreign=0
+[corporationTurn] settled 16 supply-agreement premium(s) 
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): introduced bill 6b2da512e8c8cb396f532762 - "Healthcare Efficiency and Innovation Act" / "Value-Based Purchasing" (NPP: Filip Jensen) 
+[nppBillSponsorship] TER (opp): introduced bill 6b2da512e8c8cb396f532763 - "Armed Forces and Defence Readiness Act" / "Modern Armed Forces" (NPP: Daria Varden) 
+[nppBillSponsorship] TER (minor): introduced bill 6b2da512e8c8cb396f532764 - "Competition and Consumer Protection Act" / "Case-by-Case Review" (NPP: Aleks Ellan) 
+[Turn] NPP bill sponsorship: 3 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 1 withdrawn, 1 reviewed { withdrawn: 1, reevaluated: 1 }
+[Turn] NPP bill voting: 0 federal votes cast, 0 local votes cast { federalVotesCast: 0, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciled federal budgets to their derived values { turn: 83, corrected: 1, checked: 1 }
+[Turn] #83 - 3 chars, $64,742 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 83,
+  durationMs: 8968,
+  mongoRoundTrips: 3428,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64742,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 41ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 1ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 14ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 5ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 0ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 24ms
+[deferredTurnWork] ministerialOrders:warWire finished in 2ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 14ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 13ms
+[Turn System] Refused turn: World upgrade failed while applying 2099-01-01-stage7-acceptance-failing-migration: acceptance induced migration failure. Turns are blocked until the migration is fixed and the upgrade completes.  
+[producer-timing] turn=84 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":6,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":1,"economySetupMs":13,"planningTrialMs":7,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[6,0,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,8,6,0],"billingMs":3,"planningTrialRuns":7,"finalClearingMs":4,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":33,"closeMs":1,"electricityComparisonMs":73,"validateTargetsMs":0,"encodeReceiptMs":33,"verifyPhysicalAndCashMs":0,"stageChunksMs":16,"insertReceiptMs":14,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":125,"publishPayablesMs":1,"sectorBulkWriteMs":16,"publishMs":16,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 6ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corp-turn] R&D innovations: 2 breakthrough(s) on turn 84 
+[corporationTurn] settled 16 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=273202 foreign=0
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2da51be8c8cb396f532a09 - "Household Income and Wage Growth Act" / "Living Wage Standard" (NPP: Danek Dragan) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 7 reviewed { withdrawn: 0, reevaluated: 7 }
+[Turn] NPP bill voting: 1260 federal votes cast, 0 local votes cast { federalVotesCast: 1260, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciled federal budgets to their derived values { turn: 84, corrected: 1, checked: 1 }
+[Turn] #84 - 3 chars, $64,736 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 84,
+  durationMs: 8100,
+  mongoRoundTrips: 3493,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64736,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 28ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.arbitrageShadow finished in 14ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 15ms
+[deferredTurnWork] bondTurn.financialLog finished in 3ms
+[deferredTurnWork] bondTurn.bondHistory finished in 47ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 39ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 1ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 87ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 106ms
+[producer-timing] turn=85 {"prepMs":2,"fenceAndLookupMs":1,"verifyOpeningPayablesMs":1,"capacityMs":0,"preparedRebuilds":0,"setupPayablesHouseholdsMs":5,"setupInputOrdersMs":3,"setupGateWideSortMs":4,"setupPlanningTablesMs":0,"economySetupMs":11,"planningTrialMs":7,"planningPasses":7,"planningOtherMs":0,"planningPassMs":[6,1,0,0,0,0,0],"planningPassChangedSites":[9,8,8,8,8,6,0],"billingMs":3,"planningTrialRuns":7,"finalClearingMs":3,"finalClearingTrialRuns":2,"attributionMs":1,"resultsMs":1,"advanceEconomyMs":29,"closeMs":0,"electricityComparisonMs":74,"validateTargetsMs":0,"encodeReceiptMs":34,"verifyPhysicalAndCashMs":0,"stageChunksMs":19,"insertReceiptMs":16,"verifyPhysicalAgainMs":0,"settlePrepMs":0,"settleTransitionMs":171,"publishPayablesMs":1,"sectorBulkWriteMs":15,"publishMs":15,"publishHostStateMs":1}
+[deferredTurnWork] actionRefresh:governmentAccountability finished in 10ms
+[deferredTurnWork] actionRefresh:accountabilityBarrier finished in 0ms
+[deferredTurnWork] actionRefresh:officeHolderAchievements finished in 2ms
+[corporationTurn] settled 15 supply-agreement premium(s) 
+[corp-turn] income split (annualized ₳): domestic=281115 foreign=0
+[Demographic Turnout Turn] No state demographic data found 
+[Turn] Demographic turnout processed: 0 states decayed, 132 party budgets processed
+[nppBillSponsorship] TER (gov): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (opp): throttled - 1 active >= cap 1 
+[nppBillSponsorship] TER (minor): introduced bill 6b2da524e8c8cb396f532cf7 - "Armed Forces and Defence Readiness Act" / "Total Defence System" (NPP: Leon Branek) 
+[Turn] NPP bill sponsorship: 1 bills introduced 
+[Turn] NPP behavior processing started 
+[Turn] Slate persistence sync: 0 races hydrated from prior-cycle assignments { materialized: 0 }
+[Turn] NPP slate responses: 0 accepted, 0 declined { accepted: 0, declined: 0 }
+[Turn] NPP election entry: 0 NPPs entered primaries { entered: 0 }
+[Turn] NPP endorsements: 0 withdrawn, 14 reviewed { withdrawn: 0, reevaluated: 14 }
+[Turn] NPP bill voting: 420 federal votes cast, 0 local votes cast { federalVotesCast: 420, localVotesCast: 0 }
+[Campaign Turn] Processed campaigns { campaignsProcessed: 0 }
+[Turn] Advanced timers for 49 election(s) { count: 49 }
+[Turn] Bucket approval decay: 0 characters, 0 NPPs
+[CentralBankChairSelection] No candidates for TER, leaving vacant 
+[BudgetInvariant] Reconciled federal budgets to their derived values { turn: 85, corrected: 1, checked: 1 }
+[Turn] #85 - 3 chars, $64,730 generated, 0 party actions generated, 0 campaigns ($0 funds, 0 actions), 0 state elections completed 
+[Turn] Completed {
+  turn: 85,
+  durationMs: 7305,
+  mongoRoundTrips: 3338,
+  characters: 3,
+  warnings: 0,
+  fundsGenerated: 64730,
+  campaignsProcessed: 0,
+  electionsCompleted: 0
+}
+[deferredTurnWork] supplyAgreementProjections finished in 31ms
+[deferredTurnWork] supplyAgreementDamageNotifications finished in 0ms
+[deferredTurnWork] marketCapSnapshot finished in 0ms
+[deferredTurnWork] commodityPrices.corporationOutput finished in 14ms
+[deferredTurnWork] bondTurn.financialLog finished in 2ms
+[deferredTurnWork] bondTurn.bondHistory finished in 4ms
+[deferredTurnWork] bondTurn.frozenInputCleanup finished in 0ms
+[deferredTurnWork] crisisTurn.inboxAlerts finished in 3ms
+[deferredTurnWork] ministerialOrders:warWire finished in 0ms
+[deferredTurnWork] demographicFlows.projectionCleanup finished in 7ms
+[deferredTurnWork] fundTurn.financialLog finished in 1ms
+[deferredTurnWork] indexFunds.snapshots finished in 16ms
+{"status":"passed","checks":27,"steps":["clone-existing-world","backup-and-restore","apply-new-application-migrations","preservation-after-migrations","retention-dry-run","rerun-idempotency","maintenance-gate","native-turn-after-upgrade","migration-failure-recovery","interrupted-upgrade-recovery","native-turn-after-recovery","identity-after-recovery"]}
+[Turn System] Stopped at { stoppedAt: '2026-12-24T23:05:13.231Z' }
+[upgrade-acceptance] report written to docs/rebase/evidence/terena-stage8-upgrade-acceptance-20261223.json

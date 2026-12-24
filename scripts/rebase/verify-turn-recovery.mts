@@ -30,6 +30,14 @@ const DRILL_PATTERN = /^lorsain-2-dev-terena-processing-living-world-recovery-[a
 const EVIDENCE_PATH =
   process.env.RECOVERY_EVIDENCE ?? "docs/rebase/evidence/terena-turn-recovery-drills-20261224.json";
 const LOG_PATH = process.env.RECOVERY_LOG ?? ".cache/recovery-drills.log";
+// Turn 12 runs both the slot-0 regional budgets and the six-turn stance drift,
+// so interruption drills cover those phases instead of stepping over them.
+const TARGET_TURN = Number(process.env.RECOVERY_TARGET_TURN ?? "12");
+const ONLY = process.env.RECOVERY_ONLY?.trim() ?? "";
+const ONLY_ROLES = ["graceful", "elections", "organizations", "treasury", "bond"] as const;
+if (ONLY && !ONLY_ROLES.includes(ONLY as (typeof ONLY_ROLES)[number]))
+  throw new Error(`Unknown RECOVERY_ONLY role: ${ONLY}`);
+const SELECTED_TARGETS = ONLY ? [DBS.reference, DBS[ONLY as (typeof ONLY_ROLES)[number]]] : TARGETS;
 const MONGO_BASE = process.env.LIVING_WORLD_MONGO_BASE ?? "mongodb://127.0.0.1:27018";
 const INDEX_OPTIONS = [
   "name",
@@ -58,6 +66,7 @@ for (const name of TARGETS) {
   assert(DRILL_PATTERN.test(name), `Refusing recovery drill database outside its pattern: ${name}`);
   assert(name !== SOURCE, "Recovery target must differ from its source");
 }
+assert(Number.isSafeInteger(TARGET_TURN) && TARGET_TURN > 1, "Recovery target turn must be valid");
 
 const client = new MongoClient(`${MONGO_BASE}/?replicaSet=rs0`, {
   serverSelectionTimeoutMS: 6000,
@@ -389,22 +398,31 @@ try {
   await cloneDb(src, db.reference);
   console.log(`[recovery-drills] cloned ${DBS.reference} in ${Date.now() - cloneStarted}ms`);
   const warmupBase = await prepareDrillDb(db.reference);
-  const warmup = await runWorker(DBS.reference, { maxTurns: 3 });
+  assert(
+    TARGET_TURN > warmupBase,
+    `Recovery target turn ${TARGET_TURN} must be after the source turn ${warmupBase}`
+  );
+  const warmupTurns = TARGET_TURN - 1 - warmupBase;
+  const warmup = await runWorker(DBS.reference, {
+    maxTurns: warmupTurns,
+    timeoutMs: 600_000,
+  });
   assert(warmup.code === 0, `Warmup worker failed: ${warmup.stderr.slice(-500)}`);
   assert(
-    warmup.turns.length === 3 && warmup.turns.every((turn) => turn.success === true),
+    warmup.turns.length === warmupTurns && warmup.turns.every((turn) => turn.success === true),
     `Warmup turns did not all succeed: ${JSON.stringify(warmup.turns)}`
   );
   evidence.warmup = {
     baseTurn: warmupBase,
+    targetTurn: TARGET_TURN,
     turns: warmup.turns,
     durationMs: warmup.durationMs,
   };
   console.log(
-    `[recovery-drills] warmed reference clone ${warmupBase} -> ${warmupBase + 3} in ${warmup.durationMs}ms`
+    `[recovery-drills] warmed reference clone ${warmupBase} -> ${warmupBase + warmup.turns.length} in ${warmup.durationMs}ms`
   );
   await Promise.all(
-    TARGETS.filter((name) => name !== DBS.reference).map(async (name) => {
+    SELECTED_TARGETS.filter((name) => name !== DBS.reference).map(async (name) => {
       await client.db(name).dropDatabase();
       const started = Date.now();
       await cloneDb(db.reference, client.db(name));
@@ -412,9 +430,15 @@ try {
     })
   );
   const baseTurns: Record<string, number> = {};
-  for (const [role, handle] of Object.entries(db)) baseTurns[role] = await prepareDrillDb(handle);
+  for (const role of ONLY ? (["reference", ONLY] as const) : Object.keys(db)) {
+    baseTurns[role] = await prepareDrillDb(db[role as keyof typeof db]);
+  }
   assert(new Set(Object.values(baseTurns)).size === 1, "All clones must start at the same turn");
   const baseTurn = baseTurns.reference;
+  assert(
+    baseTurn === TARGET_TURN - 1,
+    `Drill clones start at turn ${baseTurn}, expected ${TARGET_TURN - 1}`
+  );
   evidence.baseTurn = baseTurn;
   const targetTurn = baseTurn + 1;
 
@@ -434,18 +458,8 @@ try {
   const referenceSummary = await summarize(db.reference);
   const referenceHealth = refRun.turns[0]?.health as
     { qualification?: string; warningCount?: number } | undefined;
-  assert(
-    (referenceSummary.counts.bondHistory ?? 0) > 0,
-    "Reference turn did not write bond history"
-  );
-  assert(
-    (referenceSummary.receiptPhases["bond-paid-coupons"] ?? 0) === 1,
-    "Reference turn did not write the bond-paid-coupons receipt"
-  );
-  assert(
-    referenceSummary.durableDeferredTasks === 0,
-    "Reference turn left durable deferred work staged"
-  );
+  // Warmup turns can already contain bond snapshots and coupon receipts (cadence 4).
+  // Scope the reference assertions to the target turn, not the whole database.
   const referenceBondHistory = await db.reference
     .collection("bondHistory")
     .find(
@@ -454,6 +468,16 @@ try {
     )
     .sort({ _id: 1 })
     .toArray();
+  const referenceCouponReceipts = await receipts(db.reference, "bond-paid-coupons", targetTurn);
+  assert(referenceBondHistory.length > 0, "Reference turn did not write bond history");
+  assert(
+    referenceCouponReceipts.length === 1,
+    "Reference turn did not write the bond-paid-coupons receipt"
+  );
+  assert(
+    referenceSummary.durableDeferredTasks === 0,
+    "Reference turn left durable deferred work staged"
+  );
   evidence.reference = {
     baseTurn,
     targetTurn,
@@ -480,6 +504,30 @@ try {
   function sameSummary(other: Awaited<ReturnType<typeof summarize>>) {
     return JSON.stringify(comparable(other)) === JSON.stringify(comparable(referenceSummary));
   }
+  function summaryDiff(other: Awaited<ReturnType<typeof summarize>>) {
+    const diffs: string[] = [];
+    const walk = (left: unknown, right: unknown, path: string) => {
+      if (
+        typeof left !== "object" ||
+        left === null ||
+        typeof right !== "object" ||
+        right === null
+      ) {
+        if (JSON.stringify(left) !== JSON.stringify(right))
+          diffs.push(`${path}: ref=${JSON.stringify(left)} drill=${JSON.stringify(right)}`);
+        return;
+      }
+      const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+      for (const key of keys)
+        walk(
+          (left as Record<string, unknown>)[key],
+          (right as Record<string, unknown>)[key],
+          path ? `${path}.${key}` : key
+        );
+    };
+    walk(comparable(referenceSummary), comparable(other), "");
+    return diffs;
+  }
 
   function assertRecoveredHealth(
     health: unknown,
@@ -500,7 +548,7 @@ try {
   }
 
   // 1. Graceful stop between turns.
-  {
+  if (!ONLY || ONLY === "graceful") {
     const run = await runWorker(DBS.graceful, { maxTurns: 2, stopAfter: 1 });
     assert(run.code === 0, `Graceful worker exited ${run.code}: ${run.stderr.slice(-500)}`);
     assert(
@@ -530,7 +578,7 @@ try {
   }
 
   // 2. Unexpected termination at the start of the replay-safe leadershipPartyEligibility phase.
-  {
+  if (!ONLY || ONLY === "treasury") {
     const killPoint = process.env.RECOVERY_REPLAY_KILL ?? "leadershipPartyEligibility:start";
     const [killPhase] = killPoint.split(":");
     const runKill = await runWorker(DBS.treasury, { kill: killPoint });
@@ -585,7 +633,7 @@ try {
   }
 
   // 3. Repeated unexpected termination during countryElections family processing.
-  {
+  if (!ONLY || ONLY === "elections") {
     const first = await runWorker(DBS.elections, {
       kill: "countryElections:family:terPresidentialLifecycle",
     });
@@ -687,7 +735,7 @@ try {
   }
 
   // 4. Unexpected termination during international organizations and contribution processing.
-  {
+  if (!ONLY || ONLY === "organizations") {
     const runKill = await runWorker(DBS.organizations, {
       kill: "internationalOrganizations:step:contributions",
     });
@@ -763,7 +811,7 @@ try {
   }
 
   // 5. Deferred bond history survives interruption after bondTurn and repeated kills.
-  {
+  if (!ONLY || ONLY === "bond") {
     const bondDb = db.bond;
     const pendingDurableTasks = () =>
       bondDb.collection("bankMoneyMoves").countDocuments({ kind: "durable-deferred-turn-task" });
@@ -855,7 +903,10 @@ try {
       "Bond history rows differ from the uninterrupted reference"
     );
     const summary = await summarize(bondDb);
-    assert(sameSummary(summary), "Bond recovery summary differs from the reference");
+    assert(
+      sameSummary(summary),
+      `Bond recovery summary differs from the reference: ${JSON.stringify(summaryDiff(summary))}`
+    );
     evidence.drills = {
       ...(evidence.drills as Record<string, unknown>),
       bondTurnDeferredHistoryRepeatedKill: {

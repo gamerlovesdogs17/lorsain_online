@@ -154,6 +154,20 @@ describe("processRURegionalBudgets", () => {
     expect(db.collectionMocks.statePolicies.bulkWrite).not.toHaveBeenCalled();
   });
 
+  it("skips a region already stamped for the turn so replay does not count the deficit twice", async () => {
+    wire({
+      regions: [REGIONS[0]],
+      policies: [],
+      budget: BUDGET,
+      existingBudgets: [{ _id: "CEN", countryId: "RU", turn: 10, turnsOverBudget: 3 }],
+    });
+
+    const result = await processRURegionalBudgets(db as unknown as Db, 10);
+
+    expect(result.regionsProcessed).toBe(1);
+    expect(db.collectionMocks.regionalBudgets.bulkWrite).not.toHaveBeenCalled();
+  });
+
   it("no-ops without RU regions or a budget", async () => {
     wire({ regions: [], policies: [], budget: null });
     expect((await processRURegionalBudgets(db as unknown as Db, 1)).regionsProcessed).toBe(0);

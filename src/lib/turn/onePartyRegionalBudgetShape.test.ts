@@ -41,7 +41,7 @@ describe("one-party regional budget writes exactly one shape", () => {
     db = createMockDb();
   });
 
-  function wire() {
+  function wire(existingBudgets: unknown[] = [{ _id: "NE", countryId: "CN", ...STALE_DE_FIELDS }]) {
     const setup = <T>(name: string, data: T[]) => {
       db.collection(name);
       db.collectionMocks[name]!.find = vi.fn().mockReturnValue({
@@ -54,7 +54,7 @@ describe("one-party regional budget writes exactly one shape", () => {
     setup("states", [{ _id: "NE", countryId: "CN", population: 2_500_000, gdp: 8_158 }]);
     setup("statePolicies", []);
     setup("legislationTypes", []);
-    setup("regionalBudgets", [{ _id: "NE", countryId: "CN", ...STALE_DE_FIELDS }]);
+    setup("regionalBudgets", existingBudgets);
     setup("cabinetSettings", []);
     setup("federalBudget", []);
     db.collection.mockImplementation((name: string) => db.collectionMocks[name]);
@@ -121,6 +121,19 @@ describe("one-party regional budget writes exactly one shape", () => {
     const atTen = await eitShareAt(10);
     expect(atDefault).toBeGreaterThan(0);
     expect(atTen).toBeCloseTo((atDefault * 10) / 25, 6);
+  });
+
+  it("skips a region already stamped for the turn", async () => {
+    wire([{ _id: "NE", countryId: "CN", turn: 600, turnsOverBudget: 4 }]);
+    const { processOnePartyRegionalBudgets } = await import("../countries/cn/cnRegionalBudget");
+    const out = await processOnePartyRegionalBudgets(
+      db as unknown as Db,
+      "CN",
+      600,
+      "1953-default"
+    );
+    expect(out.regionsProcessed).toBe(1);
+    expect(db.collectionMocks.regionalBudgets!.bulkWrite).not.toHaveBeenCalled();
   });
 
   it("is a no-op for a country with no onePartyRegionalBudget config", async () => {

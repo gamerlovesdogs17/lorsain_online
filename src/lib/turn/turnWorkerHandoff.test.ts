@@ -153,6 +153,17 @@ describe("turn requests", () => {
     expect(done?.message).toMatch(/Turn 2 of 3 did not run: Repair required/);
   });
 
+  it("does nothing when the control document has no request", async () => {
+    const { db, data } = fakeDb();
+    await recordTurnWorkerHeartbeat(db, { now: T0, startedAt: T0, build: null });
+    const processTurn = vi.fn();
+    expect(
+      await runTurnRequestTick({ db, processTurn, startedAt: T0, build: null, now: () => T0 })
+    ).toBeNull();
+    expect(processTurn).not.toHaveBeenCalled();
+    expect(data.turnWorkerControl[0]?.request).toBeUndefined();
+  });
+
   it("leaves the request queued while a scheduled turn holds a live lock", async () => {
     const { db } = fakeDb({
       gameState: [{ _id: "current", isProcessing: true, processingHeartbeatAt: at(-10_000) }],

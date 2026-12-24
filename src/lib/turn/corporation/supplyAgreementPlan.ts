@@ -168,7 +168,10 @@ export async function prepareSupplyCashPlan(
 }
 
 /** Unfinished projection tails remain discoverable even after their cash turn completes. */
-export async function pendingSupplyCashPlans(db: Db): Promise<SupplyCashPlanManifest[]> {
+export async function pendingSupplyCashPlans(
+  db: Db,
+  options: { throughTurn?: number; includeCurrentTurn?: boolean } = {}
+): Promise<SupplyCashPlanManifest[]> {
   const worldId = await worldIdentity(db);
   // Every supply-agreement-cash receipt uses deterministic _id
   // `source-value:${worldId}:${CASH_PHASE}:${turn}`, so scoping by _id prefix
@@ -184,6 +187,14 @@ export async function pendingSupplyCashPlans(db: Db): Promise<SupplyCashPlanMani
         status: "applied",
         worldId,
         supplyProjectionsComplete: { $ne: true },
+        ...(options.throughTurn === undefined
+          ? {}
+          : {
+              turn:
+                options.includeCurrentTurn === false
+                  ? { $lt: options.throughTurn }
+                  : { $lte: options.throughTurn },
+            }),
       },
       { projection: { result: 1 } }
     )
