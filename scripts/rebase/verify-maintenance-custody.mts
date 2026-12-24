@@ -419,7 +419,7 @@ try {
     console.log("LOST_LEASE_FENCED_OK", JSON.stringify({ lost }));
   }
 
-  // 7. Stale mutation ticket is ignored by maintenance; active ticket is drained.
+  // 7. Stale mutation registration is ignored by maintenance; active one is drained.
   {
     const stale = await beginWorldMutation(workDb, { owner: "dead-ticket", ttlMs: 1 });
     await sleep(10);

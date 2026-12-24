@@ -1,16 +1,9 @@
 #!/usr/bin/env node
 /**
- * Read-only web-process memory and asset profiler for an isolated build.
- * Signs in with the ignored owner-test handoff, repeats authenticated page
- * visits, samples process memory and reports modern script payloads.
- *
- * Usage:
- *   node scripts/rebase/profile-web-memory.mjs --base=http://127.0.0.1:3019 \
- *     --pid=<server pid> --rounds=3 --json=.cache/web-memory-after.json
- *
- * Options: --pages=a,b --roles=administrator,ordinary-player --handoff=<path>
- * --build-dir=.cache/lorsain-build --server-log=<path> --settle-ms=3000
- * --pid=<pid>. No database writes are made; only GET requests run.
+ * Read-only web memory and asset profiler: signs in with the ignored owner-test
+ * handoff, repeats GET visits and samples process memory. Usage:
+ * node scripts/rebase/profile-web-memory.mjs --base=<url> --pid=<pid> --rounds=3
+ * Options: --pages --roles --handoff --build-dir --server-log --settle-ms --json.
  */
 import fs from "node:fs";
 import path from "node:path";
