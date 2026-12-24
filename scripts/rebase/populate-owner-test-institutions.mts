@@ -4,6 +4,8 @@ import {
   getTerenaCourtReadModel,
 } from "@/lib/countries/ter/judicial";
 import { processTerenaAssemblyLeadershipLifecycle } from "@/lib/countries/ter/legislature/leadership/host";
+import { syncTerenaCommittees } from "@/lib/countries/ter/legislature/committees/host";
+import { TERENA_COMMITTEE_IDS } from "@/lib/countries/ter/legislature/committees/rules";
 import { readTerenaAssemblyLeadership } from "@/lib/countries/ter/legislature/leadership/read";
 import { readTerenaOfficeSummary } from "@/lib/admin/terenaOfficeSummary";
 
@@ -143,19 +145,29 @@ async function main(): Promise<void> {
     if (!complete) {
       fail(`Leadership lifecycle did not complete within ${MAX_SIMULATED_TURNS} simulated turns.`);
     }
+    const committees = await syncTerenaCommittees(db, { now, currentTurn });
 
-    const [courtAfter, leadershipAfter, summaryAfter, termsActive, electionsActive] =
-      await Promise.all([
-        getTerenaCourtReadModel(db),
-        readTerenaAssemblyLeadership(db, { currentTurn, viewerCharacterId: null }),
-        readTerenaOfficeSummary(db, currentTurn),
-        db
-          .collection("terenaAssemblyLeadershipTerms")
-          .countDocuments({ countryId: "TER", endedTurn: null }),
-        db
-          .collection("terenaAssemblyLeadershipElections")
-          .countDocuments({ countryId: "TER", status: { $in: ["nominating", "voting"] } }),
-      ]);
+    const [
+      courtAfter,
+      leadershipAfter,
+      summaryAfter,
+      termsActive,
+      electionsActive,
+      committeesReady,
+    ] = await Promise.all([
+      getTerenaCourtReadModel(db),
+      readTerenaAssemblyLeadership(db, { currentTurn, viewerCharacterId: null }),
+      readTerenaOfficeSummary(db, currentTurn),
+      db
+        .collection("terenaAssemblyLeadershipTerms")
+        .countDocuments({ countryId: "TER", endedTurn: null }),
+      db
+        .collection("terenaAssemblyLeadershipElections")
+        .countDocuments({ countryId: "TER", status: { $in: ["nominating", "voting"] } }),
+      db
+        .collection("terenaAssemblyCommittees")
+        .countDocuments({ _id: { $in: [...TERENA_COMMITTEE_IDS] } as never }),
+    ]);
     const seatedCount = courtAfter.seats.filter((seat) => seat.occupied).length;
     const unseatedParties = leadershipAfter.parties
       .filter((party) => !party.floorLeader || !party.whip || party.contests.length > 0)
@@ -166,6 +178,11 @@ async function main(): Promise<void> {
     if (unseatedParties.length > 0 || electionsActive > 0) {
       fail(
         `Leadership fixture incomplete. Missing offices for: ${unseatedParties.join(", ") || "none"}; active contests: ${electionsActive}.`
+      );
+    }
+    if (committeesReady !== TERENA_COMMITTEE_IDS.length) {
+      fail(
+        `Committee fixture incomplete: ${committeesReady}/${TERENA_COMMITTEE_IDS.length} records.`
       );
     }
     const stateAfter = await db.collection("gameState").findOne({ _id: "current" as never });
@@ -183,6 +200,8 @@ async function main(): Promise<void> {
           courtInserted: court.inserted,
           lifecycleTurns,
           after: {
+            committees: committees.committees,
+            committeesChanged: committees.changed,
             courtSeated: seatedCount,
             courtVacancies: courtAfter.vacancies,
             assemblySeatsFilled: summaryAfter.assembly.seatsFilled,
