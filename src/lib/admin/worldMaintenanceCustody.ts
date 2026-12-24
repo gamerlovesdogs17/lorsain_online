@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { Db } from "mongodb";
+import type { Collection, Db } from "mongodb";
+import { countersCollection } from "@/lib/db/repositories/counters";
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 
 /**
@@ -66,10 +67,6 @@ export class WorldMaintenanceBusyError extends Error {
 
 type CounterDocument = { _id: string } & Record<string, unknown>;
 
-function countersCollection(db: Db) {
-  return db.collection<CounterDocument>("counters");
-}
-
 function expiry(value: unknown): number {
   return value instanceof Date ? value.getTime() : new Date(value as string).getTime();
 }
@@ -85,8 +82,10 @@ export function isWorldCustodyDocument(collection: string, doc: Record<string, u
   );
 }
 
-function toLease(doc: Record<string, unknown> | null, now: Date): WorldMaintenanceLease | null {
-  if (!doc || doc.kind !== MAINTENANCE_LEASE_KIND) return null;
+function toLease(input: unknown, now: Date): WorldMaintenanceLease | null {
+  if (!input || typeof input !== "object") return null;
+  const doc = input as Record<string, unknown>;
+  if (doc.kind !== MAINTENANCE_LEASE_KIND) return null;
   if (typeof doc.leaseId !== "string" || typeof doc.owner !== "string") return null;
   if (expiry(doc.expiresAt) <= now.getTime()) return null;
   const kind = doc.custodyKind;
@@ -105,7 +104,9 @@ export async function readActiveWorldMaintenanceLease(
   db: Db,
   now: Date = new Date()
 ): Promise<WorldMaintenanceLease | null> {
-  const doc = await countersCollection(db).findOne({ _id: MAINTENANCE_LEASE_DOC_ID });
+  const doc = await countersCollection<CounterDocument>(db).findOne({
+    _id: MAINTENANCE_LEASE_DOC_ID,
+  });
   return toLease(doc, now);
 }
 
@@ -133,8 +134,8 @@ export async function beginWorldMutation(
     startedAt: now,
     expiresAt: new Date(now.getTime() + ttlMs),
   };
-  const counters = countersCollection(db);
-  await counters.insertOne(ticket as unknown as CounterDocument);
+  const counters = countersCollection<MutationTicketDocument>(db);
+  await counters.insertOne(ticket);
   try {
     const lease = await readActiveWorldMaintenanceLease(db, now);
     if (lease) throw new WorldMaintenanceBusyError("lease-active", lease.kind);
@@ -153,7 +154,7 @@ export async function beginWorldMutation(
 }
 
 export async function endWorldMutation(db: Db, ticket: WorldMutationTicket): Promise<void> {
-  await countersCollection(db)
+  await countersCollection<CounterDocument>(db)
     .deleteOne({ _id: ticket.id, kind: MUTATION_TICKET_KIND })
     .catch(() => {});
 }
@@ -183,7 +184,9 @@ export interface AcquireWorldMaintenanceOptions {
 
 /** Count live mutation registrations; expired ones are ignored and overwritten. */
 async function liveMutationTickets(db: Db, now: Date): Promise<number> {
-  const rows = await countersCollection(db).find({ kind: MUTATION_TICKET_KIND }).toArray();
+  const rows = await countersCollection<CounterDocument>(db)
+    .find({ kind: MUTATION_TICKET_KIND })
+    .toArray();
   return rows.filter((row) => expiry(row.expiresAt) > now.getTime()).length;
 }
 
@@ -193,7 +196,7 @@ function sleep(ms: number): Promise<void> {
 
 /** One compare-and-set attempt to claim the single maintenance lease. */
 async function attemptMaintenanceLeaseClaim(
-  counters: ReturnType<typeof countersCollection>,
+  counters: Collection<LeaseDocument>,
   lease: LeaseDocument,
   now: Date
 ): Promise<boolean> {
@@ -202,7 +205,7 @@ async function attemptMaintenanceLeaseClaim(
   if (active) throw new WorldMaintenanceBusyError("lease-active", active.kind);
   if (!existing) {
     try {
-      await counters.insertOne(lease as unknown as CounterDocument);
+      await counters.insertOne(lease);
       return true;
     } catch (error) {
       if (!(error instanceof Error) || !/duplicate|E11000/i.test(error.message)) throw error;
@@ -211,7 +214,7 @@ async function attemptMaintenanceLeaseClaim(
   }
   const replaced = await counters.updateOne(
     { _id: MAINTENANCE_LEASE_DOC_ID, leaseId: existing.leaseId },
-    { $set: lease as unknown as CounterDocument }
+    { $set: lease }
   );
   return replaced.matchedCount === 1;
 }
@@ -230,7 +233,7 @@ export async function acquireWorldMaintenanceLease(
   const leaseTtlMs = options.leaseTtlMs ?? DEFAULT_LEASE_TTL_MS;
   const drainTimeoutMs = options.drainTimeoutMs ?? DEFAULT_DRAIN_TIMEOUT_MS;
   const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
-  const counters = countersCollection(db);
+  const counters = countersCollection<LeaseDocument>(db);
   const lease: LeaseDocument = {
     _id: MAINTENANCE_LEASE_DOC_ID,
     kind: MAINTENANCE_LEASE_KIND,
@@ -269,7 +272,7 @@ export async function acquireWorldMaintenanceLease(
 }
 
 export async function releaseWorldMaintenanceLease(db: Db, leaseId: string): Promise<boolean> {
-  const result = await countersCollection(db).deleteOne({
+  const result = await countersCollection<CounterDocument>(db).deleteOne({
     _id: MAINTENANCE_LEASE_DOC_ID,
     leaseId,
   });
