@@ -43,6 +43,9 @@ export const EXEMPT: Record<string, string> = {
   "app/portfolio/components/WireTransferCard.tsx": "currency choice cards in a form",
   "app/settings/components/AppearanceSection.tsx": "layout choice cards",
   "app/settings/components/LanguageSection.tsx": "language choice cards",
+  "app/assembly/AssemblyClient.tsx": "party legend selection rows",
+  "app/assembly/AssemblyDirectory.tsx": "party filter rows",
+  "app/create-character/CreateCharacterClient.tsx": "background choice cards in the character form",
   "app/whitehouse/cabinet/components/CabinetNominateModal.tsx":
     "choice cards in the nomination dialog",
   "app/world/international-organizations/components/CreateOrgForm.tsx": "colour swatch choice",
@@ -56,6 +59,7 @@ export const EXEMPT: Record<string, string> = {
   "components/admin/forensics/AuditFilters.tsx": "admin on/off filter toggle",
   "components/admin/players/UsersToolbar.tsx": "on/off filter toggle",
   "components/admin/wiki/WikiManagementTab.tsx": "on/off switch",
+  "components/control/ControlNav.tsx": "control sidebar navigation links, not tabs or pills",
   "components/askDrawer/AskDrawerPanel.tsx": "icon toggles, not tabs or pills",
   "components/character/WealthTierRepickGate.tsx": "choice cards in a dialog",
   "components/corporation/ExpandMarketModal.view.tsx": "selectable list rows in a dialog",
@@ -116,9 +120,21 @@ export function offendingSelectionControls(): string[] {
       const selectedBranches = [...tag.matchAll(/\?\s*(["'`])([^"'`]*)\1/g)]
         .map((branch) => branch[2])
         .filter((branch) => /\b(bg|text|border)-/.test(branch));
+      // Lorsain uses its own accent token for filled pills and an editorial
+      // gold underline for profile tabs on the dark header.
+      const goldUnderlineTab =
+        /border-b-2/.test(tag) &&
+        selectedBranches.every((branch) => !/\bbg-/.test(branch)) &&
+        selectedBranches.some((branch) => /border-\[#c9a227\]/.test(branch));
       const underline =
-        /border-b-2/.test(tag) && /border-(primary|foreground|white|transparent)/.test(tag);
-      const notFilled = selectedBranches.some((branch) => !/(^|\s)bg-primary(\s|$)/.test(branch));
+        !goldUnderlineTab &&
+        /border-b-2/.test(tag) &&
+        /border-(primary|foreground|white|transparent)/.test(tag);
+      const notFilled =
+        !goldUnderlineTab &&
+        selectedBranches.some(
+          (branch) => !/(^|\s)(bg-primary|bg-\[var\(--lr-accent\)\])(\s|$)/.test(branch)
+        );
       if (underline || notFilled) {
         offenders.push(`${path}:${source.slice(0, match.index).split("\n").length}`);
       }
