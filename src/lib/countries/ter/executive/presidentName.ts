@@ -1,7 +1,12 @@
 /**
- * Read-only helper for the Terena President's display name. Uses the shared
- * executive overview read so home and politics pages report the same holder.
+ * Read-only helper for the Terena President's display name. Reads the same
+ * elected-official seat that the executive overview resolves, without going
+ * through an API route handler.
  */
+import { getDb } from "@/lib/mongodb";
+import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { resolveExecutiveHolder } from "@/lib/elections/resolveExecutiveHolder";
+
 export interface TerenaPresidentName {
   name: string;
   party: string | null;
@@ -9,17 +14,17 @@ export interface TerenaPresidentName {
 
 export async function readTerenaPresidentName(): Promise<TerenaPresidentName | null> {
   try {
-    const { handleExecutiveOverview } = await import("@/lib/country/executiveOverview");
-    const response = await handleExecutiveOverview(
-      new Request("http://localhost/api/country/ter/executive"),
-      { params: Promise.resolve({ code: "ter" }) }
-    );
-    if (!response.ok) return null;
-    const data = (await response.json()) as {
-      president?: { characterName?: string; partyName?: string | null } | null;
+    const db = await getDb();
+    const official = await electedOfficialsCollection(db).findOne({
+      countryId: "TER",
+      officeType: "president",
+    });
+    const president = await resolveExecutiveHolder(db, official);
+    if (!president?.characterName) return null;
+    return {
+      name: president.characterName,
+      party: president.partyName ?? president.party ?? null,
     };
-    if (!data.president?.characterName) return null;
-    return { name: data.president.characterName, party: data.president.partyName ?? null };
   } catch {
     return null;
   }

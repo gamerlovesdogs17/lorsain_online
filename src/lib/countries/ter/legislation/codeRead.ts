@@ -52,6 +52,7 @@ export interface TerenaCodeHistoryEntry {
   optionName: string | null;
   billId: string | null;
   billTitle: string | null;
+  billExists: boolean;
   isActive: boolean;
 }
 
@@ -269,6 +270,7 @@ export async function readTerenaCode(
           optionName: option?.name ?? null,
           billId,
           billTitle: billId ? (billTitleById.get(billId) ?? null) : null,
+          billExists: billId ? billTitleById.has(billId) : false,
           isActive: (record as { repealedAt?: unknown }).repealedAt == null,
         };
       });

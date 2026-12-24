@@ -47,6 +47,20 @@ const EXPOSURE_LABEL: Record<string, string> = {
   office: "You hold a responding office",
 };
 
+const CRISIS_STAGE_LABEL: Record<string, string> = {
+  signal: "Early warning",
+  onset: "Starting",
+  peak: "Peak",
+  aftermath: "Aftermath",
+  resolved: "Resolved",
+};
+
+const CRISIS_TREND_LABEL: Record<string, string> = {
+  rising: "getting worse",
+  falling: "getting better",
+  steady: "holding steady",
+};
+
 function turnsLeftLabel(turnsLeft: number | null): string | null {
   if (turnsLeft == null) return null;
   if (turnsLeft <= 0) return "Scheduled to end this turn";
@@ -219,8 +233,9 @@ export default async function SituationRoomPage() {
 
                               {crisis.v2 && (
                                 <p className="mt-2 text-body-sm text-muted">
-                                  Stage: {crisis.v2.stage}. Severity{" "}
-                                  {Math.round(crisis.v2.severity)} and {crisis.v2.trend}.
+                                  {CRISIS_STAGE_LABEL[crisis.v2.stage] ?? "Stage recorded"}.
+                                  Severity {Math.round(crisis.v2.severity)} of 100,{" "}
+                                  {CRISIS_TREND_LABEL[crisis.v2.trend] ?? "holding steady"}.
                                   {crisis.v2.turnsUntilExpiry != null &&
                                     ` Scheduled to end in ${crisis.v2.turnsUntilExpiry} ${
                                       crisis.v2.turnsUntilExpiry === 1 ? "turn" : "turns"

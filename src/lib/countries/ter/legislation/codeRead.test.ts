@@ -100,6 +100,10 @@ describe("readTerenaCode", () => {
     expect(law.history[0].title).toBe("Universal Health Coverage Expansion Act");
     expect(law.history[0].billId).toBe(bill._id.toHexString());
     expect(law.history[0].billTitle).toBe("Universal Health Coverage Expansion Act");
+    expect(law.history[0].billExists).toBe(true);
+    expect(
+      law.history.some((entry) => entry.billTitle === null && entry.billExists === false)
+    ).toBe(true);
     expect(law.history[0].isActive).toBe(true);
     expect(law.history.some((entry) => entry.isActive === false && entry.repealedAt)).toBe(true);
 

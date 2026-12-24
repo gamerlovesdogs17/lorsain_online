@@ -12,6 +12,7 @@ import { formatLorsainMillions, formatLorsainNumber } from "@/lib/currency/lorsa
 import { gameStateCollection } from "@/lib/db/repositories/gameState";
 import { buildCountryEconomyOutlook } from "@/lib/economy/queries/countryEconomyOutlook";
 import { TER_ATLAS } from "@/lib/countries/ter/atlas";
+import { TERENA_COURT_SEATS } from "@/lib/countries/ter/rules/judiciary";
 import { readTerenaAssembly } from "@/lib/countries/ter/assemblyRead";
 import { readTerenaPresidentName } from "@/lib/countries/ter/executive/presidentName";
 import { getNewsFeed } from "@/lib/news/queries/newsQueries";
@@ -261,7 +262,8 @@ export default async function LandingPage() {
             <strong className="lr-home-inst-title">Provinces</strong>
             <span className="lr-home-inst-stat">{provinces} provinces</span>
             <span className="lr-home-inst-detail">
-              {districts} Assembly districts · 21 elected Governors and Provincial Assemblies
+              {districts} Assembly districts · {provinces} elected Governors and Provincial
+              Assemblies
             </span>
             <span className="lr-home-inst-link">
               Provincial institutions <ArrowRight size={14} aria-hidden="true" />
@@ -274,7 +276,7 @@ export default async function LandingPage() {
             </span>
             <span className="lr-home-inst-kicker">Judiciary</span>
             <strong className="lr-home-inst-title">Constitutional Court</strong>
-            <span className="lr-home-inst-stat">Nine Justices</span>
+            <span className="lr-home-inst-stat">{TERENA_COURT_SEATS} Justices</span>
             <span className="lr-home-inst-detail">
               Appointed by the President and confirmed by three fifths of the Assembly
             </span>
@@ -396,7 +398,7 @@ export default async function LandingPage() {
                   </div>
                   <div className="lr-kv">
                     <dt>Capital</dt>
-                    <dd>Valen</dd>
+                    <dd>{TER_ATLAS.capital}</dd>
                   </div>
                 </dl>
               ) : (

@@ -84,6 +84,8 @@ describe("runRequiredStartupMigrations", () => {
       "crisis-fade-descriptions",
       "2026-12-01-funded-price-pace-decouple",
       "2026-12-14-unify-reset-treasury-cash",
+      "2026-12-22-terena-npp-native-political-records",
+      "2026-12-23-terena-law-code-baseline",
     ]);
     expect(REQUIRED_STARTUP_MIGRATIONS.every((migration) => migration.idempotent)).toBe(true);
     expect(runMigrationsMock).toHaveBeenNthCalledWith(1, db, {

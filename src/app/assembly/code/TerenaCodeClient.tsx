@@ -15,17 +15,35 @@ function formatShare(value: number | null): string | null {
   return `${rounded}% of GDP`;
 }
 
+const TAX_NAMES: Record<string, string> = {
+  incomeTax: "income tax",
+  domesticCorporateTax: "domestic corporate tax",
+  foreignCorporateTax: "foreign corporate tax",
+  payrollTax: "payroll tax",
+  salesTax: "sales tax",
+  tariffs: "tariff",
+};
+
+function taxName(taxType: string): string {
+  return (
+    TAX_NAMES[taxType] ??
+    taxType
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/[_-]+/g, " ")
+      .toLowerCase()
+  );
+}
+
 function effectSummary(law: TerenaCodeLaw): string[] {
   if (law.kind === "tax" && law.tax) {
     return [
-      `Sets ${law.tax.taxType.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()} between ${law.tax.minRate}% and ${law.tax.maxRate}%`,
+      `Sets the ${taxName(law.tax.taxType)} rate between ${law.tax.minRate}% and ${law.tax.maxRate}%`,
     ];
   }
   const items: string[] = [];
   for (const target of law.targets) {
-    const sign = target.weight >= 0 ? "+" : "";
-    const weight = Math.round(target.weight * 100) / 100;
-    items.push(`${target.label} ${sign}${weight} weight`);
+    if (target.weight > 0) items.push(`Raises ${target.label.toLowerCase()}`);
+    else if (target.weight < 0) items.push(`Lowers ${target.label.toLowerCase()}`);
   }
   const current = law.options.find((option) => option.isCurrent);
   const cost = formatShare(current?.costSharePct ?? null);
@@ -225,7 +243,7 @@ function LawRow({
                           className="flex flex-wrap items-baseline justify-between gap-2"
                         >
                           <span>
-                            {entry.billId ? (
+                            {entry.billExists && entry.billId ? (
                               <Link href={`/congress/bills/${entry.billId}`} className="lr-link">
                                 {entry.title}
                               </Link>

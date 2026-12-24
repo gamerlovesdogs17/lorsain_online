@@ -16,6 +16,16 @@ This record separates functionality that is implemented and covered by focused c
 
 Observed UI caveat: screenshots covered desktop 1440 and mobile 390 x 844 for the listed pages. The mobile ticker label fix, the gold underline tab allowance and new admin control page were not reviewed in a browser. Signed-in flows, multiplayer acceptance and fresh long-horizon qualification were not run.
 
+Audit hardening after the review:
+
+- Registered `2026-12-23-terena-law-code-baseline` in `REQUIRED_STARTUP_MIGRATIONS` and updated the startup migration test list. Applied the migration to a disposable copy of the preview world: it inserted 116 types, 104 policy records and 104 baseline enacted laws (324 documents), and `/assembly/code` returned HTTP 200 and reported 115 laws. The owner's `s21` world was not touched.
+- Replaced the API-route round trip in the Terena president name helper with a direct elected-official read through `resolveExecutiveHolder`.
+- Marked baseline enacted history entries as records without a bill page, so the Terena Code no longer links them to a missing bill, and added a test for both real and baseline records.
+- Replaced raw crisis stage and trend values with readable labels; replaced effect weight numbers and camelCase tax keys in the Terena Code with plain English labels; derived home page Governor, Justice and capital facts from shared count and atlas data.
+- Added Situation Room tests for unavailable response options and aid pledges (4 tests in that file).
+
+Still open from the audit: shared legislation modal and hook still live under a route folder, the admin reset module and panel are still large single files, and full signed-in, multiplayer and long-horizon qualification remains unrun.
+
 ## Latest continuation batch
 
 | Area                           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Check                                                                  |

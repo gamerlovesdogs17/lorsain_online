@@ -88,6 +88,56 @@ describe("SituationRoomActions", () => {
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("disables an option the character cannot take and shows why", async () => {
+    const data = feed();
+    data.crises[0].optionAvailability = {
+      restore: { eligible: false, reasons: ["The province has no reserve left"] },
+    } as never;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => data }))
+    );
+
+    render(<SituationRoomActions hasCharacter />);
+
+    const option = await screen.findByRole("button", { name: /Fund repairs/ });
+    expect((option as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("The province has no reserve left")).toBeTruthy();
+  });
+
+  it("pledges aid with the default share of GDP as a decimal fraction", async () => {
+    const data = feed();
+    data.crises[0].crisis.name = "Provincial Flood Aid";
+    data.crises[0].currentNode = {
+      ...NODE,
+      type: "aid",
+      options: undefined,
+      aidMaxPctGdp: 0.02,
+      aidDefaultPctGdp: 0.005,
+    } as never;
+    const fetchMock = vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () => (url.includes("/interact") ? { success: true } : data),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<SituationRoomActions hasCharacter />);
+
+    const pledge = await screen.findByRole("button", { name: "Pledge aid" });
+    fireEvent.click(pledge);
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/crises/65b0000000000000000000aa/interact",
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({ pctGdp: 0.005 }),
+        })
+      );
+    });
+    expect(mocks.showToast).toHaveBeenCalledWith("Aid pledge submitted", "success");
+  });
+
   it("renders an empty state when no response is open", async () => {
     vi.stubGlobal(
       "fetch",
