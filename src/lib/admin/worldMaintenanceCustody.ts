@@ -5,17 +5,11 @@ import { gameStateCollection } from "@/lib/db/repositories/gameState";
 /**
  * Durable world custody for destructive maintenance and in-flight mutations.
  *
- * Lease and ticket documents live in the existing `counters` collection. They
- * are coordination state, not world content: `terenaBackup` omits them from
- * snapshots and digests, and a reset wipes `counters` anyway.
- *
- * The protocol closes two races the pre-handler HTTP gate cannot:
- *  - a mutation that already passed the gate registers a ticket before doing
- *    work, and maintenance admission waits for live tickets to drain;
- *  - a mutation that starts after maintenance writes its lease is refused
- *    before it can touch game collections.
- * Stale tickets and leases expire by TTL, so a killed process cannot block
- * maintenance forever.
+ * Coordination state lives in `counters` and is omitted from backup snapshots
+ * and digests. A mutation that already passed the HTTP gate registers before
+ * work, and maintenance waits for live registrations to drain. A mutation that
+ * starts after a maintenance lease is written is refused before touching game
+ * collections. Stale registrations and leases expire by TTL.
  */
 export const MAINTENANCE_LEASE_DOC_ID = "worldMaintenanceLease";
 export const MAINTENANCE_LEASE_KIND = "worldMaintenanceLease";
@@ -122,8 +116,8 @@ export interface WorldMutationTicket {
 
 /**
  * Register an in-flight mutation before it changes world data. Maintenance
- * admission blocks while a live ticket exists; a new mutation is refused while
- * maintenance custody or a reset admission is held.
+ * admission blocks while a live registration exists; a new mutation is refused
+ * while maintenance custody or a reset admission is held.
  */
 export async function beginWorldMutation(
   db: Db,
@@ -164,7 +158,7 @@ export async function endWorldMutation(db: Db, ticket: WorldMutationTicket): Pro
     .catch(() => {});
 }
 
-/** Run a world mutation inside a durable admission ticket. */
+/** Run a world mutation inside a durable admission registration. */
 export async function withWorldMutationCustody<T>(
   db: Db,
   work: () => Promise<T>,
@@ -187,7 +181,7 @@ export interface AcquireWorldMaintenanceOptions {
   now?: Date;
 }
 
-/** Count live mutation tickets; expired tickets are ignored and left to be overwritten. */
+/** Count live mutation registrations; expired ones are ignored and overwritten. */
 async function liveMutationTickets(db: Db, now: Date): Promise<number> {
   const rows = await countersCollection(db).find({ kind: MUTATION_TICKET_KIND }).toArray();
   return rows.filter((row) => expiry(row.expiresAt) > now.getTime()).length;
@@ -224,8 +218,8 @@ async function attemptMaintenanceLeaseClaim(
 
 /**
  * Take exclusive custody and wait for mutations admitted earlier to finish.
- * Fails closed on an active lease or when tickets do not drain in time, and
- * releases its own lease before throwing so a failed admission leaves no
+ * Fails closed on an active lease or when registrations do not drain in time,
+ * and releases its own lease before throwing so a failed admission leaves no
  * stale lock behind.
  */
 export async function acquireWorldMaintenanceLease(

@@ -1,18 +1,10 @@
 #!/usr/bin/env node
 /**
- * Bundle the Living World horizon worker into plain JavaScript.
- *
- * Running the worker through tsx keeps a TypeScript transform cache and source
- * maps alive for the whole process. On the same cloned world the compiled
- * worker imported in about 0.4 s instead of 12.8 s and used about 490 MB RSS
- * instead of 1.3 GB after one turn.
- *
+ * Bundle the Living World horizon worker into plain JavaScript so a worker
+ * process does not retain a TypeScript transform cache and source maps.
  * Output: .cache/living-world-worker/terena-living-world-horizon.mjs
- * Usage:
- *   node scripts/rebase/build-living-world-worker.mjs
- *   node --env-file=.env.local .cache/living-world-worker/terena-living-world-horizon.mjs \
- *     --database=lorsain-2-dev-terena-processing-living-world-<id> --through-turn=319 \
- *     --horizon-start-turn=79
+ * Usage: run this script, then execute the output with node --env-file=.env.local
+ * and --database=<name> --through-turn=<turn> --horizon-start-turn=<turn>.
  */
 import { build } from "esbuild";
 import { mkdirSync } from "node:fs";
