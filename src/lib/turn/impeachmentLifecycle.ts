@@ -43,19 +43,23 @@ export async function processImpeachmentLifecycle(
   currentTurn: number,
   now: Date
 ): Promise<{ resolved: number }> {
-  return withSessionDb(db, (tx) => processImpeachmentLifecycleInTransaction(tx, currentTurn, now));
+  // Most worlds never open an impeachment. Check before opening a snapshot
+  // transaction; the claim updates below still guard each case by stage.
+  const open = await impeachmentsCollection(db)
+    .find({ stage: { $in: ["house", "senate"] } })
+    .toArray();
+  if (open.length === 0) return { resolved: 0 };
+  return withSessionDb(db, (tx) =>
+    processImpeachmentLifecycleInTransaction(tx, open, currentTurn, now)
+  );
 }
 
 async function processImpeachmentLifecycleInTransaction(
   db: Db,
+  open: Impeachment[],
   currentTurn: number,
   now: Date
 ): Promise<{ resolved: number }> {
-  const open = await impeachmentsCollection(db)
-    .find({ stage: { $in: ["house", "senate"] } })
-    .toArray();
-
-  if (open.length === 0) return { resolved: 0 };
   const [holders, recipients, cabinetMembers, confirmedNominations] = await Promise.all([
     electedOfficialsCollection(db)
       .find(

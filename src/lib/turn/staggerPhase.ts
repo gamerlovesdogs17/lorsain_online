@@ -2,7 +2,7 @@
  * Fixed phase of a periodic job for one subject, in [0, period). Periodic
  * work that every subject used to run on the same turn (all index funds
  * rebalancing on the day boundary, every NPP investing on the same turn of
- * four) runs for a subject when `currentTurn % period` equals its phase, so
+ * its period) runs for a subject when `currentTurn % period` equals its phase, so
  * each turn carries an even share instead of one turn carrying all of it.
  * FNV-1a over the id: stable across processes and restarts.
  */

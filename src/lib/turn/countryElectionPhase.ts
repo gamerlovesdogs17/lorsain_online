@@ -9,6 +9,9 @@ export interface CountryElectionEntry {
 
 export type CountryElectionRegistry = Partial<Record<CountryId, CountryElectionEntry[]>>;
 
+/** A family slower than this is logged so slow election turns can be attributed. */
+const SLOW_FAMILY_WARN_MS = 500;
+
 /** Spawner entries for the countries in play, in registry order. */
 export function selectCountryElectionEntries(
   registry: CountryElectionRegistry,
@@ -57,6 +60,14 @@ export async function runCountryElectionEntries(
         });
       } finally {
         durationMs[name] = Date.now() - startedAt;
+        if (durationMs[name] >= SLOW_FAMILY_WARN_MS) {
+          logger.warn("Turn", `Country election family "${name}" took ${durationMs[name]}ms`, {
+            phase: "countryElections",
+            family: name,
+            durationMs: durationMs[name],
+            turn: currentTurn,
+          });
+        }
       }
     })
   );

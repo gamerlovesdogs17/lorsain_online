@@ -132,6 +132,11 @@ export async function processSettlementTurn(
   // the crisis panel in the admin control surface (`/api/admin/settlement`), at
   // whatever moment an operator judges right. This phase only advances one that
   // already exists.
+  // Settlement crises are admin-started; most worlds never have an open one.
+  // Check before opening a snapshot transaction so an idle world stays idle.
+  const openCrisis = await crises.findOne({ status: "open" } as Filter<SettlementCrisisDoc>);
+  if (!openCrisis) return idle();
+
   return withSessionDb(db, async (db) => {
     const crises = await getSettlementCrisesCollection(db);
     const crisis = await crises.findOne({ status: "open" } as Filter<SettlementCrisisDoc>);

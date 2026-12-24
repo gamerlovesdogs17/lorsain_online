@@ -498,6 +498,7 @@ function compactSummary(report: Record<string, unknown>) {
     invariants: report.invariants,
     qualification: report.qualification,
     recovery: report.recovery,
+    workerMemory: report.workerMemory,
     firstSignificantFailure: report.firstSignificantFailure,
     failureEvents: report.failureEvents,
     completed: report.completed,
@@ -573,11 +574,18 @@ async function main() {
     invariants: null,
     qualification: null,
     recovery: null,
+    workerMemory: null,
     completed: false,
     qualified: false,
   };
   let stop: (() => Promise<unknown>) | undefined;
   let manifestRunId: string | null = null;
+  let importMs = 0;
+  let rssAfterImportBytes = 0;
+  let heapAfterImportBytes = 0;
+  const bootMemory = process.memoryUsage();
+  let peakRssBytes = bootMemory.rss;
+  let peakHeapUsedBytes = bootMemory.heapUsed;
 
   try {
     await client.connect();
@@ -598,6 +606,7 @@ async function main() {
     report.horizonYearsTarget = Math.round((throughTurn - horizonStartTurn) / TURNS_PER_YEAR);
     console.log(`[living-world] ${database} start turn ${startTurn} -> target ${throughTurn}`);
 
+    const importStartedAt = Date.now();
     const { getDb } = await import("../../src/lib/mongodb");
     const db = await getDb();
     const { gameStateCollection } = await import("../../src/lib/db/repositories/gameState");
@@ -607,8 +616,17 @@ async function main() {
       await import("../../src/lib/countries/ter/processingQualification");
     const { drainDeferredTurnWork, pendingDeferredTurnWork, deferredTurnWorkOutcome } =
       await import("../../src/lib/turn/deferredTurnWork");
+    const { installTurnWorkerStopHandlers, isTurnLoopStopRequested, turnLoopStopReason } =
+      await import("../../src/lib/turn/turnLoopStop");
+    installTurnWorkerStopHandlers();
     const { terenaCivilDateAtTurn } =
       await import("../../src/lib/countries/ter/rules/presidentialElection");
+    importMs = Date.now() - importStartedAt;
+    const afterImport = process.memoryUsage();
+    rssAfterImportBytes = afterImport.rss;
+    heapAfterImportBytes = afterImport.heapUsed;
+    peakRssBytes = Math.max(peakRssBytes, afterImport.rss);
+    peakHeapUsedBytes = Math.max(peakHeapUsedBytes, afterImport.heapUsed);
 
     // A native simulation manifest gives the durable telemetry rows run identity.
     manifestRunId = `stage7-living-world-${database.replace("lorsain-2-dev-terena-processing-living-world-", "")}`;
@@ -661,6 +679,12 @@ async function main() {
     snapshots.push(await collectSnapshot(db, startTurn, report.startingYearAtTurn as string));
 
     while (processed < maxTurns) {
+      if (isTurnLoopStopRequested()) {
+        console.log(
+          `[living-world] graceful stop requested (${turnLoopStopReason() ?? "signal"}) after ${processed} turn(s)`
+        );
+        break;
+      }
       const state = await gameStateCollection(db).findOne({ _id: "current" });
       assert.ok(state, "Game state disappeared");
       if ((state!.currentTurn ?? 0) >= throughTurn) break;
@@ -675,6 +699,9 @@ async function main() {
       const result = await processTurn();
       await until();
       const durationMs = Date.now() - startedAt;
+      const afterTurn = process.memoryUsage();
+      peakRssBytes = Math.max(peakRssBytes, afterTurn.rss);
+      peakHeapUsedBytes = Math.max(peakHeapUsedBytes, afterTurn.heapUsed);
       const row = {
         turn: result.turn,
         expected,
@@ -1007,6 +1034,13 @@ async function main() {
     console.error("[living-world] aborted:", error instanceof Error ? error.message : error);
   } finally {
     report.finishedAt = new Date().toISOString();
+    report.workerMemory = {
+      importMs: Math.round(importMs),
+      rssMbAfterImport: Math.round(rssAfterImportBytes / 1048576),
+      heapUsedMbAfterImport: Math.round(heapAfterImportBytes / 1048576),
+      peakRssMb: Math.round(peakRssBytes / 1048576),
+      peakHeapUsedMb: Math.round(peakHeapUsedBytes / 1048576),
+    };
     try {
       if (manifestRunId) {
         await client
