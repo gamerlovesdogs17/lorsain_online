@@ -31,6 +31,21 @@ describe("rejectDuringTurn", () => {
     });
     expect((await rejectDuringTurn(db as unknown as Db))?.status).toBe(409);
   });
+  it("blocks a write while a reset admission claim holds the world", async () => {
+    const db = createMockDb();
+    db.collection("gameState");
+    db.collectionMocks.gameState.findOne.mockResolvedValue({
+      _id: "current",
+      isProcessing: false,
+      resetAdmissionId: "claim-1",
+    });
+
+    const response = await rejectDuringTurn(db as unknown as Db);
+
+    expect(response?.status).toBe(409);
+    expect(await response?.json()).toMatchObject({ code: "world_reset_in_progress" });
+  });
+
   it("does not block on an abandoned stale lock", async () => {
     const db = createMockDb();
     db.collection("gameState");

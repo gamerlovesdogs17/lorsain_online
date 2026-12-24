@@ -17,6 +17,17 @@ vi.mock("@/lib/publicViewing", () => ({
   getCachedPublicViewingMode: async () => true,
   isPublicApiReadBypassPath: () => false,
 }));
+vi.mock("@/lib/admin/worldWriteAdmission", () => ({
+  isWorldWriteMethod: (method: string) =>
+    !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase()),
+  loadCurrentWorldWriteSnapshot: vi.fn(async () => ({
+    resetAdmissionId: null,
+    processingKind: null,
+    maintenanceMode: "off" as const,
+  })),
+  worldWriteNeedsAdmin: () => false,
+  worldWriteRefusal: () => null,
+}));
 
 import { NextRequest } from "next/server";
 import { proxy } from "./proxy";

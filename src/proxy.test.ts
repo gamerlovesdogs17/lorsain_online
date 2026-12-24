@@ -17,6 +17,17 @@ vi.mock("@/lib/publicViewing", () => ({
   getCachedPublicViewingMode: vi.fn(async () => true),
   isPublicApiReadBypassPath: () => false,
 }));
+vi.mock("@/lib/admin/worldWriteAdmission", () => ({
+  isWorldWriteMethod: (method: string) =>
+    !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase()),
+  loadCurrentWorldWriteSnapshot: vi.fn(async () => ({
+    resetAdmissionId: null,
+    processingKind: null,
+    maintenanceMode: "off" as const,
+  })),
+  worldWriteNeedsAdmin: () => false,
+  worldWriteRefusal: () => null,
+}));
 vi.mock("@/lib/auth/characterGate", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/auth/characterGate")>();
   // Force every page path to be "character-gated" so the gate branch is testable.

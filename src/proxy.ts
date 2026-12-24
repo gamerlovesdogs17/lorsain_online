@@ -13,6 +13,12 @@ import { isLoopbackOrigin, isSingleplayer, singleplayerSessionClaims } from "@/l
 import { getAuthUserFromToken, verifyAuthToken, type AuthUser } from "@/lib/auth";
 import { legacyStockMarketRedirectUrl } from "@/lib/market/legacyStockMarketRedirect";
 import { errorResponse } from "@/lib/api/errors";
+import {
+  isWorldWriteMethod,
+  loadCurrentWorldWriteSnapshot,
+  worldWriteNeedsAdmin,
+  worldWriteRefusal,
+} from "@/lib/admin/worldWriteAdmission";
 import { authConfig } from "@/lib/config/auth";
 import { clientIpFromRequest } from "@/lib/utils/network";
 import { classifyIp } from "@/lib/vpn/detection";
@@ -120,6 +126,45 @@ async function handleApiReadGate(request: NextRequest): Promise<NextResponse> {
  * game action is refused. Cheap checks run first: allowed paths and non-VPN
  * connections never touch the session. Fails open on any lookup error.
  */
+/**
+ * Refuse every mutating request while a backup or reset holds the world, and
+ * refuse player writes while full maintenance or destructive economy
+ * maintenance is on. Reads, auth recovery during maintenance and admin route
+ * guards keep working. Database errors fail closed so a write cannot slip
+ * past an unknown lock state.
+ */
+async function handleWorldWriteGate(
+  request: NextRequest,
+  singleplayer: boolean
+): Promise<NextResponse | null> {
+  if (singleplayer || !isWorldWriteMethod(request.method)) return null;
+  try {
+    const snapshot = await loadCurrentWorldWriteSnapshot();
+    let isAdmin = false;
+    if (worldWriteNeedsAdmin(snapshot, request.nextUrl.pathname)) {
+      isAdmin = await requestIsAdmin(request);
+    }
+    const refusal = worldWriteRefusal({
+      method: request.method,
+      pathname: request.nextUrl.pathname,
+      snapshot,
+      isAdmin,
+      singleplayer,
+    });
+    if (!refusal) return null;
+    return errorResponse(refusal.status, refusal.error, {
+      code: refusal.code,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    logger.warn("proxy", "World write admission lookup failed. Denying write.", { error });
+    return errorResponse(503, "The world state cannot be checked right now. Try again shortly.", {
+      code: "world_state_unavailable",
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+}
+
 async function handleApiWriteGate(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   if (!request.cookies.has(AUTH_COOKIE_NAME) || isVpnGateAllowedWritePath(pathname)) {
@@ -298,6 +343,11 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.redirect(url);
   }
+
+  // Every mutating request, including page server actions, passes the world
+  // write gate before it reaches a handler.
+  const worldWriteGate = await handleWorldWriteGate(request, singleplayer);
+  if (worldWriteGate) return worldWriteGate;
 
   // Internal API routes get the read-gate, not the page maintenance/redirect
   // path. Returning here keeps maintenance HTML redirects from being served to

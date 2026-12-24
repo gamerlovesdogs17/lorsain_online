@@ -22,11 +22,19 @@ export async function rejectDuringTurn(db: Db): Promise<NextResponse | null> {
         processingKind: 1,
         processingHeartbeatAt: 1,
         processingStartedAt: 1,
+        resetAdmissionId: 1,
         updatedAt: 1,
       },
     }
   );
 
+  if (typeof gameState?.resetAdmissionId === "string" && gameState.resetAdmissionId.trim()) {
+    return errorResponse(
+      409,
+      "The world is reserved for backup, reset or restoration. Try again when maintenance ends.",
+      { code: "world_reset_in_progress" }
+    );
+  }
   if (gameState?.processingKind === "stockTaxMigration")
     return errorResponse(409, "Stock holding maintenance is in progress, try again shortly.", {
       code: "maintenance_in_progress",
