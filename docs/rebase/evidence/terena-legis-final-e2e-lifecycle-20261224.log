@@ -1,0 +1,32 @@
+PROPOSE 201 {"success":true,"billId":"6b2d1131bf4d160bf362a3c8","message":"Bill proposed; awaiting a floor vote."}
+COMMITTEE 200 {"message":"Committee review recorded.","report":{"status":"pending","recommendation":"no_recommendation","recorded":1,"quorum":4}}
+COSPONSOR 200 {"message":"Owner Party Leader added as co-sponsor."}
+TURN1 200 {"success":true,"turn":4,"message":"Turn 4 processed successfully. 9 characters received action points.","durationSeconds":3.4}
+BILL_AFTER_TURN1 {"status":"active","gate":true,"votingEndsOnTurn":28,"votesFor":273}
+VOTE assembly-member-and-committee-chair 200 {"message":"Vote recorded: for."}
+VOTE party-leader 200 {"message":"Vote recorded: for."}
+BILL_VOTES_HUMAN {"status":"active","votesFor":275,"votesAgainst":130,"votes":420}
+TURN2 200 {"success":true,"turn":5,"message":"Turn 5 processed successfully. 9 characters received action points.","durationSeconds":3.6}
+BILL_AFTER_TURN2 {"status":"enrolled","votesFor":275,"votesAgainst":130}
+PRESIDENT_SIGN 200 {"success":true,"message":"\"Debt Ceiling and Budget Discipline Act\" has been signed into law."}
+LAW_EFFECT {"beforeLaws":1,"afterLaws":2,"enacted":{"id":"6b2d1138bf4d160bf362ab0a","idx":1,"title":"Debt Ceiling and Budget Discipline Act"}}
+{
+  "ok": true,
+  "checks": [
+    "proposal accepted",
+    "bill persisted as proposed",
+    "committee amendment recorded",
+    "committee review persisted with amendment",
+    "human co-sponsor added",
+    "native turn processed",
+    "bill advanced out of waiting docket",
+    "human vote assembly-member-and-committee-chair",
+    "human vote party-leader",
+    "resolution turn processed",
+    "bill enrolled for presidential action",
+    "presidential signature accepted",
+    "bill signed into law",
+    "enacted law record written"
+  ],
+  "billId": "6b2d1131bf4d160bf362a3c8"
+}

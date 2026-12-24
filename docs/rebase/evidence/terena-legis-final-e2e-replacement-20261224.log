@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "checks": [
+    "veto finalized at override_failed",
+    "policy still at l1",
+    "signed bill is still current law",
+    "replacement proposal accepted",
+    "replacement committee review",
+    "replacement cosponsor",
+    "replacement scheduling turn",
+    "replacement scheduled active",
+    "replacement vote party-leader",
+    "replacement vote assembly-member-and-committee-chair",
+    "replacement resolution turn",
+    "replacement enrolled",
+    "replacement signed",
+    "replacement bill signed status",
+    "policy replaced to l0",
+    "prior law repealed on replacement",
+    "replacement law active with option index 0",
+    "exactly one active law for policy type"
+  ],
+  "replacement": {
+    "billId": "6b2d119ebf4d160bf362b5c5",
+    "status": "signed",
+    "votesFor": 277,
+    "votesAgainst": 125
+  },
+  "policy": {
+    "optionId": "l0",
+    "index": 0,
+    "economic": -3,
+    "enactedTurn": 10
+  }
+}

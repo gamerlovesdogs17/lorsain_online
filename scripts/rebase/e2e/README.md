@@ -45,8 +45,11 @@ node scripts/rebase/e2e/terena-legis-write-fence.mjs
 ```
 
 - `terena-legis-setup.mjs` clones the source, seats the party leader as a human
-  Assembly member and the minister as human President, and enables turns on the
-  clone.
+  Assembly member and the minister as human President, grants the three human
+  fixture characters enough action points and national political influence to
+  file bills in the disposable clone, aligns the missing Assembly term and
+  committee cycle metadata so automatic committee sync does not replace the
+  fixture committee seats on the first turn, and enables turns on the clone.
 - `terena-legis-lifecycle.mjs` proposes a fiscal bill, records a committee
   amendment, adds a human co-sponsor, runs two native turns so NPCs vote, and
   signs the enrolled bill.

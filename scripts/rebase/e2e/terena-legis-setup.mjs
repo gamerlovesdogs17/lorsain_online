@@ -86,6 +86,43 @@ await dst.collection("electedOfficials").updateOne(
   }
 );
 
+// Fixture: the three human test characters need action points and national
+// political influence to file bills in this disposable clone.
+for (const character of [assemblyChar, leaderChar, ministerChar]) {
+  await dst.collection("characters").updateOne(
+    { _id: character._id },
+    {
+      $set: {
+        actions: 200,
+        nationalInfluence: 200,
+        politicalInfluence: 200,
+        updatedAt: new Date(),
+      },
+    }
+  );
+}
+
+// Fixture: the source world predates Assembly term metadata. The first native
+// turn backfills the 2026 sitting term, which would otherwise make committee
+// sync treat the term as changed and rebuild committee seats. Align the term
+// and committee cycle so the fixture committee membership stays in force.
+const assemblyTerm = {
+  pollDate: "2026-05-10",
+  assumptionDate: "2026-06-01",
+  termEnd: "2030-06-01",
+  cycle: 2026,
+  status: "sitting",
+};
+await dst
+  .collection("electedOfficials")
+  .updateMany(
+    { countryId: "TER", officeType: "terAssembly", terenaAssemblyTerm: { $exists: false } },
+    { $set: { terenaAssemblyTerm: assemblyTerm } }
+  );
+await dst
+  .collection("terenaAssemblyCommittees")
+  .updateMany({}, { $set: { termCycle: 2026, "assignmentWindow.termCycle": 2026 } });
+
 // Allow the isolated clone to process turns.
 await dst.collection("gameState").updateOne(
   { _id: "current" },

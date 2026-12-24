@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "checks": [
+    "Fiscal Budget and Debt Repeal Act proposal accepted",
+    "Fiscal Budget and Debt Repeal Act committee review",
+    "Fiscal Budget and Debt Repeal Act cosponsor",
+    "Fiscal Budget and Debt Repeal Act scheduling turn",
+    "Fiscal Budget and Debt Repeal Act scheduled active",
+    "Fiscal Budget and Debt Repeal Act vote party-leader",
+    "Fiscal Budget and Debt Repeal Act vote assembly-member-and-committee-chair",
+    "Fiscal Budget and Debt Repeal Act resolution turn",
+    "Fiscal Budget and Debt Repeal Act enrolled",
+    "Fiscal Budget and Debt Repeal Act president veto",
+    "vetoed bill recorded",
+    "veto left policy at l1",
+    "veto left signed bill as current law",
+    "override closing turn processed",
+    "veto override failed",
+    "override failure kept policy at l1",
+    "vetoed bill produced no enacted law"
+  ],
+  "veto": {
+    "billId": "6b2d1139bf4d160bf362ab1a",
+    "status": "override_failed",
+    "policy": "l1"
+  }
+}

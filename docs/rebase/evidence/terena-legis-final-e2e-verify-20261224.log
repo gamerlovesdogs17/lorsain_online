@@ -1,0 +1,44 @@
+LAW_LINK 6b2d1131bf4d160bf362a3c8 {"idx":1,"repealedAt":"2026-12-24T12:35:50.856Z"}
+LAW_LINK 6b2d119ebf4d160bf362b5c5 {"idx":0,"repealedAt":null}
+LAW_LINK 6b2d1139bf4d160bf362ab1a undefined
+{
+  "ok": true,
+  "checks": [
+    "policy in force is replacement l0",
+    "first signed law l1 was enacted then repealed",
+    "vetoed bill produced no enacted law",
+    "replacement law l0 active",
+    "exactly one active law for policy type",
+    "two human-signed bills exist",
+    "first bill co-sponsored",
+    "replacement co-sponsored",
+    "veto message recorded and override failed",
+    "committee recorded reviews with amendments for both enacted bills",
+    "human votes recorded in first ballot",
+    "autonomous NPC votes recorded in first ballot"
+  ],
+  "first": {
+    "votesFor": 275,
+    "votesAgainst": 130,
+    "humanKeys": [
+      "6b2c87bf7942c99edb485f96",
+      "6b2c87bf7942c99edb485f98"
+    ],
+    "nppVotes": 418
+  },
+  "replacement": {
+    "votesFor": 277,
+    "votesAgainst": 125
+  },
+  "policy": {
+    "opt": "l0",
+    "idx": 0,
+    "econ": -3,
+    "turn": 10
+  },
+  "veto": {
+    "status": "override_failed",
+    "action": "vetoed"
+  },
+  "activeLaws": 1
+}

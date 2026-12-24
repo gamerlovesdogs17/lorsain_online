@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import {
   DB,
   MONGO_URI,
@@ -34,7 +34,7 @@ for (const role of [
   cookies[role] = (await login(handoff, role)).cookie;
 }
 
-const vetoBill = await db.collection("bills").findOne({ _id: state.vetoBillId });
+const vetoBill = await db.collection("bills").findOne({ _id: new ObjectId(state.vetoBillId) });
 check(
   "veto finalized at override_failed",
   vetoBill?.status === "override_failed",
@@ -146,9 +146,11 @@ check(
     by: String(policy.enactedByBillId),
   }
 );
-const oldLaw = await db.collection("enactedLaws").findOne({ billId: state.signedBillId });
+const oldLaw = await db
+  .collection("enactedLaws")
+  .findOne({ billId: new ObjectId(state.signedBillId) });
 check("prior law repealed on replacement", oldLaw?.repealedAt instanceof Date, oldLaw?.repealedAt);
-const newLaw = await db.collection("enactedLaws").findOne({ billId });
+const newLaw = await db.collection("enactedLaws").findOne({ billId: new ObjectId(billId) });
 check(
   "replacement law active with option index 0",
   newLaw && newLaw.policyOptionIndex === 0 && newLaw.repealedAt == null,

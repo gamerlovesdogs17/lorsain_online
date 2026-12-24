@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import { DB, MONGO_URI, createChecks, loadState } from "./shared.mjs";
 
 /**
@@ -102,7 +102,8 @@ check(
   replacement.coSponsors ?? replacement.cosponsors
 );
 const veto =
-  (state.vetoBillId && (await db.collection("bills").findOne({ _id: state.vetoBillId }))) ||
+  (state.vetoBillId &&
+    (await db.collection("bills").findOne({ _id: new ObjectId(state.vetoBillId) }))) ||
   (await db.collection("bills").findOne({ countryId: "TER", presidentAction: "vetoed" }));
 check(
   "veto message recorded and override failed",
