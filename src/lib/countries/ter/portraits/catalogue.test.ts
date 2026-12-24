@@ -28,8 +28,10 @@ function entry(
     creator: "Terena Archive Studio",
     sourceUrl: `https://example.org/archive/${id}`,
     provenance: "licensed-photo",
-    subjectRelease: true,
-    realPoliticianLikeness: false,
+    subjectRelease: false,
+    realPoliticianLikeness: true,
+    subjectName: "Test Subject",
+    attribution: "Terena Archive Studio / CC0 / Wikimedia Commons",
     approved: true,
     approvedBy: "curator",
     approvedAt: "2026-12-24",
@@ -44,6 +46,8 @@ function catalogue(
     version: "test-1",
     status: entries.length > 0 ? "approved" : "empty",
     licensingPolicy: "docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md",
+    illustrativeLikenessNotice:
+      "Real politicians and public officials are shown as illustrative likenesses for fictional characters.",
     entries,
   };
 }
@@ -56,49 +60,67 @@ describe("Terena photographic portrait catalogue rules", () => {
     );
   });
 
-  it("rejects missing consent, real politician likeness and unknown provenance", () => {
+  it("rejects missing attribution, fabricated subject release and generated provenance", () => {
     expect(
-      validateTerenaPhotographicPortraitEntry(entry("TER-P-0001", { subjectRelease: false })).join(
+      validateTerenaPhotographicPortraitEntry(entry("TER-P-0001", { attribution: undefined })).join(
+        " "
+      )
+    ).toContain("attribution");
+    expect(
+      validateTerenaPhotographicPortraitEntry(entry("TER-P-0001", { subjectName: "" })).join(" ")
+    ).toContain("subjectName");
+    expect(
+      validateTerenaPhotographicPortraitEntry(entry("TER-P-0001", { subjectRelease: true })).join(
         " "
       )
     ).toContain("subjectRelease");
     expect(
       validateTerenaPhotographicPortraitEntry(
-        entry("TER-P-0001", { realPoliticianLikeness: true as false })
-      ).join(" ")
-    ).toContain("realPoliticianLikeness");
-    expect(
-      validateTerenaPhotographicPortraitEntry(
-        entry("TER-P-0001", { provenance: "ai-generated" as "licensed-photo" })
+        entry("TER-P-0001", { provenance: "generated-fictional" as "licensed-photo" })
       ).join(" ")
     ).toContain("provenance");
-  });
-
-  it("accepts a generated fictional portrait without fabricated consent or source URL", () => {
-    const generated = entry("TER-P-0009", {
-      licence: "generated-fictional-work",
-      provenance: "generated-fictional",
-      subjectRelease: false,
-      sourceUrl: undefined,
-      generatedWith: "test generator",
-      generatedAt: "2026-12-24",
-      creator: "Test generator",
-    });
-    expect(validateTerenaPhotographicPortraitEntry(generated)).toEqual([]);
-    expect(
-      validateTerenaPhotographicPortraitEntry({ ...generated, subjectRelease: true }).join(" ")
-    ).toContain("subjectRelease");
-    expect(
-      validateTerenaPhotographicPortraitEntry({ ...generated, generatedWith: "" }).join(" ")
-    ).toContain("generatedWith");
-    expect(
-      validateTerenaPhotographicPortraitEntry({ ...generated, licence: "CC0-1.0" }).join(" ")
-    ).toContain("generated-fictional-work");
     expect(
       validateTerenaPhotographicPortraitEntry(
-        entry("TER-P-0010", { licence: "generated-fictional-work" })
+        entry("TER-P-0001", {
+          licence: "generated-fictional-work" as "CC0-1.0",
+        })
       ).join(" ")
-    ).not.toEqual("");
+    ).toContain("licence");
+    expect(
+      validateTerenaPhotographicPortraitEntry(
+        entry("TER-P-0002", { realPoliticianLikeness: false, subjectRelease: false })
+      ).join(" ")
+    ).toContain("subjectRelease");
+    expect(
+      validateTerenaPhotographicPortraitCatalogue({
+        ...catalogue([entry("TER-P-0001")]),
+        illustrativeLikenessNotice: "",
+      }).join(" ")
+    ).toContain("illustrativeLikenessNotice");
+  });
+
+  it("accepts versioned CC licences and enforces public-domain provenance", () => {
+    const ccBy = entry("TER-P-0003", {
+      licence: "CC-BY-3.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/3.0/",
+    });
+    expect(validateTerenaPhotographicPortraitEntry(ccBy)).toEqual([]);
+    const publicDomain = entry("TER-P-0004", {
+      licence: "public-domain",
+      provenance: "public-domain-archive",
+      licenceUrl: undefined,
+    });
+    expect(validateTerenaPhotographicPortraitEntry(publicDomain)).toEqual([]);
+    expect(
+      validateTerenaPhotographicPortraitEntry(
+        entry("TER-P-0005", { licence: "public-domain" })
+      ).join(" ")
+    ).toContain("public-domain-archive");
+    expect(
+      validateTerenaPhotographicPortraitEntry(
+        entry("TER-P-0006", { provenance: "public-domain-archive" })
+      ).join(" ")
+    ).toContain("public-domain");
   });
 
   it("enforces id, path, digest, size, aspect and attribution metadata", () => {
@@ -167,6 +189,23 @@ describe("Terena photographic portrait catalogue rules", () => {
     expect(selectTerenaPhotographicPortrait(catalogue(), { seed: "npp-1" })).toBeNull();
   });
 
+  it("balances selection toward the least-used portrait when usage is supplied", () => {
+    const femaleA = entry("TER-P-0001");
+    const femaleB = entry("TER-P-0002", { gender: "female", sha256: "b".repeat(64) });
+    const pool = catalogue([femaleA, femaleB]);
+    const usage = new Map([["TER-P-0001", 4]]);
+    const picked = selectTerenaPhotographicPortrait(pool, {
+      seed: "npp-balanced",
+      gender: "female",
+      usage,
+    });
+    expect(picked?.id).toBe("TER-P-0002");
+    usage.set("TER-P-0002", 4);
+    expect(
+      selectTerenaPhotographicPortrait(pool, { seed: "npp-balanced", gender: "female", usage })?.id
+    ).toMatch(/^TER-P-000[12]$/);
+  });
+
   it("binds approved subjects and identifies photographic paths", () => {
     const pool = catalogue([entry("TER-P-0001", { subjectId: "NPC001" })]);
     expect(terenaPhotographicPortraitForSubject(pool, "NPC001")?.path).toBe(
@@ -177,14 +216,23 @@ describe("Terena photographic portrait catalogue rules", () => {
     expect(isTerenaPhotographicPortraitPath("/portraits/terena/NPC001.webp")).toBe(false);
   });
 
-  it("ships a valid bundled catalogue with generated fictional pilot portraits", () => {
+  it("ships a valid bundled real-photo catalogue with an illustrative likeness notice", () => {
     const state = terenaPhotographicCatalogueState();
     expect(state.problems).toEqual([]);
     expect(state.catalogue.status).toBe("approved");
-    expect(state.catalogue.entries.length).toBeGreaterThanOrEqual(8);
-    expect(state.catalogue.entries.every((item) => item.provenance === "generated-fictional")).toBe(
-      true
-    );
-    expect(state.catalogue.entries.every((item) => item.bytes <= 40 * 1024)).toBe(true);
+    expect(state.catalogue.entries.length).toBeGreaterThanOrEqual(250);
+    expect(state.catalogue.illustrativeLikenessNotice?.length ?? 0).toBeGreaterThan(20);
+    expect(
+      state.catalogue.entries.every(
+        (item) =>
+          item.realPoliticianLikeness === true &&
+          item.subjectRelease === false &&
+          item.provenance !== ("generated-fictional" as never) &&
+          (item.provenance === "licensed-photo" || item.provenance === "public-domain-archive") &&
+          Boolean(item.subjectName) &&
+          Boolean(item.attribution) &&
+          item.bytes <= 120 * 1024
+      )
+    ).toBe(true);
   });
 });

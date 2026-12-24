@@ -38,6 +38,8 @@ export function bypassNextImageOptimization(src: string): boolean {
     // Pre-sized files in public/heroes and local brand marks are served as-is.
     if (path.startsWith("/heroes/")) return true;
     if (path.startsWith("/brand/")) return true;
+    // Portrait files are pre-sized WebP assets; serve them without runtime conversion.
+    if (path.startsWith("/portraits/")) return true;
 
     const hostname = url.hostname;
     if (hostname.endsWith(".public.blob.vercel-storage.com")) return true;

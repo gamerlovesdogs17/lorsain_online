@@ -90,6 +90,9 @@ const PlayerReportsTab = lazy(() =>
 const TerenaWorldPanel = lazy<{ canWrite: boolean }>(() =>
   import("@/components/admin/system/TerenaWorldPanel").then((m) => m.TerenaWorldPanel)
 );
+const TerenaPortraitPanel = lazy<{ canWrite: boolean }>(() =>
+  import("@/components/admin/system/TerenaPortraitPanel").then((m) => m.TerenaPortraitPanel)
+);
 const FinancialLedgerAdminPanel = lazy(() =>
   import("@/components/admin/economy/FinancialLedgerAdminPanel").then(
     (m) => m.FinancialLedgerAdminPanel
@@ -144,6 +147,7 @@ const SHARED_IDS = new Set([
   "grants",
   "position-editor",
   "terena-world",
+  "terena-portraits",
 ]);
 
 function SharedTool({ id, role }: { id: string; role: StaffRole }) {
@@ -166,6 +170,8 @@ function SharedTool({ id, role }: { id: string; role: StaffRole }) {
       return <PositionMapView />;
     case "terena-world":
       return <TerenaWorldPanel canWrite={role === "admin"} />;
+    case "terena-portraits":
+      return <TerenaPortraitPanel canWrite={role === "admin"} />;
     default:
       return null;
   }

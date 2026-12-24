@@ -68,6 +68,7 @@ export type AdminLogAction =
   | "admin_revoked"
   | "terena_reset_backup_created"
   | "terena_native_reset"
+  | "terena_portrait_manage"
   | "moderator_assigned"
   | "junior_dev_assigned"
   | "junior_dev_removed"

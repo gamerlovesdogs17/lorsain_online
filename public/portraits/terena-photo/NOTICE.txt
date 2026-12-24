@@ -1,11 +1,263 @@
-Terena photographic portrait pool: 8 generated fictional pilot portraits (TER-P-0001 to TER-P-0008).
+Terena photographic portraits: notice and attribution
 
-These are synthetic fictional people made with the Freebuff generate_image tool.
-They are not photographs of real people, do not depict or intend to resemble any
-real politician or celebrity, and have no subject release because no real
-subject exists. The catalogue records them with provenance
-"generated-fictional" and licence "generated-fictional-work".
+The photographs show real politicians and public officials as illustrative likenesses for fictional Terena characters. The people pictured do not hold Terena office, do not endorse any Terena policy or candidate and are not associated with the game. Licence and attribution details are recorded for each portrait and at /portraits/terena-photo/NOTICE.txt.
 
-Files are 480 x 600 WebP, sourced from the 2026-12-24 pilot batch. See
-docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md for the catalogue rules, the
-licensed-photo provenance path and the process to add a larger batch.
+Every photograph below was downloaded from Wikimedia Commons after its file page reported a reusable licence and no usage restrictions. Photos are cropped, resized to 480 x 600 and converted to WebP for this project.
+
+id | subject | attribution | licence | source
+TER-P-0001 | Ami Bera | Ike Hayman, House Creative Services / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Ami_Bera_117th_Congress.jpeg
+TER-P-0002 | Andy Kim | U.S. Senate Photographic Studio / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Sen_Andy_Kim_118th_Congress.jpg
+TER-P-0003 | Adolf Stark | ScMuc / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Mitpiuwiko_220.jpg
+TER-P-0004 | Alois Stöger | SPÖ Presse und Kommunikation / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Gesundheitsminister_Alois_St%C3%B6ger_(3074205754).jpg
+TER-P-0005 | Anton Heinzl | SPÖ Presse und Kommunikation / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Anton_Heinzl_(14316502019).jpg
+TER-P-0006 | Bernd Schönegger | Enlarge / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Schoenegger-bernd_2008.jpg
+TER-P-0007 | Christoph Matznetter | SPÖ Presse und Kommunikation / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Dr._Christoph_Matznetter_(14503101525).jpg
+TER-P-0008 | Friedrich Verzetnitsch | SPÖ Presse und Kommunikation / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:2011_Fritz_Verzetnitsch_(5884776780)_(cropped).jpg
+TER-P-0009 | Herbert Scheibner | Pressemappe / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Herbert_Scheibner_(2006).jpg
+TER-P-0010 | Kaspanaze Simma | Bella.la / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Kaspanaze_Simma.JPG
+TER-P-0011 | Wendelin Weingartner | Presidential Press and Information Office / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Vladimir_Putin_in_Austria_8-11_February_2001-14.jpg
+TER-P-0012 | Bobby Rush | Franmarie Metzler; U.S. House Office of Photography / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Bobby_Rush_official_portrait.jpg
+TER-P-0014 | Antônia Lúcia | Pablo Valadares/Câmara dos Deputados / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Depantonialucia2.jpg
+TER-P-0015 | Antônio Britto | Senado Federal / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:CAS_-_Comiss%C3%A3o_de_Assuntos_Sociais_(25017053343)_(cropped).jpg
+TER-P-0016 | Antônio Carlos Biscaia | Antônio Cruz/Abr / CC BY 3.0 br / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Biscaia.jpg
+TER-P-0018 | Benedita da Silva | Bruno Spada/Câmara dos Deputados / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Benedita_da_Silva,_November_2024_(cropped).jpg
+TER-P-0019 | Cidinha Campos | Unknown author Unknown author / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Cidinha_Campos_on_television.jpg
+TER-P-0020 | Denise Frossard | Wilton Junior/Estadão / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Denise-frossard.jpg
+TER-P-0021 | Emídio Pereira de Souza | ClaudioMottaJr / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Emidio.jpg
+TER-P-0022 | Esther Pillar Grossi | Felipe.bmf / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Esther_Pillar_Grossi.jpg
+TER-P-0024 | Hilton Coelho | Ixocactus / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Hilton_Coelho_na_UESC.png
+TER-P-0025 | Ideli Salvatti | Antonio Cruz/ABr / CC BY 3.0 br / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Ideli_com_Medalha_da_Ordem_do_M%C3%A9rito_Naval.jpg
+TER-P-0026 | Inácio Arruda | Antônio Cruz/ABr / CC BY 3.0 br / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Inacio_arruda.jpg
+TER-P-0027 | Jefferson Peres | Fabio Rodrigues Pozzebom/ABr / CC BY 3.0 br / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Jefferson_P%C3%A9res_-_2007.jpg
+TER-P-0029 | Mário Juruna | Acervo da Câmara dos Deputados / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Mario_Juruna_na_C%C3%A2mara.jpg
+TER-P-0030 | Maurício José Corrêa | Wilson Dias / CC BY 3.0 br / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Mauricio_Correa_2003.jpg
+TER-P-0031 | Ruy Pauletti | Laycer Tomaz / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Ruy_Pauletti_em_dezembro_de_2009.jpg
+TER-P-0032 | Audrey Eu | WiNG / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Audrey_Eu_Yuet_Mee_2010.jpg
+TER-P-0034 | Chen Jingkai | 《人民画报》 / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:1964-09_1964%E5%B9%B4_%E9%99%88%E9%95%9C%E5%BC%80%E6%89%93%E7%A0%B4%E4%B8%96%E7%95%8C%E7%BA%AA%E5%BD%95.jpg
+TER-P-0035 | Cheng Kar Foo Andrew | Chong Fat / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:HK_ChengKarFoo.JPG
+TER-P-0036 | Cheung Hok-ming | ZH Moddlyg Talk + / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Cheung_Hok_Ming.jpg
+TER-P-0037 | Christine Loh | Wrightbus / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Christine_Loh_CWMC_2006.jpg
+TER-P-0038 | Dennis Kwok | Iris Tong / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Dennis_Kwok.jpg
+TER-P-0039 | Hao Jianxiu | Unknown author Unknown author / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Hao_Jianxiu.jpg
+TER-P-0042 | Maria Tam | WiNG / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Maria_Tam_Wai-Chu_2010.jpg
+TER-P-0043 | Ronald Arculli | Will629 / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Ronald_Arculli_20230430.jpg
+TER-P-0044 | Wei Fengying | 《人民画报》 / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:1967-02_1967%E5%B9%B4%E5%B0%89%E5%87%A4%E8%8B%B1.jpg
+TER-P-0045 | Beate Merk | Ralf Roletschek ( talk ) - Infos über Fahrräder auf fahrradmonteur.de / CC BY-SA 3.0 de / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Beate_Merk_2012_-_RalfR.jpg
+TER-P-0046 | Georg Rosenbauer | Mef.ellingen / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Georg_Rosenbauer.jpg
+TER-P-0047 | Jerzy Montag | Björn Láczay from Moosburg, Germany / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Jerzy_Montag_green_party2.jpg
+TER-P-0048 | Ludwig Stiegler | 19Wilhelm18 / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Ludwig-Stiegler.jpg
+TER-P-0049 | Concha Gutiérrez | Montserrat Boix / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Concha_Gutierrez_(cropped).jpg
+TER-P-0050 | Francisco Javier López Marcano | Gobierno de Cantabria / CC BY 3.0 es / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Francisco_Javier_L%C3%B3pez_Marcano_2021_(cropped).jpg
+TER-P-0051 | Francisco Oliva García | Estudio Fotográfico Arenas (Málaga, España, ca.1916-ca.1994) / CC0 / Wikimedia Commons | CC0-1.0 | https://commons.wikimedia.org/wiki/File:AF0807_19790300_AR_2221_5418L406.jpg
+TER-P-0052 | Glòria Marcos i Martí | Coentor / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:G._Marcos_2011.JPG
+TER-P-0053 | Isaura Navarro | Llapissera / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Isaura_Navarro.jpg
+TER-P-0054 | Javier Rupérez | bradleypjohnson / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Javier_Rup%C3%A9rez_2010_(cropped).jpg
+TER-P-0055 | José Luis Lizundia | Xeskisabel, Euskaldunaa / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Euskaltzaindia_Arantzazu_JosebaIntxausti.jpg
+TER-P-0056 | Juan Oliver Chirivella | Ayuntamiento de Paiporta / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Juanoliverchirivella.jpg
+TER-P-0057 | Laura Seara | Fundación Internacional Baltasar Garzón (youtube) / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Laura_Seara_2014_(cropped).jpg
+TER-P-0059 | Manuel Francisco Alcaraz Ramos | Conselleria Transparència / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Manuel_Alcaraz.jpg
+TER-P-0060 | María Antonia Martínez | Unknown author Unknown author / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Mar%C3%ADa_Antonia_Mart%C3%ADnez.jpg
+TER-P-0061 | Pablo González Mariñas | Unknown author Unknown author / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Pablo-gonzalez-marinas-7-c5c6021.jpg
+TER-P-0062 | Pilar García Negro | User:Iago Pillado / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Pilar_Garc%C3%ADa_Negro.JPG
+TER-P-0064 | Soledad Cabezón Ruiz | psoe extremadura / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Soledad_Cabez%C3%B3n,_Secretaria_de_Igualdad_Federal,_atiende_a_los_medios_de_comunicaci%C3%B3n_a_su_llegada_a_M%C3%A9rida_(4732907988)_(cropped).jpg
+TER-P-0067 | Arto Pirttilahti | FinnishGovernment / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Arto_Pirttilahti_2020.jpg
+TER-P-0068 | Eero Paloheimo | Soppakanuuna / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Eero_Paloheimo.jpg
+TER-P-0069 | Esko-Juhani Tennilä | Ville Oksanen / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Esko-Juhani_Tennil%C3%A4_kiihtyneen%C3%A4_eduskunnassa_2009.jpg
+TER-P-0070 | Gustav Björkstrand | NordForsk / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Gustav_Bj%C3%B6rkstrand,_Oslo_08.10.2015.jpg
+TER-P-0071 | Ilkka Kantola | Johannes Jansson / CC BY 2.5 dk / Wikimedia Commons | CC-BY-2.5 | https://commons.wikimedia.org/wiki/File:Ilkka_Kantola.jpg
+TER-P-0072 | Irina Krohn | Sakari Kiuru / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Irina_Kaarina_Krohn_-_Finnish_Heritage_Agency_(1147740).jpg
+TER-P-0074 | Jyrki Kasvi | Sanna Pudas / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Jyrki_J.J._Kasvi,_at_the_Hugo_Award_Ceremony,_at_Worldcon_75_in_Helsinki_2017_(cropped).jpg
+TER-P-0077 | Pekka Tarjanne | Kuvasiskot / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:PekkaTarjanne1970.jpg
+TER-P-0078 | Petri Salo | Soppakanuuna / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Petri_Salo_2.jpg
+TER-P-0079 | Pirita Näkkäläjärvi | Laurian Ghinițoiu / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Pirita_N%C3%A4kk%C3%A4l%C3%A4j%C3%A4rvi_in_2023.jpeg
+TER-P-0080 | Sirpa Asko-Seljavaara | Jan Leineberg / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Asko-Seljavaara.JPG
+TER-P-0081 | Ulf Sundqvist | Soppakanuuna / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Ulf_Sundqvist.jpg
+TER-P-0082 | Urpo Leppänen | Pertti Toukkari / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Urpo_lep_1984.jpg
+TER-P-0083 | Vesa-Matti Saarakkala | Matias Turkkila / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Vesa-Matti_Saarakkala.jpg
+TER-P-0086 | Clotilde Valter | Ministère des Affaires étrangères et du Développement international / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Clotilde_Valter_2015_Tour_de_France_(2).jpg
+TER-P-0087 | Daniel Goldberg | No machine-readable author provided. Chris93 assumed (based on copyright claims). / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:DG_EHPAD_070206.jpg
+TER-P-0088 | Françoise Dumas | G.Garitan / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Fran%C3%A7oise_Dumas_AN_16806.jpg
+TER-P-0090 | Karine Berger | Besoin de Gauche / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Karine_Berger_2011.jpg
+TER-P-0091 | Laurence Dumont | LeCardinal / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:DeputeXIVeLegVeRep-Laurence_Dumont2.jpg
+TER-P-0092 | Marie-Jo Zimmermann | Garnivirgile / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Marie_Jo_Zimmermann.jpg
+TER-P-0093 | Pierre Schapira | Rama / CC BY-SA 2.0 fr / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Pierre_Schapira-IMG_3955.jpg
+TER-P-0094 | Xavier Breton | Xavier Breton / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Xavier_Breton_%C3%A0_La_Manif_pour_tous_en_2013.jpg
+TER-P-0095 | Glenn Youngkin | Glenn Youngkin / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Youngkin_Governor_Portrait.jpg
+TER-P-0096 | Apostolos Katsifaras | Αλέξης Τσίπρας Πρωθυπουργός της Ελλάδας from Greece / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Katsifaras_2011.jpg
+TER-P-0097 | Evangelos Basiakos | Thanasisbassiakos, son of evangelos basiakos / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Evangelos_Basiakos_(Maximos_Mansion).jpg
+TER-P-0101 | Nikos Sifounakis | Vasileios Filis / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:%CE%A3%CF%85%CE%BD%CE%B5%CE%B4%CF%81%CE%AF%CE%B1%CF%83%CE%B7_%CF%84%CE%BF%CF%85_%CE%A5%CF%80%CE%BF%CF%85%CF%81%CE%B3%CE%B9%CE%BA%CE%BF%CF%8D_%CE%A3%CF%85%CE%BC%CE%B2%CE%BF%CF%85%CE%BB%CE%AF%CE%BF%CF%85_08.11.2011.jpg
+TER-P-0102 | Rania Antonopoulos | ModernMoneyNetwork / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Rania_Antonopoulos_2013_cropped.jpg
+TER-P-0103 | Sia Anagnostopoulou | Υπουργείο Εξωτερικών / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Sia_Anagnostopoulou.jpg
+TER-P-0104 | Thanos Moraitis | Wolfymoza / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Thanos_Moraitis.jpg
+TER-P-0105 | Vasilikí Katrivánou | DTRocks / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Vassiliki_Katrivanou_at_Amygdaleza.jpg
+TER-P-0106 | Vasilis Ypsilantis | Vassilios NIkolaos Ypsilantis / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Vassilis_Ypsilantis.jpg
+TER-P-0107 | Zoe Rapti | www.moh.gov.gr / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Zoi_Rapti.jpg
+TER-P-0108 | Grace Meng | U.S. House of Representatives / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Grace_Meng_Official_Congressional_Photo.jpg
+TER-P-0109 | Akira Gunji | 在モンゴル日本国大使館 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Akira_Gunji_201810.jpg
+TER-P-0110 | Akira Koike | 蒼空かな / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%B1%A0%E6%99%83_(3x4).jpg
+TER-P-0112 | Anja Hajduk | GrueneLVHH / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Anja_Hajduk_(2017).png
+TER-P-0113 | Annegret Kramp-Karrenbauer | 9EkieraM1 / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:AV0A3388_Dr._Frauke_Gerlach,_Armin_Laschet_Annegret_Kramp-Karrenbauer_(Hintergrund_retuschiert).jpg
+TER-P-0114 | Arne Carlson | Jonathunder / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:ArneCarlson.jpg
+TER-P-0115 | Asa Hutchinson | Gage Skidmore / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Asa_Hutchinson_by_Gage_Skidmore.jpg
+TER-P-0116 | Audrey Gibson | The Florida Senate / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Senator_Audrey_Gibson.jpg
+TER-P-0117 | Barbara Roberts | Oregon State University / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Barbara_Roberts_(8100211362).jpg
+TER-P-0118 | Bill Ferguson | Marylandstater / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Bill_Ferguson_(2011).jpg
+TER-P-0119 | Brad Little | Phil White/Office of the Governor of Idaho . / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Brad_Little_official_photo.jpg
+TER-P-0120 | Bruce Tarr | Office of the Governor of Massachusetts. Modified by Designate. / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Bruce_Tarr_2010.jpg
+TER-P-0121 | Buddy Roemer | Gage Skidmore / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Buddy_Roemer_by_Gage_Skidmore_2.jpg
+TER-P-0122 | Cathy Giessel | Cathy Giessel / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Cathy_Giessel_-_Alaska_State_Senate_Photo_(1).jpg
+TER-P-0123 | Claire Sugden | Northern Ireland Assembly / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Clare_Sugden,_MLA_2024.jpg
+TER-P-0124 | Daniela Kluckert | Fotografin: Inga Haar / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Kluckert_Daniela-2-30x20_(cropped).jpg
+TER-P-0125 | David McBride | DESenateDems / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:McBride_David_2016.jpg
+TER-P-0126 | David Mellor | Chris Golds / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:David-2023.jpg
+TER-P-0127 | David Trimble | Chris McAndrew / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Official_portrait_of_Lord_Trimble_(3x4_cropped).jpg
+TER-P-0128 | David Walters | Oklahoma Legislative Service Bureau / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:David_Walters.jpg
+TER-P-0129 | Dean Kirby | Airman 1st Class Dawson Carter / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Dean_Kirby.png
+TER-P-0130 | Dennis Skinner | Robin Hood / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Dennis_Skinner_MP_Parliament.jpg
+TER-P-0131 | Evan Bayh | United States Senate / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:SenatorBayh_(1).jpg
+TER-P-0132 | Genki Sudo | Sirousagi2385 / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:G_sudo.jpg
+TER-P-0133 | George Mickelson | U.S. Department of Defense / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:George_S._Mickelson.jpeg
+TER-P-0134 | Gerd Gies | CDU / CC BY-SA 3.0 de / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:KAS-Gies,_Gerd-Bild-15355-1.jpg
+TER-P-0135 | Gerry Adams | Sinn Féin / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Gerry_Adams_at_the_Fringe_Event_on_Citizens%27_Assembly_on_Irish_Unity_(cropped).jpg
+TER-P-0136 | Gina Raimondo | United States Department of Commerce / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Gina_Raimondo_(cropped_2).jpg
+TER-P-0137 | Heike Hänsel | Fraktion DIE LINKE. im Bundestag / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:180613_Nein_zur_Nato_(27909348927).jpg
+TER-P-0138 | Henry McMaster | Staff Sgt. Jerry Boffen, U.S. Army National Guard / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:SC_Governor_Henry_McMaster_2019_(cropped).jpg
+TER-P-0139 | Hideaki Omura | 内閣府男女共同参画局 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Hideaki_%C5%8Cmura_20180607.jpg
+TER-P-0141 | James Florio | The Environmental Protection Agency / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Jamesflorio.jpg
+TER-P-0142 | Jeff Yarbro | Sean Braisted / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Jeff_Yarbro.jpg
+TER-P-0143 | Jenny Randerson | Roger Harris / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Official_portrait_of_Baroness_Randerson_crop_2,_2023.jpg
+TER-P-0144 | Jim Justice | United States Senate / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Jim_Justice,_2025.jpg
+TER-P-0145 | Jim Martin | TSGT HANS H. DEFFNER / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:James_G._Martin_at_Johnson_AFB,_Dec_29,_1988.JPEG
+TER-P-0148 | John Hemming | johnhemming / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:John_Hemming_Parliament.jpg
+TER-P-0149 | Judd Gregg | Frank Fey, United States Senate Photographer / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Greggofficial2009.jpg
+TER-P-0150 | Karen Fann | Gage Skidmore / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Karen_Fann_by_Gage_Skidmore.jpg
+TER-P-0151 | Katrin Budde | photothek.net / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Katrin_Budde_(2021).jpg
+TER-P-0153 | Keigo Ouchi | 外務省大臣官房儀典官室 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Keigo_Ouchi_19920407.jpg
+TER-P-0154 | Kenji Katsube | JA1812 / CC0 / Wikimedia Commons | CC0-1.0 | https://commons.wikimedia.org/wiki/File:%E5%8B%9D%E9%83%A8%E8%B3%A2%E5%BF%97%E3%81%95%E3%82%93.jpg
+TER-P-0156 | Kevin Stitt | The White House from Washington, DC / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Kevin_Stitt_2020.jpg
+TER-P-0157 | Kiyoshi Ueda | 国土交通省関東地方整備局 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Kiyoshi_Ueda.jpg
+TER-P-0160 | Liu Guozhong | China News Service / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Chinese_Vice_Premier_Liu_Guozhong.jpg
+TER-P-0161 | Luise Amtsberg | Bündnis 90/Die Grünen Bundestagsfraktion / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Luise_Amtsberg_MdB_(cropped).jpg
+TER-P-0162 | Manuel Höferlin | Christian Kuhlmann / 5gaenge.de / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Manuel_H%C3%B6ferlin_Harxheim_(Bild_Christian_Kuhlmann_-_CC-BY).jpg
+TER-P-0163 | Marcus Weinberg | Markus Hammes / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Marcus_Weinberg_im_Bundestag_cMH0077_Fotograf_Markus_Hammes.jpg
+TER-P-0164 | Mark Gordon | Staff Sgt. Cesar Rivas / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Wyoming_Governor_Mark_Gordon_expands_partnership_with_Tunisia_to_enhance_agriculture_and_civil_protection_(4)_(cropped).jpg
+TER-P-0165 | Martin Reichardt | Daniel Schneider / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Martin_Reichardt.jpg
+TER-P-0166 | Marvin Rees | UKinUSA from Washington, D.C., USA / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Marvin_Rees_-_2023_(52717617130)_(cropped).jpg
+TER-P-0167 | Masahito Ozawa | 小沢まさひと / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%B2%A2%E9%9B%85%E4%BB%81%E3%81%AE%E8%82%96%E5%83%8F.png
+TER-P-0168 | Masaji Matsuyama | 内閣官房内閣広報室 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:20250513_Matsuyama_masaji_houkoku.jpg
+TER-P-0170 | Masayoshi Hamada | 首相官邸 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Masayoshi_Hamada_2015.jpg
+TER-P-0171 | Matthew Pouliot | Hmpouliot / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Matthew_Pouliot.jpg
+TER-P-0172 | Michelle Gildernew | Sinn Féin / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Michelle_Gildernew_Dec_2014.jpg
+TER-P-0173 | Mike Sullivan | Wyoming State Archives / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:WY_Governor_Mike_Sullivan_WSA_OH-2104.jpg
+TER-P-0174 | Mikishi Daimon | Senado Federal from Brasilia, Brazil / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Mikishi_Daimon_2020_(cropped).jpeg
+TER-P-0175 | Mitsuru Sakurai | 内閣官房内閣広報室 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Official_portrait_of_Mitsuru_Sakurai_2012.png
+TER-P-0176 | Morgan McGarvey | Colinlauderdale / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:McGarvey_Headshot_2.jpg
+TER-P-0177 | Ned McWherter | Public domain Public domain false false This work has been released into the public domain by its author, The State of Tennessee . This applies worldwide. In some countries this may not be legally possible; if so: The State of Tennessee grants anyone the right to use this work for any purpose , without any conditions, unless such conditions are required by law. Public domain Public domain false false / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Ned_McWherter_Tennessee_Governor_1987-1995.jpg
+TER-P-0178 | Nichola Mallon | Brian O'Neill / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Nichola_Mallon_-_SDLP_Lord_Mayor_of_Belfast.jpg
+TER-P-0179 | Noriko Ishigaki | HarD MaNas / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Noriko_Ishigaki_(cropped).jpg
+TER-P-0180 | Norman Bangerter | Jenkins-Soffe Funeral Homes & Cremation Center, South Jordan, Utah. Republished as part of the non-copyrighted printed program for Bangerter's funeral in 2015. / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Norman_Bangerter_(Utah_governor).png
+TER-P-0181 | Pete Ricketts | United States Congress / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Sen._Pete_Ricketts_official_portrait,_118th_Congress.jpg
+TER-P-0182 | Pete Wilson | California State Archives / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Pete_Wilson_official_portrait,_1991_(cropped).jpg
+TER-P-0183 | Rich Wardner | Upper Great Plains Transportation Institute North Dakota State University / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:ND_State_Senator_Rich_Wardner_and_his_wife,_Kayleen_(cropped).jpg
+TER-P-0184 | Ron Kouchi | ThinkTech Hawaii / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Ron_Kouchi.jpg
+TER-P-0186 | Roy Hattersley | Roy_Hattersley_2012.jpg : Duncan Smith derivative work: Hic et nunc / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Roy_Hattersley_2012_cropped_3.jpg
+TER-P-0187 | Rudolf Scharping | Nicola / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:2017_UEC_Track_Elite_European_Championships_104_(bearb_Sp).jpg
+TER-P-0190 | Satoshi Inoue | Noukei314 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Satoshi_Inous_2025-01-05(2).jpg
+TER-P-0192 | Satoshi Umemura | Ogiyoshisan / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Satoshi_Umemura_IMG_5913_20130714.JPG
+TER-P-0193 | Shannon Grove | California State Senate / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Shannon_Grove,_2019_(cropped).jpg
+TER-P-0194 | Shin'ichi Yokoyama | Cabinet Public Relations Office of the Cabinet Secretariat / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Shinichi_Yokoyama,_State_Minister_of_Finance.jpg
+TER-P-0195 | Stuart Adams | Kirstenfrankly / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Adams_(cropped).JPG
+TER-P-0198 | Takashi Tachibana | Noukei314 / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Takashi_Tachibana_2024-7-6_(3x4_cropped).jpg
+TER-P-0200 | Tetsuro Fukuyama | Yajuine / CC0 / Wikimedia Commons | CC0-1.0 | https://commons.wikimedia.org/wiki/File:%E7%A6%8F%E5%B1%B1%E5%93%B2%E9%83%8E%EF%BC%88R7.7.5%EF%BC%89.jpg
+TER-P-0201 | Tim Knopp | Sgt. April Davis / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Tim_Knopp.jpg
+TER-P-0202 | Tom Kean Jr. | Office of Congressman Tom Kean / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Rep._Tom_Kean_official_photo,_118th_Congress_(cropped).jpg
+TER-P-0203 | Tom Wolf | Governor Tom Wolf from Harrisburg, PA / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Governor_Tom_Wolf_Portrait_2022_(cropped).jpg
+TER-P-0204 | Tommy Norment | Beeraeka / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:124A5444_(cropped).jpg
+TER-P-0205 | Winston Churchill | Original: Greg78uk Derivative work: Off2riorob ( talk ) / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Winston_Spencer-Churchill_(1997).jpg
+TER-P-0207 | Yin Li | Emiliano García-Page Sánchez from Toledo, España / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:%E5%B0%B9%E5%8A%9B_Yin_Li_2019.jpg
+TER-P-0208 | Yukiko Kada | 国土交通省 近畿地方整備局 琵琶湖河川事務所 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Yukiko_Kada_20230312_(cropped).jpg
+TER-P-0210 | Zell Miller | United States Senate / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Zell_B_Miller.jpg
+TER-P-0213 | Averil Power | Ramanda_Palace_Hotel,_Manama,_Bahrain_Pictured_was_Senator_Averil_Power.jpg : Conor McCabe derivative work: Crisco 1492 / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Averil_Power_2.jpg
+TER-P-0218 | Ciara Conway | Labour Youth / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Ciara_Conway_2014.jpg
+TER-P-0219 | Ciarán Cannon | Etienne Ansotte / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Ciar%C3%A1n_Cannon_April_2018_(cropped).jpg
+TER-P-0220 | Darragh O'Brien | Houses of the Oireachtas / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Darragh_O%27Brien.jpg
+TER-P-0221 | James Reilly | Department of Health / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:James_Reilly_April_2014.jpg
+TER-P-0222 | Jim McDaid | Sleepyhead2 / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Jim_McDaid_2011_cropped.jpg
+TER-P-0224 | Tom Kitt | World Affairs Council of Philadelphia / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Tom_Kitt_2012.jpg
+TER-P-0225 | Ada Spadoni Urbani | Charlie27it / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Premio_Caravella_Tricolore_2025_a_Ada_Spadoni_Urbani.jpg
+TER-P-0229 | Bruno Hosp | Südtiroler Schützenbund / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:2007_Bruno_Hosp.jpg
+TER-P-0231 | Dieter Steger | Senate of the Republic / CC BY 3.0 it / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Dieter_Steger_datisenato_2018.jpg
+TER-P-0234 | Giampiero Catone | Sannita / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Giampiero_Catone.jpg
+TER-P-0236 | Martha Stocker | László Horváth / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Martha_Stocker.jpg
+TER-P-0237 | Roberto Scarpinato | Senato italiano / CC BY 3.0 it / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Roberto_Scarpinato_XIX.jpg
+TER-P-0239 | Jeff Merkley | United States Senate / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Jeff_Merkley,_115th_official_photo.jpg
+TER-P-0240 | John Cornyn | United States Senate Photography Office / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:John_Cornyn.jpg
+TER-P-0251 | Seishiro Etō | ROBERT D. WARD, CIV / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Seishir%C5%8D_Et%C5%8D.jpg
+TER-P-0255 | Yoshitada Konoike | Ogiyoshisan / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Yoshitada_Konoike_IMG_5812_20130714.JPG
+TER-P-0257 | Yukihisa Fujita | 藤田幸久 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:FujitaYukihisa%E5%85%AC%E5%BC%8F.jpg
+TER-P-0258 | Katie Porter | U.S. House of Representatives / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Katie_Porter_Official_Portrait_(slight_crop).jpg
+TER-P-0259 | Larry Hogan | Maryland GovPics / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Larry_Hogan_(2021)_(cropped).jpg
+TER-P-0260 | Lisa Murkowski | United States Senate Photo Office / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Lisa_Murkowski_official_photo.jpg
+TER-P-0261 | Maggie Hassan | Official Senate Photographer, U.S. Senate Photographic Studio-Renee Bouchard / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Maggie_Hassan,_official_portrait,_115th_Congress.jpg
+TER-P-0262 | Michelle Lujan Grisham | U.S. Department of the Interior / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Michelle_Lujan_Grisham_2026.jpg
+TER-P-0263 | Neil Kinnock | Raymond Reuter, © European Communities, 1995 / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Official_portrait_of_Neil_Kinnock,_Member_of_the_EC_(cropped).jpg
+TER-P-0264 | Abike Dabiri | TrumpetTV / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Abike_Dabiri-Erewa_-crop.jpg
+TER-P-0265 | Adefemi Kila | Akinola kila / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Senator_adefemi_kila.jpg
+TER-P-0266 | Ahmed Idris Wase | Ibrahimtijjaniibrahim / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Headshot-photograph-ahmed-idris-wase.jpg
+TER-P-0268 | Aisha Jummai | Kabusa16 / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Runcie_C.W._Chidebe,_Executive_Director,_Project_PINK_BLUE_with_Sen._Aisha_J._Alhassan,_Minister_of_Women_Affairs_%26_Social_Dev.;_Dr._Ramatu_Hassan,_Rep._Minister_of_Health,_Chidinma_Ekile,_Toke_Makinwa,_Annie_Idibia_at_World_Cancer_Day.jpg
+TER-P-0269 | Aishatu Dahiru Ahmed | Plus TV Africa / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Aishatu_Binani.png
+TER-P-0270 | Annie Okonkwo | Prince Donatus Okonkwo / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Prince_Don_Okonkwo.jpg
+TER-P-0272 | Ganiyu Solomon | Adewale Ojeleye / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Ganiyu_Solomon.jpg
+TER-P-0273 | Ike Ekweremadu | Sophisy / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Huriwa2gk-is-565.png
+TER-P-0274 | Ireti Kingibe | VOA / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Ireti_Kingibe_2023.jpg
+TER-P-0275 | Lawali Shuaibu | Unknown author Unknown author / CC0 / Wikimedia Commons | CC0-1.0 | https://commons.wikimedia.org/wiki/File:Lawal_Shuaibu.png
+TER-P-0276 | Martin Agbaso | Ccsonyewuotu / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Martin_agbaso.jpg
+TER-P-0277 | Mohammed Ali Ndume | Kwaro1 / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Muhammad8.jpg
+TER-P-0278 | Obinna Chidoka | Ogbenifolusho / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Hon._Obinna_Chidoka.jpg
+TER-P-0279 | Olufemi Lanlehin | DL83 / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Senator_Olufemi_Lanlehin.jpg
+TER-P-0280 | Sunday Karimi | Filterdame / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Senator_Sunday_Karimi_on_the_floor_of_the_Nigerian_Senate.jpg
+TER-P-0281 | Usman Bayero Nafada | AB-Babayo / CC0 / Wikimedia Commons | CC0-1.0 | https://commons.wikimedia.org/wiki/File:Usman_Bayero_Nafada.jpg
+TER-P-0282 | Nydia Velázquez | US House Office of Photography / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Nydia_Vel%C3%A1zquez_official_portrait.jpg
+TER-P-0283 | Peter Mandelson | Foreign, Commonwealth & Development Office / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Peter_Mandelson_in_2025_(cropped).jpg
+TER-P-0284 | Pramila Jayapal | Nate Gowdy Photography / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Pramila_Jayapal,_official_portrait,_116th_Congress.jpg
+TER-P-0285 | Raúl Grijalva | US Congress / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Raul_Grijalva_Official_Portrait,_2014.jpg
+TER-P-0288 | Alexey Alexandrov | Совет Федерации / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B9_%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%87.jpg
+TER-P-0290 | Dmitry Ananyev | Пресс-служба Совета Федерации Федерального Собрания РФ / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Dmitry_Ananyev.jpg
+TER-P-0291 | Dmitry Azarov | The Council of the Federation of the Federal Assembly of the Russian Federation / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Dmitry_Azarov,_23_May_2017_(cropped).jpg
+TER-P-0293 | Lyubov Glebova | Пресс-служба Совета Федерации Федерального Собрания РФ / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Lyubov_Glebova.jpg
+TER-P-0296 | Robert Nigmatulin | Dyor / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Robert_Nigmatulin.jpg
+TER-P-0298 | Valentin Ivanov | Melexin / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2_%D0%92%D0%B0%D0%BB%D0%B5%D0%BD%D1%82%D0%B8%D0%BD_%D0%91%D0%BE%D1%80%D0%B8%D1%81%D0%BE%D0%B2%D0%B8%D1%87.jpg
+TER-P-0299 | Viktor Balakin | Пресс-служба Администрации города Ижевска / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%BA%D1%82%D0%BE%D1%80_%D0%91%D0%B0%D0%BB%D0%B0%D0%BA%D0%B8%D0%BD.jpg
+TER-P-0300 | Viktor Kondrashin | Совет Федерации / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Viktor_Kondrashin.jpg
+TER-P-0303 | Ali Esbati | Gabriel Liljevall / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Ali_Esbati_2.jpg
+TER-P-0304 | Anita Brodén | Johannes Jansson / CC BY 2.5 dk / Wikimedia Commons | CC-BY-2.5 | https://commons.wikimedia.org/wiki/File:Anita_Broden,_parlamentariker_fran_Sverige,_talar_vid_BSPC_20_i_Helsingfor.jpg
+TER-P-0305 | Anita Johansson | Mikael Risedal / CC BY 2.5 dk / Wikimedia Commons | CC-BY-2.5 | https://commons.wikimedia.org/wiki/File:Anita_Johansson,_viceordforande_Sveriges_delegation_(Bilden_ar_tagen_vid_Nordiska_radets_session_i_Oslo,_2003).jpg
+TER-P-0306 | Ann-Christin Ahlberg | Andreas Ericsson / Socialdemokratiska arbetarepartiet / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Ann-Christin_Ahlberg.jpg
+TER-P-0307 | Anti Avsan | Esquilo / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Anti_Avsan.jpg
+TER-P-0308 | Axel Darvik | Frihamnsdagarna / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Frihamnsdagarna_2022_Foto_Tommy_Winterski%C3%B6ld_Vestlie_(52361937939)_(cropped).jpg
+TER-P-0310 | Bo Bernhardsson | Bengt Oberger / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Bo_Bernhardsson_01.JPG
+TER-P-0311 | Carina Adolfsson Elgestam | Bengt Oberger / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Carina_Adolfsson_Elgestam.JPG
+TER-P-0312 | Caroline Helmersson Olsson | Andreas Ericsson / Socialdemokratiska arbetarepartiet / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Caroline_Helmersson_Olsson.jpg
+TER-P-0313 | Christer Nylander | Jan Ainali / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Christer_Nylander_03.jpg
+TER-P-0314 | Hans Linde | Daniel Ivarsson / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Hans_Linde_in_Stockholm_Pride_parade_2018.jpg
+TER-P-0315 | Hillevi Larsson | Esquilo / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Hillevi_Larsson.jpg
+TER-P-0316 | Kenneth G. Forslund | Plikten / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Kenneth_G_Forslund_.jpg
+TER-P-0317 | Krister Örnfjäder | Asamblea Nacional del Ecuador / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Segunda_reuni%C3%B3n_del_Comite_Ejecutivo_de_la_UIP_(8578917740).jpg
+TER-P-0318 | Lars Mejern Larsson | Andreas Ericsson / Socialdemokratiska arbetarepartiet / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Lars_Mejern_Larsson.jpg
+TER-P-0319 | Marianne Berg | Gabriel Liljevall / CC BY 3.0 / Wikimedia Commons | CC-BY-3.0 | https://commons.wikimedia.org/wiki/File:Marianne_Berg_2.jpg
+TER-P-0320 | Marie Nordén | Bengt Oberger / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Marie_Norden_01.JPG
+TER-P-0321 | Peter Althin | xm7 / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:P_Althin.jpg
+TER-P-0322 | Peter Jeppsson | Esquilo / CC BY-SA 3.0 / Wikimedia Commons | CC-BY-SA-3.0 | https://commons.wikimedia.org/wiki/File:Peter_Jeppsson_(cropped).jpg
+TER-P-0323 | Pia Nilsson | Andreas Ericsson / Socialdemokratiska arbetarepartiet / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Pia_Nilsson.jpg
+TER-P-0324 | Sylvia Garcia | United States Congress / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Sylvia_Garcia,_official_portrait,_116th_Congress.jpg
+TER-P-0325 | Tammy Baldwin | Senator Tammy Baldwin's Office / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Tammy_Baldwin_Senate_(cropped_2).jpg
+TER-P-0326 | Tony Evers | Tony Evers / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:Tony_Evers_-_2022_(a).jpg
+TER-P-0327 | Ahmet Özal | Yıldız Yazıcıoğlu / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Ahmet_%C3%96zal_in_S%C3%BCleyman_Demirel_Funeral_(cropped).jpg
+TER-P-0328 | Faruk Bal | Sabri76 / CC0 / Wikimedia Commons | CC0-1.0 | https://commons.wikimedia.org/wiki/File:Faruk_Bal.jpg
+TER-P-0330 | İdris Naim Şahin | Güven Özalp (VOA) / Public domain / Wikimedia Commons | public-domain | https://commons.wikimedia.org/wiki/File:Idrisnaim%C5%9Fahin(cropped).jpg
+TER-P-0331 | İlhan Cihaner | Ilyacadiz / CC0 / Wikimedia Commons | CC0-1.0 | https://commons.wikimedia.org/wiki/File:Cihaner-Ilhan.jpg
+TER-P-0334 | Menderes Türel | Onur / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Menderes_T%C3%BCrel_-_A%C3%9CAKS_-_21.12.18a_(cropped).jpg
+TER-P-0336 | Sami Güçlü | Georges Boulougouris / CC BY 4.0 / Wikimedia Commons | CC-BY-4.0 | https://commons.wikimedia.org/wiki/File:Sami_G%C3%BC%C3%A7l%C3%BC_in_2005_(cropped).jpg
+TER-P-0338 | Tekin Bingöl | OSCE Parliamentary Assembly / CC BY-SA 2.0 / Wikimedia Commons | CC-BY-SA-2.0 | https://commons.wikimedia.org/wiki/File:Tekin_Bing%C3%B6l_in_2024_(cropped).jpg
+TER-P-0339 | Wes Moore | Maryland State Government / CC BY-SA 4.0 / Wikimedia Commons | CC-BY-SA-4.0 | https://commons.wikimedia.org/wiki/File:Wes_Moore_Official_Governor_Portrait.jpg
+TER-P-0340 | William Hague | Foreign, Commonwealth & Development Office / CC BY 2.0 / Wikimedia Commons | CC-BY-2.0 | https://commons.wikimedia.org/wiki/File:PSVI_DAY_TWO_523_(52535968176)_(cropped).jpg

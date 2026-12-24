@@ -25,6 +25,7 @@ import {
   assignTerenaPhotographicPortraits,
   bundledTerenaPhotographicCatalogue,
   diagnoseTerenaPortraitCoverage,
+  reconcileTerenaLeadershipPortraits,
   repairTerenaPortraits,
   replaceTerenaPortrait,
 } from "@/lib/countries/ter/portraits/service";
@@ -113,10 +114,10 @@ interface ImportManifestRow {
   creator: string;
   sourceUrl?: string;
   provenance: TerenaPhotographicPortraitEntry["provenance"];
-  generatedWith?: string;
-  generatedAt?: string;
   subjectRelease: boolean;
   realPoliticianLikeness: boolean;
+  subjectName?: string;
+  attribution?: string;
   approved: boolean;
   approvedBy?: string;
   approvedAt?: string;
@@ -137,6 +138,7 @@ async function importPortraits(): Promise<void> {
   if (!Array.isArray(rows) || rows.length === 0) throw new Error("Import manifest has no entries.");
   const catalogue = readCatalogueFile();
   cleanupImportLeftovers(catalogue);
+  if (!Array.isArray(catalogue.entries)) throw new Error("Catalogue entries are missing.");
   const replace = args.get("replace") === "true";
   const added: TerenaPhotographicPortraitEntry[] = [];
   const prepared: Array<{
@@ -176,10 +178,10 @@ async function importPortraits(): Promise<void> {
       creator: row.creator,
       ...(row.sourceUrl ? { sourceUrl: row.sourceUrl } : {}),
       provenance: row.provenance,
-      ...(row.generatedWith ? { generatedWith: row.generatedWith } : {}),
-      ...(row.generatedAt ? { generatedAt: row.generatedAt } : {}),
       subjectRelease: row.subjectRelease,
-      realPoliticianLikeness: row.realPoliticianLikeness as false,
+      realPoliticianLikeness: row.realPoliticianLikeness,
+      ...(row.subjectName ? { subjectName: row.subjectName } : {}),
+      ...(row.attribution ? { attribution: row.attribution } : {}),
       approved: row.approved,
       ...(row.approvedBy ? { approvedBy: row.approvedBy } : {}),
       ...(row.approvedAt ? { approvedAt: row.approvedAt } : {}),
@@ -307,16 +309,34 @@ async function main(): Promise<void> {
       });
       break;
     case "assign-existing":
-    case "migrate":
+    case "migrate": {
+      const modeArg = args.get("mode");
+      const mode =
+        modeArg === "missing" ||
+        modeArg === "all-non-human" ||
+        modeArg === "missing-and-illustrated"
+          ? modeArg
+          : "missing-and-illustrated";
       await withDatabase(async (db) => {
         const result = await assignTerenaPhotographicPortraits(db, {
-          mode: "missing-and-illustrated",
+          mode,
           dryRun: args.get("apply") !== "true",
           limit: args.get("limit") ? Number(args.get("limit")) : undefined,
           includeRetired: args.get("include-retired") === "true",
           catalogue: bundledTerenaPhotographicCatalogue(),
         });
         console.log(JSON.stringify(result, null, 2));
+      });
+      break;
+    }
+    case "reconcile":
+      await withDatabase(async (db) => {
+        const dryRun = args.get("apply") !== "true";
+        const result = await reconcileTerenaLeadershipPortraits(db, {
+          dryRun,
+          catalogue: bundledTerenaPhotographicCatalogue(),
+        });
+        console.log(JSON.stringify({ ...result, dryRun }, null, 2));
       });
       break;
     case "repair":
@@ -350,7 +370,7 @@ async function main(): Promise<void> {
     }
     default:
       throw new Error(
-        "Unknown command. Use validate, import, diagnose, assign, assign-existing, migrate, repair or replace."
+        "Unknown command. Use validate, import, diagnose, assign, assign-existing, migrate, reconcile, repair or replace."
       );
   }
 }

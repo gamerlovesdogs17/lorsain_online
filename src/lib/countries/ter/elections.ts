@@ -17,10 +17,8 @@ import { processNpcWhipRecommendations } from "@/lib/turn/npp/npcLegislativeHost
 import { processNpcPoliticalRelationships } from "@/lib/turn/npp/npcRelationshipHost";
 import { processNpcPoliticalCommunications } from "@/lib/turn/npp/npcCommunicationsHost";
 import { processNpcPresidentialBillDecisions } from "@/lib/turn/npp/npcExecutiveHost";
-import {
-  processNpcBillCoalitions,
-  processNpcCommitteeAmendments,
-} from "@/lib/turn/npp/npcCoalitionHost";
+import { processNpcBillCoalitions } from "@/lib/turn/npp/npcCoalitionHost";
+import { processNpcCommitteeAmendments } from "@/lib/turn/npp/npcCommitteeAmendmentHost";
 import { getDb } from "@/lib/mongodb";
 import {
   ensureTerenaPresidentialElection,
@@ -28,6 +26,7 @@ import {
 } from "./elections/presidentialElectionHost";
 import { TER_MAJOR_DEFAULT_PARTIES } from "./data/terParties";
 import { TER_CANDIDATE_FILING } from "./elections/presidentialFiling";
+import { reconcileTerenaLeadershipPortraits } from "./portraits/service";
 
 /** Ordinary country phases schedule, contest and assume the regular Terena presidency. */
 export const TER_ELECTIONS: CountryElections = {
@@ -85,6 +84,8 @@ export const TER_ELECTIONS: CountryElections = {
         });
         const coalitions = await processNpcBillCoalitions(db, { now, currentTurn });
         const amendments = await processNpcCommitteeAmendments(db, { now, currentTurn });
+        const portraits =
+          currentTurn % 4 === 0 ? await reconcileTerenaLeadershipPortraits(db, { now }) : null;
         return {
           campaign,
           party,
@@ -94,6 +95,7 @@ export const TER_ELECTIONS: CountryElections = {
           presidential,
           coalitions,
           amendments,
+          portraits,
         };
       },
     },

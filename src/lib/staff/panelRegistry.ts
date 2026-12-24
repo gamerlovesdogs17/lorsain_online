@@ -269,6 +269,13 @@ export const TOOLS: readonly ToolDef[] = [
     tier: "admin",
     keywords: "terena native reset 2028 backup offices",
   },
+  {
+    id: "terena-portraits",
+    area: "world",
+    label: "Terena portraits",
+    tier: "admin",
+    keywords: "terena portrait photos coverage repair provenance",
+  },
 
   // Economy
   ...(

@@ -1,15 +1,19 @@
 /**
  * Pure catalogue and deterministic selection rules for Terena photographic
- * portraits. Entries are either licensed photographs with recorded provenance
- * or generated fictional portraits that do not depict real people.
+ * portraits. Entries are licensed photographs of public figures used as
+ * illustrative likenesses, with recorded licence and attribution.
  */
 export const TERENA_PHOTO_LICENCES = [
   "CC0-1.0",
   "public-domain",
   "CC-BY-4.0",
+  "CC-BY-3.0",
+  "CC-BY-2.5",
+  "CC-BY-2.0",
   "CC-BY-SA-4.0",
+  "CC-BY-SA-3.0",
+  "CC-BY-SA-2.0",
   "licensed-commercial",
-  "generated-fictional-work",
 ] as const;
 
 export type TerenaPortraitLicence = (typeof TERENA_PHOTO_LICENCES)[number];
@@ -37,11 +41,11 @@ export interface TerenaPhotographicPortraitEntry {
   licenceUrl?: string;
   creator: string;
   sourceUrl?: string;
-  provenance: "licensed-photo" | "public-domain-archive" | "generated-fictional";
-  generatedWith?: string;
-  generatedAt?: string;
+  provenance: "licensed-photo" | "public-domain-archive";
   subjectRelease: boolean;
-  realPoliticianLikeness: false;
+  realPoliticianLikeness: boolean;
+  subjectName?: string;
+  attribution?: string;
   approved: boolean;
   approvedBy?: string;
   approvedAt?: string;
@@ -53,6 +57,7 @@ export interface TerenaPhotographicPortraitCatalogue {
   version: string;
   status: "empty" | "provisional" | "approved";
   licensingPolicy: string;
+  illustrativeLikenessNotice?: string;
   entries: TerenaPhotographicPortraitEntry[];
 }
 
@@ -63,7 +68,12 @@ const GENDERS: readonly TerenaPortraitGender[] = ["female", "male", "other", "un
 const AGE_BANDS: readonly TerenaPortraitAgeBand[] = ["young", "adult", "senior"];
 const REQUIRED_ATTRIBUTION_LICENCES: readonly TerenaPortraitLicence[] = [
   "CC-BY-4.0",
+  "CC-BY-3.0",
+  "CC-BY-2.5",
+  "CC-BY-2.0",
   "CC-BY-SA-4.0",
+  "CC-BY-SA-3.0",
+  "CC-BY-SA-2.0",
   "licensed-commercial",
 ];
 
@@ -120,61 +130,39 @@ export function validateTerenaPhotographicPortraitEntry(candidate: unknown): str
     problems.push("licence is not on the approved list.");
   }
   const provenance = candidate.provenance;
-  if (
-    provenance !== "licensed-photo" &&
-    provenance !== "public-domain-archive" &&
-    provenance !== "generated-fictional"
-  ) {
-    problems.push(
-      "provenance must name a licensed photograph, public domain archive or generated fictional portrait."
-    );
+  if (provenance !== "licensed-photo" && provenance !== "public-domain-archive") {
+    problems.push("provenance must name a licensed photograph or public domain archive.");
   }
-  const generated = provenance === "generated-fictional";
-  if (generated) {
-    if (candidate.licence !== "generated-fictional-work") {
-      problems.push("Generated fictional portraits must use generated-fictional-work licence.");
-    }
-    if (typeof candidate.generatedWith !== "string" || !candidate.generatedWith.trim()) {
-      problems.push("Generated fictional portraits must name the generator in generatedWith.");
-    }
-    if (
-      typeof candidate.generatedAt !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(candidate.generatedAt)
-    ) {
-      problems.push("Generated fictional portraits must record generatedAt as a YYYY-MM-DD date.");
-    }
-    if (
-      candidate.sourceUrl !== undefined &&
-      candidate.sourceUrl !== null &&
-      !isHttpsUrl(candidate.sourceUrl)
-    ) {
-      problems.push("sourceUrl must be an https URL when present.");
-    }
-    if (candidate.subjectRelease !== false) {
-      problems.push(
-        "subjectRelease must be false for generated fictional portraits; no real subject release exists."
-      );
-    }
-  } else if (provenance === "licensed-photo" || provenance === "public-domain-archive") {
-    if (
-      candidate.licence === "generated-fictional-work" ||
-      !TERENA_PHOTO_LICENCES.includes(candidate.licence as TerenaPortraitLicence)
-    ) {
-      problems.push("This licence is not valid for a licensed photograph or archive photo.");
-    }
-    if (!isHttpsUrl(candidate.sourceUrl)) problems.push("sourceUrl must be an https URL.");
-    if (candidate.subjectRelease !== true) {
-      problems.push("subjectRelease must confirm consent for fictional political use.");
-    }
-    if (candidate.generatedWith !== undefined || candidate.generatedAt !== undefined) {
-      problems.push("Generated fields are only valid for generated-fictional portraits.");
-    }
+  if (!TERENA_PHOTO_LICENCES.includes(candidate.licence as TerenaPortraitLicence)) {
+    problems.push("This licence is not valid for a licensed photograph or archive photo.");
   }
+  if (provenance === "public-domain-archive" && candidate.licence !== "public-domain") {
+    problems.push("Public domain archive entries must use the public-domain licence.");
+  }
+  if (provenance === "licensed-photo" && candidate.licence === "public-domain") {
+    problems.push("Public domain photographs must use public-domain-archive provenance.");
+  }
+  if (!isHttpsUrl(candidate.sourceUrl)) problems.push("sourceUrl must be an https URL.");
   if (typeof candidate.creator !== "string" || candidate.creator.trim().length < 2) {
     problems.push("creator must be named.");
   }
-  if (candidate.realPoliticianLikeness !== false) {
-    problems.push("realPoliticianLikeness must be false.");
+  if (typeof candidate.realPoliticianLikeness !== "boolean") {
+    problems.push("realPoliticianLikeness must be boolean.");
+  }
+  if (candidate.realPoliticianLikeness === true) {
+    if (candidate.subjectRelease !== false) {
+      problems.push(
+        "real politician likenesses must set subjectRelease false; no subject consent is claimed."
+      );
+    }
+    if (typeof candidate.subjectName !== "string" || candidate.subjectName.trim().length < 2) {
+      problems.push("real politician likenesses must name the photographed person in subjectName.");
+    }
+    if (typeof candidate.attribution !== "string" || candidate.attribution.trim().length < 2) {
+      problems.push("real politician likenesses must record attribution.");
+    }
+  } else if (candidate.subjectRelease !== true) {
+    problems.push("subjectRelease must confirm consent for fictional political use.");
   }
   if (typeof candidate.approved !== "boolean") problems.push("approved must be boolean.");
   if (
@@ -183,13 +171,22 @@ export function validateTerenaPhotographicPortraitEntry(candidate: unknown): str
   ) {
     problems.push("approved entries must name approvedBy.");
   }
-  if (
-    !generated &&
-    REQUIRED_ATTRIBUTION_LICENCES.includes(candidate.licence as TerenaPortraitLicence)
-  ) {
+  if (REQUIRED_ATTRIBUTION_LICENCES.includes(candidate.licence as TerenaPortraitLicence)) {
     if (!isHttpsUrl(candidate.licenceUrl)) {
       problems.push("This licence requires an https licenceUrl.");
     }
+  }
+  if (
+    candidate.subjectName !== undefined &&
+    (typeof candidate.subjectName !== "string" || !candidate.subjectName.trim())
+  ) {
+    problems.push("subjectName must be a non-empty string when present.");
+  }
+  if (
+    candidate.attribution !== undefined &&
+    (typeof candidate.attribution !== "string" || !candidate.attribution.trim())
+  ) {
+    problems.push("attribution must be a non-empty string when present.");
   }
   if (
     candidate.subjectId !== undefined &&
@@ -255,6 +252,18 @@ export function validateTerenaPhotographicPortraitCatalogue(candidate: unknown):
   if (candidate.status === "approved" && candidate.entries.length === 0) {
     problems.push("An approved catalogue needs at least one entry.");
   }
+  const hasRealLikenesses = candidate.entries.some(
+    (entry) => isRecord(entry) && entry.realPoliticianLikeness === true
+  );
+  if (
+    hasRealLikenesses &&
+    (typeof candidate.illustrativeLikenessNotice !== "string" ||
+      candidate.illustrativeLikenessNotice.trim().length < 20)
+  ) {
+    problems.push(
+      "A catalogue with real politician likenesses needs an illustrativeLikenessNotice."
+    );
+  }
   return problems;
 }
 
@@ -281,7 +290,11 @@ function stableHash(value: string): number {
  */
 export function selectTerenaPhotographicPortrait(
   catalogue: TerenaPhotographicPortraitCatalogue,
-  options: { seed: string; gender?: TerenaPortraitGender }
+  options: {
+    seed: string;
+    gender?: TerenaPortraitGender;
+    usage?: Map<string, number> | Record<string, number>;
+  }
 ): TerenaPhotographicPortraitEntry | null {
   const approved = approvedTerenaPhotographicPortraits(catalogue);
   if (approved.length === 0) return null;
@@ -289,6 +302,15 @@ export function selectTerenaPhotographicPortrait(
   const matching =
     gender && gender !== "unknown" ? approved.filter((entry) => entry.gender === gender) : approved;
   const pool = matching.length > 0 ? matching : approved;
+  const usage = options.usage;
+  if (usage) {
+    const count = (id: string) => (usage instanceof Map ? (usage.get(id) ?? 0) : (usage[id] ?? 0));
+    let lowest = Number.POSITIVE_INFINITY;
+    for (const entry of pool) lowest = Math.min(lowest, count(entry.id));
+    const balanced = pool.filter((entry) => count(entry.id) === lowest);
+    const balancedIndex = stableHash(`${catalogue.version}\0${options.seed}`) % balanced.length;
+    return balanced[balancedIndex] ?? null;
+  }
   const index = stableHash(`${catalogue.version}\0${options.seed}`) % pool.length;
   return pool[index] ?? null;
 }

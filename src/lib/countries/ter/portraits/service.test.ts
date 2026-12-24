@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { ObjectId } from "mongodb";
 import { createTransactionalMemoryDb } from "@/lib/test-utils/transactionalMemoryDb";
-import type { TerenaPhotographicPortraitCatalogue } from "./catalogue";
+import {
+  approvedTerenaPhotographicPortraits,
+  type TerenaPhotographicPortraitCatalogue,
+} from "./catalogue";
 import {
   assignMissingTerenaPortraits,
   assignTerenaPhotographicPortraits,
+  bundledTerenaPhotographicCatalogue,
   diagnoseTerenaPortraitCoverage,
+  reconcileTerenaLeadershipPortraits,
   repairTerenaPortraits,
   replaceTerenaPortrait,
   resolveTerenaStartingPortrait,
@@ -21,8 +26,10 @@ function fixtureCatalogue(): TerenaPhotographicPortraitCatalogue {
     creator: "Archive Studio",
     sourceUrl: "https://example.org/archive/portrait",
     provenance: "licensed-photo" as const,
-    subjectRelease: true,
-    realPoliticianLikeness: false as const,
+    subjectRelease: false,
+    realPoliticianLikeness: true,
+    subjectName: "Test Subject",
+    attribution: "Archive Studio / CC0 / Wikimedia Commons",
     approved: true,
     approvedBy: "curator",
   };
@@ -30,6 +37,8 @@ function fixtureCatalogue(): TerenaPhotographicPortraitCatalogue {
     version: "fixture-1",
     status: "approved",
     licensingPolicy: "docs/rebase/TERENA_PHOTOGRAPHIC_PORTRAITS.md",
+    illustrativeLikenessNotice:
+      "Real politicians and public officials are shown as illustrative likenesses for fictional characters.",
     entries: [
       {
         ...base,
@@ -84,6 +93,7 @@ function fixture() {
 describe("Terena photographic portrait service", () => {
   it("reports coverage by portrait source without modifying records", async () => {
     const { db } = fixture();
+    const bundledPool = approvedTerenaPhotographicPortraits(bundledTerenaPhotographicCatalogue());
     const coverage = await diagnoseTerenaPortraitCoverage(db);
     expect(coverage).toMatchObject({
       totalActiveNpps: 2,
@@ -91,21 +101,20 @@ describe("Terena photographic portrait service", () => {
       legacyIllustrated: 1,
       photographic: 0,
       other: 0,
-      approvedPool: 8,
+      approvedPool: bundledPool.length,
       catalogueStatus: "approved",
-      reservePool: 8,
+      reservePool: bundledPool.filter((entry) => !entry.subjectId).length,
       missingBeforeReplacement: 2,
     });
   });
 
-  it("prefers an approved photographic subject binding over the legacy atlas", () => {
+  it("prefers an approved photographic subject binding and never falls back to illustrated art", () => {
     const pool = fixtureCatalogue();
     expect(resolveTerenaStartingPortrait("NPC001", "/portraits/terena/NPC001.webp", pool)).toBe(
       "/portraits/terena-photo/TER-P-0001.webp"
     );
-    expect(resolveTerenaStartingPortrait("NPC002", "/portraits/terena/NPC002.webp", pool)).toBe(
-      "/portraits/terena/NPC002.webp"
-    );
+    const other = resolveTerenaStartingPortrait("NPC002", "/portraits/terena/NPC002.webp", pool);
+    expect(other).toMatch(/^\/portraits\/terena-photo\/TER-P-000[12]\.webp$/);
   });
 
   it("assigns missing portraits deterministically and never overwrites existing values", async () => {
@@ -193,6 +202,67 @@ describe("Terena photographic portrait service", () => {
     expect(memory.collection("characters").docs[0]?.avatarUrl).toBe("/uploads/human.png");
     const repaired = await repairTerenaPortraits(db, { catalogue: pool });
     expect(repaired.coverageAfter.photographic).toBeGreaterThanOrEqual(2);
+  });
+
+  it("reconciles leadership portraits once and preserves photographic and human records", async () => {
+    const { db, memory } = fixture();
+    const pool = fixtureCatalogue();
+    const leaderNpp = new ObjectId();
+    const justiceNpp = new ObjectId();
+    const humanId = new ObjectId();
+    memory.seed("npps", [
+      {
+        _id: leaderNpp,
+        countryId: "TER",
+        name: "Leader NPP",
+        gender: "female",
+        avatarUrl: "/portraits/terena/NPC003.webp",
+        retiredAt: null,
+      },
+      {
+        _id: justiceNpp,
+        countryId: "TER",
+        name: "Justice NPP",
+        gender: "male",
+        avatarUrl: null,
+        retiredAt: null,
+      },
+    ]);
+    memory.seed("characters", [
+      { _id: humanId, name: "Human Leader", avatarUrl: "/uploads/human.png" },
+    ]);
+    memory.seed("electedOfficials", [
+      {
+        _id: new ObjectId(),
+        countryId: "TER",
+        officeType: "president",
+        nppId: leaderNpp,
+        avatarUrl: "/portraits/terena/NPC003.webp",
+      },
+      {
+        _id: new ObjectId(),
+        countryId: "TER",
+        officeType: "constitutional_court_justice",
+        nppId: justiceNpp,
+      },
+      {
+        _id: new ObjectId(),
+        countryId: "TER",
+        officeType: "speaker",
+        characterId: humanId,
+        nppId: null,
+      },
+    ]);
+    const first = await reconcileTerenaLeadershipPortraits(db, { catalogue: pool });
+    expect(first).toMatchObject({ holders: 2, missingBefore: 2, assigned: 2 });
+    const docs = memory.collection("npps").docs;
+    const leader = docs.find((row) => String(row._id) === leaderNpp.toHexString());
+    const justice = docs.find((row) => String(row._id) === justiceNpp.toHexString());
+    expect(leader?.avatarUrl).toBe("/portraits/terena-photo/TER-P-0001.webp");
+    expect(justice?.avatarUrl).toBe("/portraits/terena-photo/TER-P-0002.webp");
+    expect(memory.collection("characters").docs[0]?.avatarUrl).toBe("/uploads/human.png");
+    const second = await reconcileTerenaLeadershipPortraits(db, { catalogue: pool });
+    expect(second).toMatchObject({ holders: 2, missingBefore: 0, assigned: 0 });
   });
 
   it("replaces one portrait only with an approved catalogue id", async () => {
