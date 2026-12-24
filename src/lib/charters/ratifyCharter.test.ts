@@ -92,6 +92,7 @@ interface StubOpts {
     homeState?: string;
     favorability?: number;
   }>;
+  servingJusticeIds?: ObjectId[];
 }
 
 function makeDb(opts: StubOpts) {
@@ -165,6 +166,13 @@ function makeDb(opts: StubOpts) {
     }
     if (name === "electedOfficials") {
       return {
+        find: vi.fn().mockReturnValue({
+          toArray: vi
+            .fn()
+            .mockResolvedValue(
+              (opts.servingJusticeIds ?? []).map((characterId) => ({ characterId }))
+            ),
+        }),
         updateMany: vi.fn().mockImplementation((filter: unknown, update: unknown) => {
           updatedOfficials.push({ filter, update });
           return Promise.resolve({ matchedCount: 1, modifiedCount: 1 });
@@ -329,6 +337,28 @@ describe("ratifyCharter", () => {
     expect(memberCountUpdate).toBeTruthy();
     expect(transferIndependentCandidaciesToParty).toHaveBeenCalledTimes(3);
     expect(withdrawFromMismatchedPrimaries).not.toHaveBeenCalled();
+  });
+
+  it("refuses to ratify when a founder is a serving Constitutional Court Justice", async () => {
+    const charter = makeCharter();
+    const founderChars = charter.foundersCharacterIds.map((cid) => ({
+      _id: cid,
+      userId: new ObjectId(),
+      party: "independent",
+      homeState: "US-CA",
+    }));
+    const { db, insertedParties, updatedCharacters } = makeDb({
+      charter,
+      states: [{ _id: "US-CA" }],
+      founderCharacters: founderChars,
+      servingJusticeIds: [founderChars[1]!._id],
+    });
+
+    await expect(ratifyCharter(charter._id, db)).rejects.toThrow(
+      /serving Constitutional Court Justice/
+    );
+    expect(insertedParties).toHaveLength(0);
+    expect(updatedCharacters).toHaveLength(0);
   });
 
   it("withdraws only founders who defect from another party", async () => {

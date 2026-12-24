@@ -8,6 +8,10 @@ import { charactersCollection } from "@/lib/db/repositories/characters";
 import { statesCollection } from "@/lib/db/repositories/states";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import {
+  findServingJusticeCharacterIds,
+  findServingJusticeNppIds,
+} from "@/lib/courts/servingJustice";
 
 // Map old slug values to party names for migration
 const SLUG_TO_NAME: Record<string, string> = {
@@ -306,6 +310,17 @@ export async function POST() {
       return null;
     };
 
+    const [courtCharacterIds, courtNppIds] = await Promise.all([
+      findServingJusticeCharacterIds(
+        db,
+        characters.map((char) => char._id)
+      ),
+      findServingJusticeNppIds(
+        db,
+        npps.map((npp) => npp._id)
+      ),
+    ]);
+
     let charactersFixed = 0;
     let nppsFixed = 0;
     let charactersSetIndependent = 0;
@@ -314,6 +329,14 @@ export async function POST() {
     // Fix characters
     for (const char of characters) {
       if (!char.party || char.party === "independent") continue;
+      if (courtCharacterIds.has(String(char._id))) {
+        await charactersCollection(db).updateOne(
+          { _id: char._id },
+          { $set: { party: "independent", updatedAt: new Date() } }
+        );
+        charactersSetIndependent++;
+        continue;
+      }
 
       // Use character's countryId directly (authoritative), derive from homeState as fallback
       const memberCountry = char.countryId ?? getCountryFromState(char.homeState);
@@ -348,6 +371,14 @@ export async function POST() {
     // Fix NPPs
     for (const npp of npps) {
       if (!npp.party || npp.party === "independent") continue;
+      if (courtNppIds.has(String(npp._id))) {
+        await nppsCollection(db).updateOne(
+          { _id: npp._id },
+          { $set: { party: "independent", updatedAt: new Date() } }
+        );
+        nppsSetIndependent++;
+        continue;
+      }
 
       // Use NPP's countryId directly (authoritative), derive from homeState as fallback
       const memberCountry = npp.countryId ?? getCountryFromState(npp.homeState);

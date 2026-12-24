@@ -214,6 +214,7 @@ export async function ensureTerenaConstitutionalCourt(db: Db, now: Date) {
     updateOne: { filter: Record<string, unknown>; update: Record<string, unknown> };
   }> = [];
   let inserted = 0;
+  const seatedNppIds: ObjectId[] = [];
   for (const figure of figures) {
     const court = figure.court!;
     const nppId = terenaOpeningId("npp", figure.id);
@@ -260,6 +261,7 @@ export async function ensureTerenaConstitutionalCourt(db: Db, now: Date) {
       },
     });
     inserted += 1;
+    seatedNppIds.push(nppId);
     if (!person.currentOffice)
       nppOfficeOps.push({
         updateOne: {
@@ -275,6 +277,13 @@ export async function ensureTerenaConstitutionalCourt(db: Db, now: Date) {
   }
   if (ops.length > 0) await electedOfficialsCollection<Record<string, unknown>>(db).bulkWrite(ops);
   if (nppOfficeOps.length > 0) await nppsCollection(db).bulkWrite(nppOfficeOps as never[]);
+  if (seatedNppIds.length > 0) {
+    // Article VIII: a serving Justice holds no party membership.
+    await nppsCollection(db).updateMany(
+      { _id: { $in: seatedNppIds }, countryId: "TER" },
+      { $set: { party: "independent", updatedAt: now } }
+    );
+  }
   return { inserted, seated: existing.length + inserted };
 }
 
@@ -690,6 +699,7 @@ export async function resolveTerenaJusticeConfirmation(
           update: {
             $set: {
               currentOffice: { type: "constitutional_court_justice" },
+              party: "independent",
               updatedAt: now,
             },
           },

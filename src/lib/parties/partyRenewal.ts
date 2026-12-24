@@ -64,6 +64,7 @@ import { statesCollection } from "@/lib/db/repositories/states";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { nppsCollection } from "@/lib/db/repositories/npps";
+import { findServingJusticeNppIds } from "@/lib/courts/servingJustice";
 import { electionsCollection } from "@/lib/db/repositories/elections";
 import { electionCandidatesCollection } from "@/lib/db/repositories/electionCandidates";
 import type { Document } from "mongodb";
@@ -594,25 +595,31 @@ async function applySplinter(
     );
   }
   const nppIds = plan.nppIds.map((id) => new ObjectId(id));
+  const justiceNppIds = await findServingJusticeNppIds(db, nppIds);
+  const movableNppIds = nppIds.filter((id) => !justiceNppIds.has(String(id)));
   const parentId = String(parent.sequentialId);
   const now = new Date();
   await Promise.all([
     nppsCollection(db).updateMany(
-      { _id: { $in: nppIds }, party: parentId },
+      { _id: { $in: movableNppIds }, party: parentId },
       { $set: { party: partyId, updatedAt: now } }
     ),
-    // Seats follow the people who hold them.
+    // Seats follow the people who hold them, except a serving Justice's seat.
     electedOfficialsCollection(db).updateMany(
-      { countryId, nppId: { $in: nppIds } },
+      {
+        countryId,
+        nppId: { $in: movableNppIds },
+        officeType: { $ne: "constitutional_court_justice" },
+      },
       { $set: { party: partyId } }
     ),
     // NPP candidacies carry the NPP id as characterId; live ones run under the new banner.
     electionCandidatesCollection<Document>(db).updateMany(
-      { party: parentId, status: "active", characterId: { $in: nppIds } },
+      { party: parentId, status: "active", characterId: { $in: movableNppIds } },
       { $set: { party: partyId } }
     ),
     campaignsCollection<Document>(db).updateMany(
-      { party: parentId, candidateId: { $in: nppIds }, status: { $ne: "archived" } },
+      { party: parentId, candidateId: { $in: movableNppIds }, status: { $ne: "archived" } },
       { $set: { party: partyId, updatedAt: now } }
     ),
   ]);

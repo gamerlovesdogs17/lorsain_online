@@ -22,6 +22,7 @@ import { canCharacterJoinParty } from "./partyFrontier";
 import { PartyTerritoryError } from "./relocationTerritory";
 import { charactersCollection } from "@/lib/db/repositories/characters";
 import { electedOfficialsCollection } from "@/lib/db/repositories/electedOfficials";
+import { isServingJusticeCharacter } from "@/lib/courts/servingJustice";
 import type { Document } from "mongodb";
 import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParties";
 import { coalitionsCollection } from "@/lib/db/repositories/coalitions";
@@ -107,21 +108,15 @@ async function applyCharacterPartyJoinInTransaction(
         if (!eligibility.ok) throw new PartyTerritoryError(eligibility.error);
       }
       const partyIdStr = String(party.sequentialId);
-      if (partyIdStr !== "independent" && partyIdStr !== "nonpartisan") {
-        const courtSeat = await electedOfficialsCollection<Document>(db).findOne(
-          {
-            characterId: character._id,
-            officeType: "constitutional_court_justice",
-            seatsHeld: { $gt: 0 },
-          },
-          { projection: { _id: 1 } }
+      if (
+        partyIdStr !== "independent" &&
+        partyIdStr !== "nonpartisan" &&
+        (await isServingJusticeCharacter(db, character._id))
+      ) {
+        throw new ApiError(
+          403,
+          "A serving Constitutional Court Justice may not hold party membership. Leave the Court before joining a party."
         );
-        if (courtSeat) {
-          throw new ApiError(
-            403,
-            "A serving Constitutional Court Justice may not hold party membership. Leave the Court before joining a party."
-          );
-        }
       }
       const oldParty = character.party;
 

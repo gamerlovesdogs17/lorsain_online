@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { InstitutionalHeader } from "@/components/lorsain/InstitutionalHeader";
 import { justiceNomineePartyLabel, justicePartyLabel } from "@/lib/countries/ter/judicialDisplay";
+import { terenaJusticeConfirmationSeats } from "@/lib/countries/ter/rules/judiciary";
 
 type Seat = {
   seatIndex: number;
@@ -257,7 +258,7 @@ export function CourtClient({
                     const againstSeats = Object.values(nomination.ballots)
                       .filter((ballot) => ballot.vote === "against")
                       .reduce((sum, ballot) => sum + ballot.seats, 0);
-                    const required = Math.ceil(420 * 0.6);
+                    const required = terenaJusticeConfirmationSeats();
                     return (
                       <article key={nomination.id} className="lr-card p-4">
                         <p className="text-xs uppercase tracking-wide text-[var(--lr-ink-muted)]">

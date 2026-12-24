@@ -19,6 +19,7 @@ import { politicalPartiesCollection } from "@/lib/db/repositories/politicalParti
 import { nppsCollection } from "@/lib/db/repositories/npps";
 import { statePartyOrgCollection } from "@/lib/db/repositories/statePartyOrg";
 import { partyChartersCollection } from "@/lib/db/repositories/partyCharters";
+import { findServingJusticeCharacterIds } from "@/lib/courts/servingJustice";
 
 /**
  * Internal helper called by `signCharter` once the 3-of-3 threshold is hit.
@@ -78,6 +79,13 @@ async function ratifyCharterInTransaction(
       partySequentialId: Number(charter.partyId),
       bannedAtCreation: existing?.regimeStatus === "banned",
     };
+  }
+
+  const servingFounders = await findServingJusticeCharacterIds(db, charter.foundersCharacterIds);
+  if (servingFounders.size > 0) {
+    throw new Error(
+      "A serving Constitutional Court Justice may not join a political party. The charter cannot be ratified with a serving Justice as a founder."
+    );
   }
 
   // Founder slot 0 is the "anchor founder" (the proposer; `draftCharter`
