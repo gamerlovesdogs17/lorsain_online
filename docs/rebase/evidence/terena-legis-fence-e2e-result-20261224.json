@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "checks": [
+    "logins before fence",
+    "fence blocks legislative bill action",
+    "fence blocks player political action",
+    "fence blocks financial/admin economy write",
+    "fence blocks account password change",
+    "fence blocks admin turn process",
+    "fence blocks login during reset",
+    "GET bill works during fence",
+    "GET home works during fence",
+    "no state mutation during fence",
+    "login works after fence clears",
+    "write passes gate after fence clears"
+  ],
+  "blockedWrites": 6,
+  "readsAllowed": 2,
+  "cleared": true
+}
