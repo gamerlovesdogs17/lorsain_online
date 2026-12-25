@@ -1,0 +1,55 @@
+
+name: Build Lorsain for Render
+
+on:
+  push:
+    branches:
+      - rebase/ahd-integration
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      NEXT_BUILD_CPUS: "1"
+      NEXT_PUBLIC_BASE_URL: https://lorsain-web.onrender.com
+      BUILD_GIT_COMMIT_SHA: ${{ github.sha }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --include=dev
+
+      - name: Build application
+        run: npm run build
+
+      - name: Package build
+        run: |
+          tar --exclude='.next/cache' -czf lorsain-web.tar.gz .next
+          sha256sum lorsain-web.tar.gz > lorsain-web.tar.gz.sha256
+
+      - name: Publish build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="render-build-${GITHUB_SHA}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" lorsain-web.tar.gz lorsain-web.tar.gz.sha256 --clobber
+          else
+            gh release create "$TAG" \
+              lorsain-web.tar.gz lorsain-web.tar.gz.sha256 \
+              --target "$GITHUB_SHA" \
+              --title "Render build ${GITHUB_SHA:0:7}" \
+              --prerelease --latest=false
+          fi
